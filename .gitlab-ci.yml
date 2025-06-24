@@ -1,12 +1,17 @@
+# .gitlab-ci.yml
 stages:
   - test
 
-test_auth_service:
+variables:
+  POSTGRES_DB: auth_test
+  POSTGRES_USER: runner
+  POSTGRES_PASSWORD: ""
+  DATABASE_URL: "postgresql://${POSTGRES_USER}@postgres:5432/${POSTGRES_DB}"
+
+setup:
   stage: test
   script:
-    - echo "CI pipeline started!"
-    - echo "Tests will run here later"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "test_auth_service"'
+    - echo "CI pipeline is ready for tests!"
+    - echo "PostgreSQL will be available in future runs"
   tags:
     - docker
