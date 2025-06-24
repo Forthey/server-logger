@@ -1,0 +1,107 @@
+#auth {
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+}
+
+#auth-container {
+    max-width: 50vw;
+    max-height: 50vh;
+}
+
+#auth-form {
+    width: 50vw;
+
+    background-color: #28272d;
+
+    border-radius: .25rem;
+
+    padding: 5%;
+    box-sizing: border-box;
+}
+
+#auth-form > h2 {
+    margin: 0;
+    
+    text-align: center;
+}
+
+#auth-form > p {
+    margin: 0;
+}
+
+#auth-form-elements {
+    margin-top: 1rem;
+}
+
+#auth-form-elements > input,
+#auth-form-elements > button {
+    width: 100%;
+    height: 2.5rem;
+
+    color: #ffffff;
+    font-size: 16px;
+
+    outline: 0;
+
+    background-color: #18171d;
+    border: 1px solid #737278;
+    
+    border-radius: .25rem;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+}
+
+#auth-form-elements > input {
+    margin-top: 0.5rem;
+
+    transition: .5s;
+}
+
+#auth-form-elements > input:focus {
+    border-color: #988cfd;
+
+    scale: 1.025;
+}
+
+#auth-form-elements > button {
+    margin-top: 2.5%;
+
+    cursor: pointer;
+
+    font-size: 20px;
+
+    transition: .5s;
+}
+
+#auth-form-elements > input:hover,
+#auth-form-elements > button:hover {
+    scale: 1.025;
+}
+
+#auth-form-elements > button:hover {
+    color: #988cfd;
+    border-color: #988cfd;
+}
+
+#auth-form > p,
+#auth-form-elements > p {
+    margin: 0;
+
+    margin-top: .5rem;
+
+    color: #cf6262;
+
+    transition: opacity .5s ease-in-out;
+}
+
+#auth-form > p {
+    margin-top: 1.5rem;
+
+    text-align: center;
+}
