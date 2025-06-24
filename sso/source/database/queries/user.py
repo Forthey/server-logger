@@ -42,6 +42,7 @@ async def get_user(email: str, secure: bool = True) -> UserSecureDTO | UserInsec
 async def add_user(user: UserAddDTO) -> int | None:
     user = user.model_copy()
     user.password = hash_pwd(user.password)
+    user.email = user.email.lower()
 
     session: AsyncSession
     try:
