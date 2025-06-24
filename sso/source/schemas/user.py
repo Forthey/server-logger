@@ -7,8 +7,7 @@ class UserLoginDTO(BaseModel):
 
 
 class UserAddDTO(UserLoginDTO):
-    email: str
-    password: str
+    pass
 
 
 class UserInsecureDTO(UserAddDTO):
