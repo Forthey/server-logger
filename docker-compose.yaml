@@ -1,0 +1,16 @@
+version: '3.9'
+
+name: logger
+
+services:
+  frontend:
+    container_name: frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - AUTH_URL="${SSO_HOST}:${SSO_PORT}"
+    restart: always
+    ports:
+      - "3000:3000"
+    stdin_open: true
