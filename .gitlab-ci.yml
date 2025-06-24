@@ -1,5 +1,12 @@
-test_docker_runner:
+stages:
+  - test
+
+test_auth_service:
+  stage: test
   script:
-    - echo "Hello from Docker Runner!"
+    - echo "CI pipeline started!"
+    - echo "Tests will run here later"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test_auth_service"'
   tags:
-    - docker 
+    - docker
