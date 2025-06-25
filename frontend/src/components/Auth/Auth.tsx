@@ -17,7 +17,7 @@ export default function Auth() {
         if (user_store.is_auth) {
             navigate("/")
         }
-    }, [user_store.is_auth, ]);
+    }, [user_store.is_auth, navigate]);
 
     const [email, setEmail]         = useState<string>("");
     const [password, setPassword]   = useState<string>("");
