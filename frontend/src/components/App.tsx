@@ -15,7 +15,7 @@ function App() {
               navigate("/auth");
           }
       });
-  }, [user_store.is_auth]);
+  }, [user_store, user_store.is_auth, navigate]);
 
   return (
     <>Тест авторизации</>
