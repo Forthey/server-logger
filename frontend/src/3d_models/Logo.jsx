@@ -1,9 +1,9 @@
-import { useRef } from 'react'
+import React, { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 
 
-export default function Model(props) {
+function Model(props) {
   const { nodes, materials } = useGLTF('/logo.glb');
 
   const ref = useRef();
@@ -29,3 +29,6 @@ export default function Model(props) {
 
 
 useGLTF.preload('/logo.glb')
+
+
+export default React.memo(Model);

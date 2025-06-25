@@ -20,11 +20,7 @@ function App() {
 
           setUser(user_store.get_user());
       });
-  }, [user_store.is_auth, ]);
-
-  if (user === null) {
-        return <></>;
-    }
+  }, [user_store, user_store.is_auth, navigate]);
 
   return (
     <div>
