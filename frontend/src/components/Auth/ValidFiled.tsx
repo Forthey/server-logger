@@ -20,8 +20,6 @@ interface Prop {
 export default function ValidField({ placeholder, type, content, validFunction }: Prop) {
     const [invalidText, setInvalidText] = useState<string | null>(null);
 
-    console.log(`Rerender ValidField ${placeholder}`);
-
     return (
         <>
             <input
