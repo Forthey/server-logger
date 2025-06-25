@@ -6,10 +6,10 @@ services:
   frontend:
     container_name: frontend
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: ./dockerfiles/frontend/Dockerfile
+      context: .
       args:
-        - AUTH_URL="${SSO_HOST}:${SSO_PORT}"
+        AUTH_URL: "http://${SSO_HOST}:${SSO_PORT}"
     restart: always
     ports:
       - "3000:3000"
