@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import ValidField from "./ValidFiled";
 import { context } from "../../index";
 import { validate_email, validate_password } from "../../utils/validation";
+import LogoModel from "./LogoModel";
 import "./Auth.css";
 
 
@@ -46,26 +47,32 @@ export default function Auth() {
     return (
         <div id="auth">
             <div id="auth-container">
+                <div id="logo-model-container">
+                    <LogoModel/>
+                </div>
                 <div id="auth-form">
-                    <h2>Авторизация</h2>
+                    <div>
+                        <h2>Авторизация</h2>
                     
-                    <div id="auth-form-elements">
-                        <ValidField
-                            type="email"
-                            placeholder="email"
-                            content={ { value: email, setValue: setEmail } }
-                            validFunction={ validate_email }
-                        />
+                        <div id="auth-form-elements">
+                            <ValidField
+                                type="email"
+                                placeholder="email"
+                                content={ { value: email, setValue: setEmail } }
+                                validFunction={ validate_email }
+                            />
 
-                        <ValidField
-                            type="password"
-                            placeholder="password"
-                            content={ { value: password, setValue: setPassword } }
-                            validFunction={ validate_password }
-                        />
+                            <ValidField
+                                type="password"
+                                placeholder="password"
+                                content={ { value: password, setValue: setPassword } }
+                                validFunction={ validate_password }
+                            />
 
-                        <button onClick={ sendAuthRequest }>Войти</button>
+                            <button onClick={ sendAuthRequest }>Войти</button>
+                        </div>
                     </div>
+                    
                     <p>{ globalError || "" }</p>
                 </div>
             </div>
