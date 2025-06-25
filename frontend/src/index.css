@@ -1,0 +1,20 @@
+@font-face {
+  font-family: "Gitlab Sans";
+  src: url("https://gitlab-org.gitlab.io/frontend/fonts/fonts/GitLabSans.ttf");
+}
+
+body {
+    margin: 0;
+
+    width: 100vw;
+    height: 100vh;
+
+    background-color: #18171d;
+    color: #ffffff;
+
+    overflow: hidden;
+}
+
+body * {
+    font-family: "Gitlab Sans";
+}

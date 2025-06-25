@@ -1,0 +1,37 @@
+import { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { context } from "../index";
+import IUser from "../models/IUser";
+
+
+function App() {
+  const navigate = useNavigate();
+
+  const { user_store } = useContext(context);
+
+  const [user, setUser] = useState<IUser | null>(null);
+  
+  useEffect(() => {
+      user_store.refresh().then(() => {
+          if (!user_store.is_auth) {
+              navigate("/auth");
+          }
+
+          setUser(user_store.get_user());
+      });
+  }, [user_store.is_auth, ]);
+
+  if (user === null) {
+        return <></>;
+    }
+
+  return (
+    <div>
+      <p>{ user.email }</p>
+      <button onClick={ () => { user_store.logout().then(() => setUser(null)) } }>Logout</button>
+    </div>
+  );
+}
+
+export default App;
