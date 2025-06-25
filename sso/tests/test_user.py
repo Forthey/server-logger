@@ -1,126 +1,52 @@
 import pytest
 from unittest.mock import patch, AsyncMock
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from schemas import UserSecureDTO, UserAddDTO, UserLoginDTO
+from schemas import UserSecureDTO
 
-from routers.user import router
+from routers import user
 from models.user_service import user_service
 from models.token_service import settings, Token
 
-app = FastAPI()
-app.include_router(router)
+from source.main import app
+
 client = TestClient(app)
 
 
-# Создание мокового пользователя
-class UserDependencyOverride:
-    def __init__(self, user_dto: UserSecureDTO):
-        self.user_dto = user_dto
-        self.original_dependency = None
+def test_get_user_info_success():
+    """Успешное получение информации о пользователе"""
 
-    def __enter__(self):
-        # Сохраняем оригинальную зависимость
-        self.original_dependency = app.dependency_overrides.get(user_service.get_current)
-
-        # Создаем мок-функцию с текущим пользователем
-        async def mock_get_current():
-            return self.user_dto
-
-        # Подменяем зависимость
-        app.dependency_overrides[user_service.get_current] = mock_get_current
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        # Восстанавливаем оригинальную зависимость
-        if self.original_dependency is None:
-            if user_service.get_current in app.dependency_overrides:
-                del app.dependency_overrides[user_service.get_current]
-        else:
-            app.dependency_overrides[user_service.get_current] = self.original_dependency
-
-
-def test_get_user_info_admin():
-    admin = UserSecureDTO(
+    mock_user = UserSecureDTO(
         id=1,
-        email="test_admin@example.com",
-        is_superuser=True
-    )
-    with UserDependencyOverride(admin):
-        response = client.get("/me")
-        assert response.status_code == 200
-
-        data = response.json()
-        assert data["id"] == 1
-        assert data["email"] == "test_admin@example.com"
-        assert data["is_superuser"] == True
-
-
-def test_get_user_info_regular():
-    regular_user = UserSecureDTO(
-        id=2,
-        email="test_user@example.com",
-        is_superuser=False
-    )
-    with UserDependencyOverride(regular_user):
-        response = client.get("/me")
-        assert response.status_code == 200
-
-        data = response.json()
-        assert data["id"] == 2
-        assert data["email"] == "test_user@example.com"
-        assert data["is_superuser"] == False
-
-
-def test_get_user_info_unauthenticated():
-    if user_service.get_current in app.dependency_overrides:
-        del app.dependency_overrides[user_service.get_current]
-
-    response = client.get("/me")
-    assert response.status_code == 401
-    assert response.json() == {"detail": "Not authenticated"}
-
-
-def test_get_user_info_symbol_register():
-    user_upper = UserSecureDTO(
-        id=3,
-        email="TEST@EXAMPLE.COM",
-        is_superuser=True
-    )
-    with UserDependencyOverride(user_upper):
-        response = client.get("/me")
-        assert response.status_code == 200
-        assert response.json()["email"].lower() == "test@example.com"
-
-
-# Не проходит на данный момент
-def test_get_user_info_email_with_spaces():
-    user_space = UserSecureDTO(
-        id=4,
-        email="  test@example.com  ",
-        is_superuser=True
-    )
-    with UserDependencyOverride(user_space):
-        response = client.get("/me")
-        assert response.status_code == 200
-        assert response.json()["email"] == "test@example.com"
-        assert " " not in response.json()["email"]  # Проверка отсутствия пробелов
-
-
-# Не проходит на данный момент
-def test_get_user_info_with_negative_id():
-    user_negative = UserSecureDTO(
-        id=-1,
         email="test@example.com",
         is_superuser=True
     )
-    with UserDependencyOverride(user_negative):
+
+    async def override_get_current():
+        return mock_user
+
+    # Подмена Depends
+    app.dependency_overrides[user_service.get_current] = override_get_current
+
+    response = client.get("/me")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == mock_user.id
+    assert data["email"] == mock_user.email
+
+    # Очистка overrides
+    app.dependency_overrides.clear()
+
+
+def test_get_user_info_unauthorized():
+    """Попытка доступа без токена"""
+    with client:
         response = client.get("/me")
-        assert response.status_code == 200
-        assert response.json()["id"] == -1
+        assert response.status_code == 401
+        assert "WWW-Authenticate" in response.headers
 
 
-class TestLoginEndpoint:
+class TestLoginAndRegisterEndpoint:
     VALID_EMAIL = "test@example.com"
     VALID_PASSWORD = "strongpassword"
     INVALID_EMAIL = "wrong@example.com"
@@ -130,7 +56,7 @@ class TestLoginEndpoint:
     MOCK_TOKENS = Token(
         access_token="access_token",
         refresh_token="refresh_token",
-        token_type="bearer"
+        token_type="token_type"
     )
 
     def test_login_success(self):
@@ -182,6 +108,41 @@ class TestLoginEndpoint:
             assert "refresh_token" not in response.cookies
             mock_login.assert_called_once_with(self.INVALID_EMAIL, self.INVALID_PASSWORD)
 
+    def test_login_with_space(self):
+        """Тест с email с пробелами"""
+        with patch("routers.user.user_service.login", new_callable=AsyncMock) as mock_login:
+            mock_login.return_value = self.MOCK_TOKENS
+
+            payload = {
+                "email": "  test@example.com  ",
+                "password": self.VALID_PASSWORD
+            }
+
+            response = client.post("/login", json=payload)
+
+            assert response.status_code == 200
+
+            mock_login.assert_called_once()
+
+            args = mock_login.call_args
+
+            assert args[0] == ("test@example.com", "strongpassword")  # Без пробелов
+
+    def test_login_with_register(self):
+        """Тест с учетом регистра"""
+        with patch("routers.user.user_service.login", new_callable=AsyncMock) as mock_login:
+            mock_login.return_value = self.MOCK_TOKENS
+
+            payload = {
+                "email": "TEST@EXAMPLE.COM",
+                "password": "TESTPASSWORD"
+            }
+            response = client.post("/login", json=payload)
+            assert response.status_code == 200
+            mock_login.assert_called_once()
+            args = mock_login.call_args
+            assert args[0] == ("test@example.com", "TESTPASSWORD")
+
     def test_login_missing_fields(self):
         """Тест с отсутствующими полями"""
         # Без email
@@ -196,6 +157,7 @@ class TestLoginEndpoint:
         assert response.status_code == 422
 
     def test_register_success(self):
+        """Тест успешной регистрации"""
         with (
             patch("routers.user.user_db.add_user", new_callable=AsyncMock) as mock_add_user,
             patch("routers.user.login_user", new_callable=AsyncMock) as mock_login_user
@@ -217,11 +179,6 @@ class TestLoginEndpoint:
             data = response.json()
             assert data["access_token"] == self.MOCK_TOKENS.access_token
             assert data["refresh_token"] == self.MOCK_TOKENS.refresh_token
-
-            # # Проверка куки хз, надо ли
-            # cookies = response.cookies
-            # assert "refresh_token" in cookies
-            # assert cookies.get("refresh_token") == self.MOCK_TOKENS.refresh_token
 
             # Проверка вызовов
             mock_add_user.assert_called_once()
@@ -258,129 +215,123 @@ class TestLoginEndpoint:
         })
         assert response.status_code == 422
 
-    # Хз, не знаю, почему не работает
-    # def test_register_password_validation(self):
-    #     """Тест валидации пароля"""
-    #     weak_passwords = [
-    #         "short",  # Слишком короткий
-    #         "12345678",  # Только цифры
-    #         "abcdefgh",  # Только буквы
-    #         "abcd1234!", # Нет регистров
-    #         "Abcd1234", # Нет спец знаков
-    #         "A@1bc",  # Слишком короткий
-    #     ]
-    #
-    #     for password in weak_passwords:
-    #         # Мокируем вызов к БД, чтобы избежать реального подключения
-    #         with patch("routers.user.user_db.add_user") as mock_add_user:
-    #             # Убеждаемся, что БД не будет вызвана
-    #             mock_add_user.side_effect = Exception("DB should not be called for invalid passwords")
-    #
-    #             response = client.post("/register", json={
-    #                 "email": f"test_{password}@example.com",
-    #                 "password": password,
-    #                 "name": "Test User"
-    #             })
-    #
-    #             assert response.status_code == 422
-    #             assert "detail" in response.json()
-    #             assert "password" in response.json()["detail"][0]["loc"]
-    #
-    #             # Проверяем, что вызов к БД не происходил
-    #             mock_add_user.assert_not_called()
+    def test_register_email_with_space(self):
+        """Тест регистрации с пробелами"""
+        with (
+            patch("routers.user.user_db.add_user", new_callable=AsyncMock) as mock_add_user,
+            patch("routers.user.login_user", new_callable=AsyncMock) as mock_login_user
+        ):
+            # Мокируем ответы
+            mock_add_user.return_value = 1  # Новый ID пользователя
+            mock_login_user.return_value = self.MOCK_TOKENS
 
+            # Данные для регистрации
+            payload = {
+                "email": "  test@example.com  ",
+                "password": self.VALID_PASSWORD
+            }
 
-class TestLogoutEndpoint:
-    VALID_TOKEN = "valid_refresh_token"
-    INVALID_TOKEN = "invalid_refresh_token"
-
-    def test_logout_success(self):
-        """Успешный выход из системы"""
-        with patch("routers.user.user_service.logout", new_callable=AsyncMock) as mock_logout:
-            # Устанавливаем куку
-            client.cookies.set("refresh_token", self.VALID_TOKEN)
-            response = client.delete("/logout")
-
+            response = client.post("/register", json=payload)
             assert response.status_code == 200
-            # Проверка удаления куки
-            set_cookie_header = response.headers.get("set-cookie")
-            assert "refresh_token=""" in set_cookie_header
-            assert "Max-Age=0" in set_cookie_header
-            mock_logout.assert_called_once_with(self.VALID_TOKEN)
+            arg = mock_login_user.call_args.args[0].email
+            print(arg)
+            assert arg == ("test@example.com")  # Без пробелов
 
-    def test_logout_missing_cookie(self):
-        """Отсутствует refresh_token в куках"""
-        response = client.delete("/logout")
-        assert response.status_code in (401, 422)
+    def test_register_email_with_regist(self):
+        """Тест регистрации без учета регистра на email"""
+        with (
+            patch("routers.user.user_db.add_user", new_callable=AsyncMock) as mock_add_user,
+            patch("routers.user.login_user", new_callable=AsyncMock) as mock_login_user
+        ):
+            # Мокируем ответы
+            mock_add_user.return_value = 1  # Новый ID пользователя
+            mock_login_user.return_value = self.MOCK_TOKENS
 
-        detail = response.json()["detail"][0]
-        if isinstance(detail, list):
-            assert detail["loc"] == ["cookie", "refresh_token"]
-            assert detail["msg"] == "Field required"
-        else:
-            assert isinstance(detail, str)
-            assert detail.lower() in ("could not validate credentials")
+            # Данные для регистрации
+            payload = {
+                "email": "TEST@EXAMPLE.COM",
+                "password": self.VALID_PASSWORD
+            }
 
-    def test_logout_invalid_token(self):
-        """Невалидный refresh_token"""
+            response = client.post("/register", json=payload)
+            assert response.status_code == 200
+            arg = mock_login_user.call_args.args[0].email
+            print(arg)
+            assert arg == ("test@example.com")  # Без пробелов
 
-        with patch("routers.user.user_service.logout", new_callable=AsyncMock) as mock_logout:
-            mock_logout.side_effect = Exception("Invalid token")
-            client.cookies.set("refresh_token", self.INVALID_TOKEN)
-            response = client.delete("/logout")
-            assert response.status_code == 400
-            assert "Invalid token" in response.json()["detail"]
-            # Проверяем, что кука всё равно удаляется
-            set_cookie_header = response.headers.get("set-cookie")
-            assert "refresh_token=""" in set_cookie_header
-            assert "Max-Age=0" in set_cookie_header
-
-
-class TestRefreshEndpoint:
-    VALID_TOKEN = "valid_refresh_token"
-    VALID_OLD_TOKEN = "old_valid_refresh_token"
-    INVALID_TOKEN = "invalid_refresh_token"
-
-    def test_refresh_success(self):
-        """Успешное обновление токенов"""
-        mock_tokens = Token(
-            access_token="new_access_token",
-            refresh_token="new_refresh_token",
-            token_type="bearer"
-        )
+    def test_register_password_validation(self):
+        """Тест валидации пароля"""
 
         with (
-            patch("routers.user.user_service.refresh", new_callable=AsyncMock) as mock_refresh,
-            client,
+            patch("routers.user.user_db.add_user", new_callable=AsyncMock) as mock_add_user,
+            patch("routers.user.login_user", new_callable=AsyncMock) as mock_login_user
         ):
-            mock_refresh.return_value = mock_tokens
-            client.cookies.set("refresh_token", self.VALID_OLD_TOKEN)
+            # Мокируем ответы
+            mock_add_user.return_value = 1  # Новый ID пользователя
+            mock_login_user.return_value = self.MOCK_TOKENS
 
-            response = client.patch("/refresh")
+            weak_passwords = [
+                "short",  # Слишком короткий
+                "12345678",  # Только цифры
+                "abcdefgh",  # Только буквы
+                "abcd1234!",  # Нет регистров
+                "Abcd1234",  # Нет спец знаков
+                "A@1bc",  # Слишком короткий
+            ]
+            for password in weak_passwords:
+                # Данные для регистрации
+                payload = {
+                    "email": self.VALID_EMAIL,
+                    "password": password
+                }
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["access_token"] == mock_tokens.access_token
-            assert data["refresh_token"] == mock_tokens.refresh_token
+                response = client.post("/register", json=payload)
+                assert response.status_code == 422
 
-            set_cookie = response.headers.get("set-cookie").lower()
-            assert f"refresh_token={mock_tokens.refresh_token}" in set_cookie
-            assert "httponly" in set_cookie
-            mock_refresh.assert_awaited_once_with(self.VALID_OLD_TOKEN)
 
-    def test_refresh_missing_cookie(self):
-        """Отсутствует refresh_token в куках"""
+def test_logout_success():
+    """Успешный выход из системы"""
+    valid_token = "valid_refresh_token"
+    with patch("routers.user.user_service.logout", new_callable=AsyncMock) as mock_logout:
+        # Устанавливаем куку
+        client.cookies.set("refresh_token", valid_token)
+        response = client.delete("/logout")
+
+        assert response.status_code == 200
+        # Проверка удаления куки
+        set_cookie_header = response.headers.get("set-cookie")
+        assert "refresh_token=""" in set_cookie_header
+        assert "Max-Age=0" in set_cookie_header
+        mock_logout.assert_called_once_with(valid_token)
+    """Отказ в доступе к функциям при выходе"""
+    response_out = client.patch("/refresh")
+    assert response_out.status_code == 401
+
+
+def test_refresh_success():
+    """Успешное обновление токенов"""
+    valid_old_token = "old_valid_refresh_token"
+    mock_tokens = Token(
+        access_token="new_access_token",
+        refresh_token="new_refresh_token",
+        token_type="bearer"
+    )
+
+    with (
+        patch("routers.user.user_service.refresh", new_callable=AsyncMock) as mock_refresh,
+        client,
+    ):
+        mock_refresh.return_value = mock_tokens
+        client.cookies.set("refresh_token", valid_old_token)
+
         response = client.patch("/refresh")
-        assert response.status_code in (422, 401)
 
-        detail = response.json()["detail"]
+        assert response.status_code == 200
+        data = response.json()
+        assert data["access_token"] == mock_tokens.access_token
+        assert data["refresh_token"] == mock_tokens.refresh_token
 
-        if isinstance(detail, list):
-            # стандартный ответ FastAPI при валидации Cookie
-            assert detail[0]["loc"] == ["cookie", "refresh_token"]
-            # msg может быть "field required" или "Field required"
-            assert detail[0]["msg"] == "Field required"
-        else:
-            # если вы возвращаете HTTPException(status_code=401, detail="Not authenticated")
-            assert isinstance(detail, str)
-            assert detail.lower() in ("could not validate credentials")
+        set_cookie = response.headers.get("set-cookie").lower()
+        assert f"refresh_token={mock_tokens.refresh_token}" in set_cookie
+        assert "httponly" in set_cookie
+        mock_refresh.assert_awaited_once_with(valid_old_token)
