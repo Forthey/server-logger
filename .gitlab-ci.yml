@@ -2,23 +2,33 @@ stages:
   - test
 
 variables:
-  POSTGRES_DB: test_db
+  POSTGRES_DB: auth_test
   POSTGRES_USER: runner
+  POSTGRES_PASSWORD: ""
   DATABASE_URL: "postgresql://${POSTGRES_USER}@postgres:5432/${POSTGRES_DB}"
+  ALEMBIC_CONFIG: "sso/alembic.ini"
 
-test_placeholder:
+test_auth_service:
   stage: test
   image: python:3.11
   services:
-    - postgres:15-alpine
-  before_script:
-    - apt-get update && apt-get install -y postgresql-client
-    - pip install pytest 
-    - timeout 30s bash -c "until pg_isready -h postgres -p 5432; do sleep 1; done"
-  script:
-    - echo "Тесты будут запускаться здесь"
-    - echo "Сейчас это заглушка"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'
+    - name: postgres:15-alpine
+      alias: postgres
   tags:
     - docker
+
+  before_script:
+    - apt-get update && apt-get install -y postgresql-client
+    - timeout 30s bash -c "until pg_isready -h postgres -p 5432; do sleep 1; done"
+    - pip install -r requirements.txt
+    - echo "Applying database migrations..."
+    - alembic -c ${ALEMBIC_CONFIG} upgrade head
+    
+  script:
+    - pytest tests/ --junitxml=test-report.xml
+    
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "devops"'
+  artifacts:
+    reports:
+      junit: test-report.xml
