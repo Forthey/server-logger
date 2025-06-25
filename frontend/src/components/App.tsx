@@ -22,6 +22,10 @@ function App() {
       });
   }, [user_store, user_store.is_auth, navigate]);
 
+  if (user === null) {
+    return <></>;
+  }
+
   return (
     <div>
       <p>{ user.email }</p>
