@@ -7,28 +7,28 @@ import IUser from "../models/IUser";
 
 export default class AuthService {
     static async register(email: string, password: string) {
-        return auth.post("/user/register", {
+        return auth.post("/register", {
             email: email,
             password: password,
         });
     }
 
     static async login(email: string, password: string): Promise<AxiosResponse<AuthResponse>> {
-        return auth.post<AuthResponse>("/user/login", {
+        return auth.post<AuthResponse>("/login", {
             email: email,
             password: password
         });
     }
 
     static async me(): Promise<AxiosResponse<IUser>> {
-        return auth.get<IUser>("/user/me");
+        return auth.get<IUser>("/me");
     }
 
     static async refresh(): Promise<AxiosResponse<AuthResponse>> {
-        return auth.post<AuthResponse>("/token/refresh");
+        return auth.patch<AuthResponse>("/refresh");
     }
 
     static async logout() {
-        return auth.post("/user/logout");
+        return auth.delete("/logout");
     }
 }

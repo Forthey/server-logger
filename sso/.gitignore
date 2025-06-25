@@ -1,0 +1,4 @@
+.venv
+requirements
+.idea
+__pycache__

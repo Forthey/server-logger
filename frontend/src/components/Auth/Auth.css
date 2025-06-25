@@ -116,9 +116,11 @@
 
 #auth-form > p,
 #auth-form-elements > p {
-    color: #cf6262;
-
     margin: 0;
+
+    margin-top: .5rem;
+
+    color: #cf6262;
 
     transition: opacity .5s ease-in-out;
 }

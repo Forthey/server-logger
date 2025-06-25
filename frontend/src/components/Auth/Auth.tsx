@@ -22,16 +22,27 @@ export default function Auth() {
     const [email, setEmail]         = useState<string>("");
     const [password, setPassword]   = useState<string>("");
 
+    const [globalError, setGlobalError] = useState<string | null>(null);
+
+    function clearFields(all?: boolean) {
+        if (all) {
+            setGlobalError(null);
+        }
+
+        setEmail("");
+        setPassword("");
+    }
+
     function sendAuthRequest() {
         user_store.login(email, password).then((result) => {
             if (result !== null) {
                 setGlobalError(result);
                 return;
             }
+
+            clearFields(true);
         });
     }
-
-    const [globalError, setGlobalError] = useState<string | null>(null);
 
     return (
         <div id="auth">

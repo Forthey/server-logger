@@ -11,6 +11,8 @@ body {
 
     background-color: #18171d;
     color: #ffffff;
+
+    overflow: hidden;
 }
 
 body * {
