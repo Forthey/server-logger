@@ -32,7 +32,7 @@ test_auth_service:
     - pip install -e .
   script:
     # Запуск тестов с контекстом проекта
-    - cd sso && python -m pytest tests -v --junitxml=test-report.xml
+    - cd sso && python -m pytest tests -v --junitxml=../test-report.xml
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
