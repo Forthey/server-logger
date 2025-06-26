@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 
 import Error from "./components/Error"
 import Auth from "./components/Auth/Auth"
-import App from "./components/App";
+import App from "./components/App/App";
 
 
 const router = createBrowserRouter([{
