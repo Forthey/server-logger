@@ -35,8 +35,7 @@ test_auth_service:
   variables:
     DOCKER_AUTH_CONFIG: ""
   before_script:
-    - apt-get update && apt-get install -y git 
-    - pip install pytest httpx
+
     - pip install -r $REQUIREMENTS_FILE
   script:
     - *find_tests
