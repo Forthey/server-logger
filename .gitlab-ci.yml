@@ -51,7 +51,6 @@ test_auth_service:
     - pip install -r $REQUIREMENTS_FILE
     - echo "Applying database migrations..."
     - alembic -c ${ALEMBIC_CONFIG} upgrade head
-  parallel: 5
   script:
     - *find_tests
   rules:
@@ -90,4 +89,3 @@ deploy_to_production:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   tags:
     - docker
-  timeout: 1h
