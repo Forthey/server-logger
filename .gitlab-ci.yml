@@ -7,8 +7,8 @@ variables:
   POSTGRES_USER: "runner"
   POSTGRES_PASSWORD: "mysecretpassword"
   POSTGRES_HOST: "postgres"
-  DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/${POSTGRES_DB}"
-  
+  DATABASE_URL: "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST:5432/$POSTGRES_DB"
+
   SSO_PORT: "8000"
   JWT_SECRET_KEY: "your_jwt_secret_key"
   JWT_ALGORITHM: "HS256"
@@ -31,8 +31,9 @@ variables:
 .find_tests: &find_tests |
   find . -type d -name "tests" | while read -r test_dir; do
     if [ -n "$(ls -A "$test_dir"/*.py 2>/dev/null)" ]; then
-      echo "Found tests in: $test_dir"
-      pytest "$test_dir" --junitxml=test-report-$(basename $(dirname "$test_dir")).xml
+      pytest "$test_dir" --junitxml=test-report-$(basename $(dirname "$test_dir")).xml || exit 1
+    else
+      echo "No tests found in $test_dir" >&2
     fi
   done
 
@@ -41,29 +42,23 @@ test_auth_service:
   image: python:3.13.1
   services:
     - name: postgres:15-alpine
-      command: ["postgres", "-c", "lc_collate=C.UTF-8", "-c", "lc_ctype=C.UTF-8"]
       alias: postgres
+      command: ["postgres", "-c", "lc_collate=C", "-c", "lc_ctype=C"]
       variables:
-        POSTGRES_PASSWORD: $POSTGRES_PASSWORD
-        POSTGRES_DB: $POSTGRES_DB
-        POSTGRES_USER: $POSTGRES_USER
+        POSTGRES_DB: "sso_db"  
+        POSTGRES_USER: "postgres"
+        POSTGRES_PASSWORD: "postgres"
   tags:
     - docker
   before_script:
     - apt-get update && apt-get install -y postgresql-client
     - |  
-        echo "Waiting for PostgreSQL to become ready..."
-        for i in {1..10}; do
-          if PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1" >/dev/null 2>&1; then
-            echo "PostgreSQL is ready!"
-            break
-          fi
-          echo "Waiting for PostgreSQL... ($i/10)"
-          sleep 2
-        done
+        echo "Waiting for PostgreSQL..."
+        timeout 30s bash -c 'until pg_isready -h $POSTGRES_HOST -U $POSTGRES_USER -d $POSTGRES_DB; do sleep 2; done'
     - pip install -r $REQUIREMENTS_FILE
     - echo "Applying database migrations..."
-    - PYTHONPATH=/builds/group-d/project_group_d/sso/source alembic -c ${ALEMBIC_CONFIG} upgrade head
+    - export PYTHONPATH=$CI_PROJECT_DIR/sso/source
+    - alembic -c ${ALEMBIC_CONFIG} upgrade head
   script:
     - *find_tests
   rules:
@@ -79,7 +74,8 @@ deploy_to_production:
   stage: deploy
   image: docker:20.10.16
   services:
-    - docker:20.10.16-dind
+    - name: docker:20.10.16-dind
+      alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
