@@ -3,17 +3,18 @@ stages:
   - deploy
 
 variables:
-  POSTGRES_DB: auth_test
-  POSTGRES_USER: runner
-  POSTGRES_PASSWORD: ""
-  DATABASE_URL: "postgresql://${POSTGRES_USER}@postgres:5432/${POSTGRES_DB}"
+  POSTGRES_DB: "auth_test"
+  POSTGRES_USER: "runner"
+  POSTGRES_PASSWORD: "mysecretpassword"
+  POSTGRES_HOST: "postgres"
+  DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/${POSTGRES_DB}"
+  
   ALEMBIC_CONFIG: "sso/alembic.ini"
   REQUIREMENTS_FILE: "sso/requirements.txt"
-
-  DEPLOY_SERVER: "$DEPLOY_SERVER"       # Берётся из переменных GitLab
-  DEPLOY_USER: "$DEPLOY_USER"           
-  DEPLOY_PATH: "$DEPLOY_PATH"           
-  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE" 
+  DEPLOY_SERVER: "$DEPLOY_SERVER"
+  DEPLOY_USER: "$DEPLOY_USER"
+  DEPLOY_PATH: "$DEPLOY_PATH"
+  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
 
 .find_tests: &find_tests |
   find . -type d -name "tests" | while read -r test_dir; do
@@ -29,23 +30,34 @@ test_auth_service:
   services:
     - name: postgres:15-alpine
       alias: postgres
+      variables:
+        POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"
+        POSTGRES_DB: "$POSTGRES_DB"
+        POSTGRES_USER: "$POSTGRES_USER"
   tags:
     - docker
   before_script:
     - apt-get update && apt-get install -y postgresql-client
-    - timeout 30s bash -c "until pg_isready -h postgres -p 5432; do sleep 1; done"
-    - pip install -r requirements.txt
+    - echo "Waiting for PostgreSQL to become ready..."
+    - for i in {1..30}; do
+        if PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1" >/dev/null 2>&1; then
+          echo "PostgreSQL is ready!"
+          break
+        fi
+        echo "Waiting for PostgreSQL... ($i/30)"
+        sleep 2
+      done
+    - pip install -r $REQUIREMENTS_FILE
     - echo "Applying database migrations..."
     - alembic -c ${ALEMBIC_CONFIG} upgrade head
   parallel: 5
   script:
     - *find_tests
   rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'  # Пока запускаем из devops
-    # Позже заменим на: - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     reports:
-      junit: test-report-*.xml  
+      junit: test-report-*.xml
     paths:
       - test-report-*.xml
     expire_in: 1 week
@@ -54,33 +66,27 @@ deploy_to_production:
   stage: deploy
   image: docker:20.10.16
   services:
-    - docker:20.10.16-dind  # Docker внутри Docker
+    - docker:20.10.16-dind
   variables:
-    DOCKER_HOST: tcp://docker:2376  # Адрес Docker
-    DOCKER_TLS_CERTDIR: "/certs"     # Папка для сертификатов
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
   before_script:
-    # Настройка SSH подключения:
-    - apk add --no-cache openssh-client rsync  # Ставим SSH и rsync
-    - mkdir -p ~/.ssh  # Создаём папку для ключей
-    - chmod 700 ~/.ssh # Закрываем доступ
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa  # Сохраняем ключ из переменной
-    - chmod 600 ~/.ssh/id_rsa  # Важно: защищаем ключ
-    - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts  # Доверяем серверу
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts
   script:
     - echo "Deploying to production server..."
-    # Создаём папку на сервере если её нет:
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "mkdir -p ${DEPLOY_PATH}"
-    # Копируем файлы (исключая .git):
     - rsync -avz --exclude='.git' . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
-    # Останавливаем старые контейнеры:
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} down"
-    # Качаем новые версии образов:
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
-    # Запускаем новые контейнеры:
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
     - echo "Deployment completed successfully!"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'  # Пока деплоим из devops
+    - if: '$CI_COMMIT_BRANCH == "devops"'
   tags:
     - docker
-  timeout: 1h  # Долгий таймаут для деплоя
+  timeout: 1h
