@@ -1,8 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { context } from "../index";
-import IUser from "../models/IUser";
+import { context } from "../../index";
+import IUser from "../../models/IUser";
+import Profile from "./Profile/Profile";
+import Menu from "./Menu/Menu";
+import "./App.css";
 
 
 function App() {
@@ -20,16 +23,16 @@ function App() {
 
           setUser(user_store.get_user());
       });
-  }, [user_store.is_auth, ]);
+  }, [user_store, user_store.is_auth, navigate]);
 
   if (user === null) {
-        return <></>;
-    }
+    return <></>;
+  }
 
   return (
-    <div>
-      <p>{ user.email }</p>
-      <button onClick={ () => { user_store.logout().then(() => setUser(null)) } }>Logout</button>
+    <div id="app-container">
+      <Profile content={ { user: user, setUser: setUser } }/>
+      <Menu/>
     </div>
   );
 }
