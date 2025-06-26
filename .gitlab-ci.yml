@@ -3,35 +3,52 @@ stages:
   - deploy
 
 variables:
+
   REQUIREMENTS_FILE: "sso/requirements.txt"
-  DOCKER_COMPOSE_FILE: "docker-compose.prod.yml"
-  PYTHONPATH: "/builds/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME"  # Корень проекта
+  DEPLOY_SERVER: "$DEPLOY_SERVER"
+  DEPLOY_USER: "$DEPLOY_USER"
+  DEPLOY_PATH: "$DEPLOY_PATH"
+  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
+  DOCKER_CONFIG: "/builds/.docker"
+
+  SSO_HOST: "localhost"
+  SSO_PORT: "8080"
+
+  JWT_SECRET_KEY: "zxc"
+  JWT_ALGORITHM: "HS512"
+  JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "5"
+  JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "10080"
+  
+.find_tests: &find_tests |
+  find . -type d -name "tests" | while read -r test_dir; do
+    if [ -n "$(ls -A "$test_dir"/*.py 2>/dev/null)" ]; then
+      echo "Found tests in: $test_dir"
+      pytest "$test_dir" --junitxml=test-report-$(basename $(dirname "$test_dir")).xml
+    fi
+  done
 
 test_auth_service:
   stage: test
-  image: python:3.12-alpine
+  image: python:3.13-slim
   tags:
     - docker
-  variables:
-    DOCKER_AUTH_CONFIG: ""
   before_script:
     - apk add --no-cache git gcc musl-dev libffi-dev openssl-dev
     - pip install --no-cache-dir --upgrade pip
     - pip install pytest httpx
     - if [ -f "$REQUIREMENTS_FILE" ]; then pip install -r "$REQUIREMENTS_FILE"; fi
-    
-    # Установка проекта в режиме разработки
-    - if [ -f "setup.py" ]; then pip install -e .; fi
+    - pip install -e .
   script:
-    # Запуск тестов с контекстом проекта
-    - python -m pytest --rootdir=$CI_PROJECT_DIR -v --junitxml=test-report.xml
+    #- *find_tests
+    - pytest sso/tests --junitxml=test-report.xml -v
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     reports:
-      junit: test-report.xml
-    expire_in: 1 day
-  timeout: 10 minutes
+      junit: test-report-*.xml
+    paths:
+      - test-report-*.xml
+    expire_in: 1 week
 
 deploy_to_production:
   stage: deploy
