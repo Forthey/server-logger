@@ -30,11 +30,12 @@ variables:
 test_auth_service:
   stage: test
   image: python:3.13-slim
-  variables:
-    DOCKER_AUTH_CONFIG: ""
   tags:
     - docker
+  variables:
+    DOCKER_AUTH_CONFIG: ""
   before_script:
+    - apt-get update && apt-get install -y git 
     - pip install pytest httpx
     - pip install -r $REQUIREMENTS_FILE
   script:
