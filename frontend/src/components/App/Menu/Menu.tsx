@@ -35,7 +35,7 @@ function ServerComponent({ server }: ServerProp) {
     const rgba: string = ipToRGBA(server.ip.split(".").map((value) => parseInt(value)));
 
     return (
-        <div className="server-info" style={ { background: `linear-gradient(90deg, rgba(24, 23, 29, 1) 0%, rgba(${rgba}) 100%)` } }>
+        <div className="server-info" style={ { borderColor: `rgba(${rgba})` } }>
             <ServerIcon/>
             <p className="server-ip">ip: { server.ip }</p>
             <div style={ { backgroundColor: server.status ? "#388b4d" : "#b13535" } }></div>

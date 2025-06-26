@@ -46,7 +46,11 @@
     justify-content: space-around;
     align-items: center;
 
-    background: #18171D;
+    background-color: #18171D;
+
+    border-top: 10px solid;
+
+    border-radius: .25rem;
     
     padding: 1% 2%;
 }
