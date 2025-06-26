@@ -12,7 +12,6 @@ test_auth_service:
   image: python:3.12-alpine
   tags:
     - docker
-    - linux
   variables:
     DOCKER_AUTH_CONFIG: ""
   before_script:
