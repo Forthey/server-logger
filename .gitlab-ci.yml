@@ -37,9 +37,9 @@ test_auth_service:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     reports:
-      junit: test-report-*.xml
+      junit: test-report.xml
     paths:
-      - test-report-*.xml
+      - test-report.xml
     expire_in: 1 week
 
 deploy_to_production:
