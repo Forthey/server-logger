@@ -70,6 +70,7 @@ test_auth_service:
         done
     - pip install -r $REQUIREMENTS_FILE
     - echo "Applying database migrations..."
+    - export ALEMBIC_DATABASE_URL="$DATABASE_URL"
     - PYTHONPATH=/builds/group-d/project_group_d/sso/source alembic -c ${ALEMBIC_CONFIG} upgrade head
   script:
     - *find_tests
