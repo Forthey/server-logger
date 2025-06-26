@@ -36,7 +36,6 @@ test_auth_service:
   services:
     - name: postgres:15-alpine
       alias: postgres
-      network: ["ci_network"]
       variables:
         POSTGRES_PASSWORD: $POSTGRES_PASSWORD
         POSTGRES_DB: $POSTGRES_DB
