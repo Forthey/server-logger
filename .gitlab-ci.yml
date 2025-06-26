@@ -9,7 +9,7 @@ variables:
 
 test_auth_service:
   stage: test
-  image: python:3.12-alpine
+  image: python:3.13-alpine
   tags:
     - docker
   variables:
@@ -24,7 +24,7 @@ test_auth_service:
     - if [ -f "setup.py" ]; then pip install -e .; fi
   script:
     # Запуск тестов с контекстом проекта
-    - python -m pytest --rootdir=$CI_PROJECT_DIR -v --junitxml=test-report.xml
+    - cd sso && python -m pytest -v --junitxml=test-report.xml
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
@@ -60,3 +60,4 @@ deploy_to_production:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   tags:
     - docker
+  
