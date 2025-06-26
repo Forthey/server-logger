@@ -17,7 +17,18 @@ variables:
   DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
   DOCKER_CONFIG: "/builds/.docker"
 
-  JWT_SECRET_KEY: ""
+  SSO_HOST: "localhost"
+  SSO_PORT: "8080"
+
+  SSO_POSTGRES_USER: "zxc"
+  SSO_POSTGRES_PASSWORD: "zxc"
+  SSO_POSTGRES_DB: "sso"        
+  SSO_POSTGRES_PORT: "5432"     
+  SSO_POSTGRES_HOST: "sso-db"  
+
+  ADMINER_PORT: "1984"
+
+  JWT_SECRET_KEY: "zxc"
   JWT_ALGORITHM: "HS512"
   JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "5"
   JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "10080"
@@ -40,8 +51,6 @@ test_auth_service:
         POSTGRES_PASSWORD: $POSTGRES_PASSWORD
         POSTGRES_DB: $POSTGRES_DB
         POSTGRES_USER: $POSTGRES_USER
-  variables:
-    NETWORK: "ci_network"
   tags:
     - docker
   before_script:
@@ -51,17 +60,16 @@ test_auth_service:
     - apt-get update && apt-get install -y postgresql-client
     - |  
         echo "Waiting for PostgreSQL to become ready..."
-        for i in {1..15}; do  # Увеличили количество попыток
+        for i in {1..10}; do
           if PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1" >/dev/null 2>&1; then
             echo "PostgreSQL is ready!"
             break
           fi
-          echo "Waiting for PostgreSQL... ($i/15)"
-          sleep 3  # Увеличили интервал
+          echo "Waiting for PostgreSQL... ($i/10)"
+          sleep 2
         done
     - pip install -r $REQUIREMENTS_FILE
     - echo "Applying database migrations..."
-    - PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1"
     - PYTHONPATH=/builds/group-d/project_group_d/sso/source alembic -c ${ALEMBIC_CONFIG} upgrade head
   script:
     - *find_tests
