@@ -10,7 +10,7 @@ variables:
   DEPLOY_PATH: "$DEPLOY_PATH"
   DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
   DOCKER_CONFIG: "/builds/.docker"
-  PYTHONPATH: "/builds/$CI_PROJECT_PATH/sso"
+  PYTHONPATH: "/builds/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/sso/source"
 
   SSO_HOST: "localhost"
   SSO_PORT: "8080"
@@ -34,8 +34,8 @@ test_auth_service:
   tags:
     - docker
   before_script:
-
     - pip install -r $REQUIREMENTS_FILE
+    - cd sso && ln -s source schemas && cd .. 
   script:
     - *find_tests
   rules:
