@@ -39,11 +39,10 @@ variables:
 
 test_auth_service:
   stage: test
-  image: python:3.13.1
+  image: python:3.13-slim
   services:
     - name: postgres:15-alpine
       alias: postgres
-      command: ["postgres", "-c", "lc_collate=C", "-c", "lc_ctype=C"]
       variables:
         POSTGRES_DB: "sso_db"  
         POSTGRES_USER: "postgres"
@@ -51,6 +50,7 @@ test_auth_service:
   tags:
     - docker
   before_script:
+    - echo "$DOCKER_AUTH" > $HOME/.docker/config.json
     - apt-get update && apt-get install -y postgresql-client
     - |  
         echo "Waiting for PostgreSQL..."
