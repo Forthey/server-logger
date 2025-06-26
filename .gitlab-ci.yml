@@ -7,6 +7,15 @@ variables:
   POSTGRES_PASSWORD: ""
   DATABASE_URL: "postgresql://${POSTGRES_USER}@postgres:5432/${POSTGRES_DB}"
   ALEMBIC_CONFIG: "sso/alembic.ini"
+  REQUIREMENTS_FILE: "sso/requirements.txt"
+
+.find_tests: &find_tests |
+  find . -type d -name "tests" | while read -r test_dir; do
+    if [ -n "$(ls -A "$test_dir"/*.py 2>/dev/null)" ]; then
+      echo "Found tests in: $test_dir"
+      pytest "$test_dir" --junitxml=test-report-$(basename $(dirname "$test_dir")).xml
+    fi
+  done
 
 test_auth_service:
   stage: test
@@ -14,6 +23,7 @@ test_auth_service:
   services:
     - name: postgres:15-alpine
       alias: postgres
+
   tags:
     - docker
 
@@ -23,12 +33,18 @@ test_auth_service:
     - pip install -r requirements.txt
     - echo "Applying database migrations..."
     - alembic -c ${ALEMBIC_CONFIG} upgrade head
-    
+
+  parallel: 5
+
   script:
-    - pytest tests/ --junitxml=test-report.xml
-    
+    - *find_tests
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
+    
   artifacts:
     reports:
-      junit: test-report.xml
+      junit: test-report-*.xml  
+    paths:
+      - test-report-*.xml
+    expire_in: 1 week
