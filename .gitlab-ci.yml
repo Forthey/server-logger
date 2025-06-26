@@ -9,6 +9,18 @@ variables:
   POSTGRES_HOST: "postgres"
   DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:5432/${POSTGRES_DB}"
   
+  SSO_PORT: "8000"
+  JWT_SECRET_KEY: "your_jwt_secret_key"
+  JWT_ALGORITHM: "HS256"
+  JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "30"
+  JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "1440"
+  
+  SSO_POSTGRES_USER: "postgres"
+  SSO_POSTGRES_PASSWORD: "postgres"
+  SSO_POSTGRES_DB: "sso_db"
+  SSO_POSTGRES_HOST: "postgres"
+  SSO_POSTGRES_PORT: "5432"
+
   ALEMBIC_CONFIG: "sso/alembic.ini"
   REQUIREMENTS_FILE: "sso/requirements.txt"
   DEPLOY_SERVER: "$DEPLOY_SERVER"
@@ -29,6 +41,7 @@ test_auth_service:
   image: python:3.13.1
   services:
     - name: postgres:15-alpine
+      command: ["postgres", "-c", "lc_collate=C.UTF-8", "-c", "lc_ctype=C.UTF-8"]
       alias: postgres
       variables:
         POSTGRES_PASSWORD: $POSTGRES_PASSWORD
