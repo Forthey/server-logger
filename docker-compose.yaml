@@ -117,28 +117,16 @@ services:
   #     sso_db:
   #       condition: service_healthy
 
-  adminer_main_db:
-    container_name: adminer_main_db
+  adminer:
+    container_name: adminer
     image: adminer
     restart: always
     environment:
       ADMINER_DEFAULT_SERVER: ${MAIN_POSTGRES_HOST}:${MAIN_POSTGRES_PORT}
     ports:
-      - "${MAIN_ADMINER_PORT}:8080"
+      - "${ADMINER_PORT}:8080"
     depends_on:
       main_db:
-        condition: service_healthy
-
-  adminer_sso_db:
-    container_name: adminer_sso_db
-    image: adminer
-    restart: always
-    environment:
-      ADMINER_DEFAULT_SERVER: ${SSO_POSTGRES_HOST}:${SSO_POSTGRES_PORT}
-    ports:
-      - "${SSO_ADMINER_PORT}:8080"
-    depends_on:
-      sso_db:
         condition: service_healthy
   
   frontend:

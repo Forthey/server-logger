@@ -1,10 +1,12 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from database.base import CreateDate, Base
+from database.base import CreateDate, Base, IntPrimaryKey
 
 
 class ServerORM(Base):
     __tablename__ = "servers"
+
+    id: Mapped[IntPrimaryKey]
 
     ip_address: Mapped[str] = mapped_column(unique=True)
     is_active: Mapped[bool]

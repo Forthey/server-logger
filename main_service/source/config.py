@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     @property
     def sso_url(self):
-        return f"{self.sso_host}:{self.sso_port}"
+        return f"http://sso:{self.sso_port}"
 
     model_config = SettingsConfigDict(env_file=[".env", "../.env"], extra='allow')
 

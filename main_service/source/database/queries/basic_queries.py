@@ -15,22 +15,6 @@ class BasicQueries:
     ReturnType = TypeVar("ReturnType")
 
     @staticmethod
-    async def execute_query(query):
-        async with async_session_factory() as session:
-            try:
-                result = (await session.execute(query)).scalars().all()
-            except DatabaseError as e:
-                print(f"Error during database 'query': {e.args[1:]}")
-                return []
-            return result
-
-    @staticmethod
-    async def execute_query_with_convertion(query, schema: type(BaseModel)):
-        result = await BasicQueries.execute_query(query)
-
-        return [schema.model_validate(_, from_attributes=True) for _ in result]
-
-    @staticmethod
     async def select(
             table: type[Table], schema: type[Schema],
             ordering: list[UnaryExpression] | None = None,
@@ -103,30 +87,24 @@ class BasicQueries:
                 return None
 
     @staticmethod
-    async def insert_multiple(table: type[Table], return_column: Mapped | None = None,
-                              *data: Schema) -> list[ReturnType] | None:
+    async def insert_bulk(table: type[Table], return_column: Mapped | None = None,
+                          *data: Schema) -> list[ReturnType] | None:
         async with async_session_factory() as session:
-            try:
-                returns: list = []
-                for el in data:
-                    query = (
-                        insert(table)
-                        .values(**el.model_dump())
-                    )
-                    if return_column:
-                        query = query.returning(return_column)
+            query = (
+                insert(table)
+                .values(list(map(lambda el: el.model_dump(), data)))
+            )
+            if return_column:
+                query = query.returning(return_column)
 
-                    result = (await session.execute(query)).scalar_one_or_none()
-                    if result is None:
-                        return None
-                    returns.append(result)
+            try:
+                result = list((await session.execute(query)).scalars().all())
 
                 await session.commit()
-                return returns
+                return result
             except DatabaseError as e:
                 print(f"Error during database 'insert': {e.args}")
                 return None
-
 
     @staticmethod
     async def update(table: type[Table], returning: Mapped | Table = Table, *where: ColumnElement[bool],
@@ -147,7 +125,6 @@ class BasicQueries:
             except DatabaseError as e:
                 print(f"Error during database 'update': {e.args[1:]}")
                 return False
-
 
     @staticmethod
     async def exists(table: type[Table], *where: ColumnElement[bool]) -> bool:
