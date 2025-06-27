@@ -9,7 +9,7 @@ class DirectoryORM(Base):
 
     name: Mapped[str]
     path: Mapped[str]
-    server_id: Mapped[id] = mapped_column(ForeignKey("servers.id"))
+    server_id: Mapped[int] = mapped_column(ForeignKey("servers.id"))
     created_at: Mapped[CreateDate]
 
     server: Mapped["ServerORM"] = relationship(back_populates="directories")

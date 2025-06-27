@@ -8,10 +8,10 @@ from database.tables.association_tables import keywords_settings, extensions_set
 class SettingsORM(Base):
     __tablename__ = "settings"
 
-    directory_id: Mapped[id] = mapped_column(ForeignKey("directories.id"))
+    directory_id: Mapped[int] = mapped_column(ForeignKey("directories.id"))
     user_id: Mapped[int]
     created_at: Mapped[CreateDate]
 
     directory: Mapped["DirectoryORM"] = relationship()
     keywords: Mapped[list["KeywordORM"]] = relationship(secondary=keywords_settings)
-    file_extensions: Mapped[list[str]] = relationship(secondary=extensions_settings)
+    file_extensions: Mapped[list["FileExtensionORM"]] = relationship(secondary=extensions_settings)
