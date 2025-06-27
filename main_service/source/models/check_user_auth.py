@@ -8,8 +8,8 @@ from config import settings
 from schemas import UserSecureDTO
 
 
-async def get_current_user(authorization: Annotated[Union[str, None], Header()]):
-    if authorization is None:
+async def get_current_user(x_authorization: Annotated[str, Header(...)]) -> UserSecureDTO:
+    if x_authorization is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated (header not presented)",
@@ -17,18 +17,17 @@ async def get_current_user(authorization: Annotated[Union[str, None], Header()])
         )
 
     async with aiohttp.ClientSession() as session:
-        async with session.get(settings.sso_url, headers={"Authorization", authorization}) as response:
+        async with session.get(f"{settings.sso_url}/me", headers={"Authorization": x_authorization}) as response:
             if response.status != 200:
                 raise HTTPException(
                     status_code=response.status,
-                    detail=response.text,
-                    headers=response.headers
+                    detail=await response.text(),
                 )
-
             try:
-                user = UserSecureDTO.model_validate_json(await response.json())
+                user = UserSecureDTO.model_validate(await response.json())
                 return user
             except ValidationError as e:
+                print(e)
                 raise HTTPException(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     detail="Unfortunately, we are unable to authenticate you due to an error on our server",

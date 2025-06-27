@@ -11,12 +11,12 @@ router = APIRouter(
 
 
 @router.get("/")
-async def get_directories(server_id: int, offset: int, limit: int) -> list[Directory]:
+async def get_directories(user: AuthUser, server_id: int, offset: int, limit: int) -> list[Directory]:
     return await DirectoryQueries.get_directories(server_id, offset, limit)
 
 
 @router.post("/")
-async def add_directories(directories: list[DirectoryAdd]) -> list[int]:
+async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> list[int]:
     dirs_id = await DirectoryQueries.add_directories(directories)
     if dirs_id is None:
         raise HTTPException(
@@ -28,7 +28,7 @@ async def add_directories(directories: list[DirectoryAdd]) -> list[int]:
 
 
 @router.get("/{directory_id}/events")
-async def get_directory_events(directory_id: int, offset: int, limit: int) -> list[Event]:
+async def get_directory_events(user: AuthUser, directory_id: int, offset: int, limit: int) -> list[Event]:
     return await EventQueries.get_events(directory_id, offset, limit)
 
 
