@@ -1,7 +1,8 @@
-interface AuthConfig {
+interface BaseService {
   url: string;
 }
 
 export interface Config {
-  auth: AuthConfig;
+  auth: BaseService;
+  main: BaseService;
 }

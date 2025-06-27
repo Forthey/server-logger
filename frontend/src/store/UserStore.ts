@@ -2,7 +2,7 @@ import { makeAutoObservable } from "mobx";
 
 import { AxiosError } from "axios";
 import AuthService from "../services/AuthService";
-import IUser from "../models/IUser";
+import IUser from "../models/User";
 
 
 export default class UserStore {

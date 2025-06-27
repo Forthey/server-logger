@@ -4,6 +4,10 @@ import { Config } from "../types/config";
 const DEFAULT_CONFIG: Config = {
   auth: {
     url: "http://localhost:8080"
+  },
+
+  main: {
+    url: "http://localhost:4040"
   }
 };
 
