@@ -1,8 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { context } from "../index";
-import IUser from "../models/IUser";
+import { context } from "../../index";
+import IUser from "../../models/IUser";
+import Profile from "./Profile/Profile";
+import Menu from "./Menu/Menu";
+import "./App.css";
 
 
 function App() {
@@ -27,9 +30,9 @@ function App() {
   }
 
   return (
-    <div>
-      <p>{ user.email }</p>
-      <button onClick={ () => { user_store.logout().then(() => setUser(null)) } }>Logout</button>
+    <div id="app-container">
+      <Profile content={ { user: user, setUser: setUser } }/>
+      <Menu/>
     </div>
   );
 }

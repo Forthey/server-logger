@@ -1,0 +1,97 @@
+#menu {
+    width: 60vw;
+
+    background-color: #28272d;
+
+    padding: 2%;
+
+    border-radius: .25rem;
+
+    border-top: 10px solid #4239ab;
+}
+
+#menu > h2,
+#menu > p {
+    text-align: center;
+}
+
+#menu > h2 {
+    margin: 0;
+    height: 5%;
+}
+
+#menu > p {
+    color: #7a7a7a;
+}
+
+#server-container {
+    height: 95%;
+    overflow-y: scroll;
+
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    
+    padding-right: 2%;
+
+    scrollbar-color: #4239ab #ffffff00;
+    scrollbar-width: thin;
+}
+
+.server-info {
+    height: 2rem;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+
+    background-color: #18171D;
+
+    border-top: 10px solid;
+
+    border-radius: .25rem;
+    
+    padding: 1% 2%;
+}
+
+.server-ip {
+    width: 5rem;
+}
+
+.server-info > div {
+    width: 1.5rem;
+    height: 1.5rem;
+
+    border-radius: 100%;
+
+    border: 1px solid #ffffff;
+}
+
+.server-info > svg {
+    height: 100%;
+}
+
+.server-info > svg:last-child {
+    cursor: pointer;
+}
+
+.server-info > svg > path {
+    fill: #ffffff;
+}
+
+.server-info > svg:last-child > path {
+    fill: #388b4d;
+}
+
+.server-disabled > svg {
+    cursor: none;
+}
+
+.icon-disabled {
+    cursor: default !important;
+}
+
+.icon-disabled > path {
+    fill: grey !important;
+}
