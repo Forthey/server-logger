@@ -36,6 +36,21 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
 
 @router.post("/register")
 async def register_user(user: UserAddDTO, response: Response) -> Token:
+    found_digit: bool = False
+    found_letter: bool = False
+    for ch in user.password:
+        if ch.isdigit():
+            found_digit = True
+        elif ch.isalpha():
+            found_letter = True
+        if found_digit and found_letter:
+            break
+    if not found_digit or not found_letter:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Incorrect password",
+        )
+
     user_id = await user_db.add_user(user)
     if not user_id:
         raise HTTPException(
