@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 3d47a4cf01fb
+Revision ID: 316ac8d87de8
 Revises: 
-Create Date: 2025-06-26 02:35:13.258357
+Create Date: 2025-06-27 12:14:16.439811
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '3d47a4cf01fb'
+revision: str = '316ac8d87de8'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -42,13 +42,13 @@ def upgrade() -> None:
     sa.UniqueConstraint('ip_address')
     )
     op.create_table('directories',
-    sa.Column('name', sa.String(), nullable=False),
     sa.Column('path', sa.String(), nullable=False),
     sa.Column('server_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text("TIMEZONE('utc', now())"), nullable=False),
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.ForeignKeyConstraint(['server_id'], ['servers.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('server_id', 'path', name='unique_directories_by_server')
     )
     op.create_table('events',
     sa.Column('directory_id', sa.Integer(), nullable=False),
@@ -65,7 +65,8 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(), server_default=sa.text("TIMEZONE('utc', now())"), nullable=False),
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.ForeignKeyConstraint(['directory_id'], ['directories.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('user_id', 'directory_id', name='unique_user_settings')
     )
     op.create_table('extensions_settings',
     sa.Column('file_extension_id', sa.Integer(), nullable=False),

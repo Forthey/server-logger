@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.base import CreateDate, Base
@@ -15,3 +15,5 @@ class SettingsORM(Base):
     directory: Mapped["DirectoryORM"] = relationship()
     keywords: Mapped[list["KeywordORM"]] = relationship(secondary=keywords_settings)
     file_extensions: Mapped[list["FileExtensionORM"]] = relationship(secondary=extensions_settings)
+
+    __table_args__ = (UniqueConstraint("user_id", "directory_id", name="unique_user_settings"),)
