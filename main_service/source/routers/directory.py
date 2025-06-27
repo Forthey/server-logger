@@ -1,0 +1,49 @@
+from fastapi import APIRouter, HTTPException, status
+
+from database.queries import DirectoryQueries, EventQueries, SettingsQueries
+from models.check_user_auth import AuthUser
+from schemas import DirectoryAdd, Directory, Event, SettingsAdd, SettingsWithMetadata
+
+router = APIRouter(
+    prefix="/dir",
+    tags=["directory"]
+)
+
+
+@router.get("/")
+async def get_directories(server_id: int, offset: int, limit: int) -> list[Directory]:
+    return await DirectoryQueries.get_directories(server_id, offset, limit)
+
+
+@router.post("/")
+async def add_directories(directories: list[DirectoryAdd]) -> list[int]:
+    dirs_id = await DirectoryQueries.add_directories(directories)
+    if dirs_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Some of the directories already exists"
+        )
+
+    return dirs_id
+
+
+@router.get("/{directory_id}/events")
+async def get_directory_events(directory_id: int, offset: int, limit: int) -> list[Event]:
+    return await EventQueries.get_events(directory_id, offset, limit)
+
+
+@router.post("/track")
+async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int:
+    settings_id = await SettingsQueries.start_tracking_directory(user.id, settings)
+    if settings_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You are already tracking this directory"
+        )
+
+    return settings_id
+
+
+@router.get("/track")
+async def get_tracking_directories(user: AuthUser, offset: int, limit: int) -> list[SettingsWithMetadata]:
+    return await SettingsQueries.get_tracking_directories(user.id, offset, limit)
