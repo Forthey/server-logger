@@ -25,12 +25,14 @@ test_auth_service:
   tags:
     - docker
   before_script:
+    - apt-get update && apt-get install -y git gcc libffi-dev libssl-dev
+    - pip install --no-cache-dir --upgrade pip
     - pip install pytest httpx
     - if [ -f "$REQUIREMENTS_FILE" ]; then pip install -r "$REQUIREMENTS_FILE"; fi
     - pip install -e .
   script:
     - cd sso
-    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
+    - python -m pytest tests --junitxml=../test-report.xml -s
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
