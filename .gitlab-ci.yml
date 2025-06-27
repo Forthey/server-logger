@@ -25,8 +25,6 @@ test_auth_service:
   tags:
     - docker
   before_script:
-    - apk add --no-cache git gcc musl-dev libffi-dev openssl-dev
-    - pip install --no-cache-dir --upgrade pip
     - pip install pytest httpx
     - if [ -f "$REQUIREMENTS_FILE" ]; then pip install -r "$REQUIREMENTS_FILE"; fi
     - pip install -e .
