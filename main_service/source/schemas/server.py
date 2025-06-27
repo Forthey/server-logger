@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from schemas.directory import Directory
+
 
 class ServerAdd(BaseModel):
     ip_address: str
@@ -13,4 +15,4 @@ class Server(ServerAdd):
 
 
 class ServerWithDirectories(Server):
-    directories: list["Directory"]
+    directories: list[Directory]

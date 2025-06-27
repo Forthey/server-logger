@@ -2,11 +2,12 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from schemas.event import Event
+
 
 class DirectoryAdd(BaseModel):
-    name: str
     path: str
-    server_id: id
+    server_id: int
 
 
 class Directory(DirectoryAdd):
@@ -15,4 +16,4 @@ class Directory(DirectoryAdd):
 
 
 class DirectoryWithEvents(Directory):
-    events: list["Event"]
+    events: list[Event]
