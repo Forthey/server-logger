@@ -1,17 +1,18 @@
-from sqlalchemy import ForeignKey, Table, Integer, Column
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, relationship, mapped_column
 
 from database.base import Base
 
-keywords_settings = Table(
-    "keywords_settings",
-    Base.metadata,
-    Column("keyword_id", Integer, ForeignKey("keywords.id"), primary_key=True),
-    Column("settings_id", Integer, ForeignKey("settings.id"), primary_key=True),
-)
 
-extensions_settings = Table(
-    "extensions_settings",
-    Base.metadata,
-    Column("file_extension_id", Integer, ForeignKey("file_extensions.id"), primary_key=True),
-    Column("settings_id", Integer, ForeignKey("settings.id"), primary_key=True),
-)
+class KeywordsSettingsORM(Base):
+    __tablename__ = 'keywords_settings'
+
+    keyword_id: Mapped[int] = mapped_column(ForeignKey("keywords.id"), primary_key=True)
+    settings_id: Mapped[int] = mapped_column(ForeignKey("settings.id"), primary_key=True)
+
+
+class ExtensionsSettingsORM(Base):
+    __tablename__ = 'extensions_settings'
+
+    file_extension_id: Mapped[int] = mapped_column(ForeignKey("file_extensions.id"), primary_key=True)
+    settings_id: Mapped[int] = mapped_column(ForeignKey("settings.id"), primary_key=True)
