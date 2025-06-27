@@ -27,6 +27,6 @@ async def add_event(user: AuthUser, event: EventAdd) -> int:
     if event_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Event already exists"
+            detail=f"Directory with id {event.directory_id} does not exist"
         )
     return event_id

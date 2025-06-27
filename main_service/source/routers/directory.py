@@ -21,7 +21,7 @@ async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> li
     if dirs_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Some of the directories already exists"
+            detail="Some of the directories already exists or some of the servers not found"
         )
 
     return dirs_id
@@ -38,12 +38,12 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
     if settings_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You are already tracking this directory"
+            detail=f"Directory with id {settings.directory_id} does not exist or you are already tracking it"
         )
 
     return settings_id
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, offset: int, limit: int) -> list[SettingsWithMetadata]:
-    return await SettingsQueries.get_tracking_directories(user.id, offset, limit)
+async def get_tracking_directories(user: AuthUser, server_id: int | None, offset: int, limit: int) -> list[SettingsWithMetadata]:
+    return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)
