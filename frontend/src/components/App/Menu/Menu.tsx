@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 
-import ServerIcon from "../../icons/Server";
-import Terminal from "../../icons/Terminal";
+import { AxiosError } from "axios";
+
+import ServerIcon from "../../Icons/Server";
+import Terminal from "../../Icons/Terminal";
+import SadEmoji from "../../Icons/SadEmoji";
+import Play from "../../Icons/Play";
+import { Server } from "../../../models/response/MainResponse";
+import MainService from "../../../services/MainService";
 import "./Menu.css";
-import { randInt } from "three/src/math/MathUtils";
-
-
-interface Server {
-    ip:         string
-    status:     boolean
-    added_at:   Date
-    updated_at: Date
-}
 
 
 interface ServerProp {
@@ -20,6 +17,8 @@ interface ServerProp {
 
 
 function ServerComponent({ server }: ServerProp) {
+    const date = new Date(server.created_at);
+
     function ipToRGBA(ip: number[]): string {
         let result = "";
 
@@ -32,44 +31,88 @@ function ServerComponent({ server }: ServerProp) {
         return result;
     }
 
-    const rgba: string = ipToRGBA(server.ip.split(".").map((value) => parseInt(value)));
+    const rgba: string = ipToRGBA(server.ip_address.split(".").map((value) => parseInt(value)));
+
 
     return (
         <div className="server-info" style={ { borderColor: `rgba(${rgba})` } }>
             <ServerIcon/>
-            <p className="server-ip">ip: { server.ip }</p>
-            <div style={ { backgroundColor: server.status ? "#388b4d" : "#b13535" } }></div>
-            <p>добавлен: { server.added_at.toLocaleTimeString() } | { server.added_at.toLocaleDateString() }</p>
-            <p>обновлен: { server.updated_at.toLocaleTimeString() } | { server.updated_at.toLocaleDateString() }</p>
-            <Terminal className={ server.status ? "" : "icon-disabled" }/>
+            <p className="server-ip">ip: { server.ip_address }</p>
+            <div style={ { backgroundColor: server.is_active ? "#388b4d" : "#b13535" } }></div>
+            <p>{ date.toLocaleDateString() } | { date.toLocaleTimeString() }</p>
+            <Terminal className={ server.is_active ? "" : "icon-disabled" }/>
         </div>
     );
 }
 
 
+interface ServersComponentProp {
+    servers: Array<Server>
+} 
+
+
+function ServersComponent({ servers }: ServersComponentProp) {
+    return (
+        <>
+        <h2>Список агентов: </h2>
+
+        { servers.length === 0 ?
+            <p>Ой... Нет информации о доступных серверах...</p>
+        :
+            <div id="server-container">
+                { servers.map((server) => <ServerComponent server={server}/> ) }
+            </div>
+        }
+        </>
+    );
+}
+
+
 export default function Menu() {
-    const [servers, setServers] = useState<Array<Server>>(new Array());
+    const [isLoading, setLoading]       = useState<boolean>(true);
+    const [globalError, setGlobalError] = useState<string | null>(null);
+    const [servers, setServers]         = useState<Array<Server>>(new Array());
+    const [page, setPage]               = useState<number>(1);
+
+    const limit = 10;
 
     useEffect(() => {
-        // Только для визуальных тестов:
+        MainService.Server.server((page - 1) * limit, limit).then((response) => {
+            if (response.status === 200) {
+                setServers(response.data);
+                return;
+            }
 
-        for (let i = 0; i < 20; i += 1) {
-            servers.push({ ip: `${randInt(0, 255)}.${randInt(0, 255)}.${randInt(0, 255)}.${randInt(0, 255)}`, status: true, added_at: new Date(Date.now()), updated_at: new Date(Date.now()) });
-        }
+            throw new Error(`${response}`);
+        }).catch((error: unknown) => {
+            if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+                setGlobalError("Основной сервер не отвечает...");
+                return;
+            }
+
+            console.log(error);
+            setGlobalError("Неизвестная ошибка...")
+        });
         
-        setServers(servers);
-    });
+        setLoading(false);
+    }, [page, ]);
 
     return (
         <div id="menu">
-            <h2>Список агентов: </h2>
-            { servers.length === 0 ?
-                <p>Ой... Нет информации о доступных серверах...</p>
+            { globalError === null ?
+                <ServersComponent servers={servers}/>
             :
-                <div id="server-container">
-                    { servers.map((server) => <ServerComponent server={server}/> ) }
-                </div>
+                <>
+                <p>Ошибка: { globalError }</p>
+                <SadEmoji/>
+                </>
             }
+            
+            <footer>
+                <button disabled={ page === 1 } onClick={ () => { setPage(page === 1 ? page : page - 1) } }><Play/></button>
+                <p>{ page }</p>
+                <button disabled={ servers.length !== limit } onClick={ () => { setPage(servers.length === limit ? page + 1 : page) } }><Play/></button>
+            </footer>
         </div>
     );
 }

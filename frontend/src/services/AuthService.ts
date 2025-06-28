@@ -1,8 +1,8 @@
 import { AxiosResponse } from "axios";
 
-import auth from "../utils/axios.base";
+import auth from "../axios_base/auth";
 import AuthResponse from "../models/response/AuthResponse";
-import IUser from "../models/IUser";
+import IUser from "../models/User";
 
 
 export default class AuthService {

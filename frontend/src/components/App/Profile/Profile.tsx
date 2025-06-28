@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 
 import { context } from "../../../index";
-import IUser from "../../../models/IUser";
+import IUser from "../../../models/User";
 import "./Profile.css";
 
 

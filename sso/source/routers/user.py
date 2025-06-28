@@ -58,7 +58,15 @@ async def register_user(user: UserAddDTO, response: Response) -> Token:
             detail="User already exists",
         )
 
-    return await login_user(user, response)
+    try:
+        tokens = await login_user(user, response)
+    except HTTPException:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="We are experiencing difficulties logging you in. Please try logging in yourself via /login.",
+        )
+
+    return tokens
 
 
 @router.delete("/logout")

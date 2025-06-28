@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import ConfigFabric from "./config";
+import ConfigFabric from "../utils/config";
 
 
 const config = (new ConfigFabric()).getConfig();

@@ -3,11 +3,17 @@
 
     background-color: #28272d;
 
-    padding: 2%;
+    padding: 2% 2% 1% 2%;
 
     border-radius: .25rem;
 
     border-top: 10px solid #4239ab;
+
+    display: flex;
+
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
 }
 
 #menu > h2,
@@ -21,15 +27,78 @@
 }
 
 #menu > p {
+    margin: 0;
+    height: 85%;
+    font-size: 25px;
     color: #7a7a7a;
 }
 
+#menu > svg {
+    margin-top: .5rem;
+    width: 5rem;
+}
+
+#menu > svg > path {
+    fill: #7a7a7a;
+}
+
+#menu > footer {
+    width: 100%;
+    height: 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+
+    box-sizing: border-box;
+}
+
+#menu > footer > p {
+    margin: 0;
+    font-size: 20px;
+    color: #4239ab;
+    width: 2rem;
+    text-align: center;
+}
+
+#menu > footer > button {
+    background: none;
+    outline: none;
+    border: none;
+
+    cursor: pointer;
+}
+
+#menu > footer > button:disabled {
+    cursor: default;
+}
+
+#menu > footer > button > svg {
+    width: 2rem;
+}
+
+#menu > footer > button:first-child svg {
+    rotate: 180deg;
+}
+
+#menu > footer > button:disabled > svg > path {
+    fill: grey;
+}
+
+#menu > footer > button > svg > path {
+    fill: #4239ab;
+}
+
 #server-container {
-    height: 95%;
+    width: 100%;
+    height: 85%;
+
     overflow-y: scroll;
+    overflow-x: hidden;
 
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: .5rem;
     
     padding-right: 2%;
@@ -40,6 +109,8 @@
 
 .server-info {
     height: 2rem;
+
+    width: 90%;
 
     display: flex;
     flex-direction: row;
@@ -53,6 +124,12 @@
     border-radius: .25rem;
     
     padding: 1% 2%;
+
+    transition: .5s;
+}
+
+.server-info:hover {
+    scale: 1.06;
 }
 
 .server-ip {
