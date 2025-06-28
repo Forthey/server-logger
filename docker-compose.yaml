@@ -3,49 +3,36 @@ version: '3.9'
 name: logger
 
 services:
-  sso-db:
-    container_name: sso-db
+  main:
+      container_name: main
+      build:
+        dockerfile: ./dockerfiles/main_service/Dockerfile
+        context: .
+      restart: always
+      env_file:
+        - .env
+      ports:
+        - "${MAIN_PORT}:${MAIN_PORT}"
+      depends_on:
+        main_db:
+          condition: service_healthy  
+
+  main_db:
+    container_name: main_db
     image: postgres
     restart: always
     environment:
-      - POSTGRES_DB=${SSO_POSTGRES_DB}
-      - POSTGRES_USER=${SSO_POSTGRES_USER}
-      - POSTGRES_PASSWORD=${SSO_POSTGRES_PASSWORD}
-    ports:
-      - "${SSO_POSTGRES_PORT}:5432"
+      - POSTGRES_DB=${MAIN_POSTGRES_DB}
+      - POSTGRES_USER=${MAIN_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${MAIN_POSTGRES_PASSWORD}
+      - PGPORT=${MAIN_POSTGRES_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${SSO_POSTGRES_USER} -d ${SSO_POSTGRES_DB}'"]
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${MAIN_POSTGRES_USER} -d ${MAIN_POSTGRES_DB}'"]
       interval: 1s
       timeout: 5s
       retries: 10
     volumes:
-      - sso_pg_data:/var/lib/postgresql/data
-
-  migrate_sso_tables:
-    container_name: migrate_sso_tables
-    restart: no
-    env_file:
-      - .env
-    build:
-      dockerfile: ./dockerfiles/migrate_sso_tables/Dockerfile
-      context: .
-    depends_on:
-      sso-db:
-        condition: service_healthy
-
-  # create_sso_revision:
-  #   container_name: create_sso_revision
-  #   restart: no
-  #   env_file:
-  #     - .env
-  #   build:
-  #     dockerfile: ./dockerfiles/create_sso_revision/Dockerfile
-  #     context: .
-  #   volumes:
-  #     - ./sso/source/database/migrations:/sso/source/database/migrations
-  #   depends_on:
-  #     sso-db:
-  #       condition: service_healthy
+      - main_db_data:/var/lib/postgresql/data
 
   sso:
     container_name: sso
@@ -58,18 +45,100 @@ services:
     ports:
       - "${SSO_PORT}:${SSO_PORT}"
     depends_on:
-      sso-db:
+      sso_db:
         condition: service_healthy
 
-  adminer-sso:
+  sso_db:
+    container_name: sso_db
+    image: postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=${SSO_POSTGRES_DB}
+      - POSTGRES_USER=${SSO_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${SSO_POSTGRES_PASSWORD}
+      - PGPORT=${SSO_POSTGRES_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${SSO_POSTGRES_USER} -d ${SSO_POSTGRES_DB}'"]
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - sso_db_data:/var/lib/postgresql/data
+
+  migrate_main_db_tables:
+    container_name: migrate_main_db_tables
+    restart: no
+    env_file:
+      - .env
+    build:
+      dockerfile: ./dockerfiles/migrate_main_db_tables/Dockerfile
+      context: .
+    depends_on:
+      main_db:
+        condition: service_healthy
+
+  # create_main_db_revision:
+  #   container_name: create_main_db_revision
+  #   restart: no
+  #   env_file:
+  #     - .env
+  #   build:
+  #     dockerfile: ./dockerfiles/create_main_db_revision/Dockerfile
+  #     context: .
+  #   volumes:
+  #     - ./main_service/source/database/migrations:/main_service/source/database/migrations
+  #   depends_on:
+  #     main_db:
+  #       condition: service_healthy
+
+  migrate_sso_db_tables:
+    container_name: migrate_sso_db_tables
+    restart: no
+    env_file:
+      - .env
+    build:
+      dockerfile: ./dockerfiles/migrate_sso_db_tables/Dockerfile
+      context: .
+    depends_on:
+      sso_db:
+        condition: service_healthy
+
+  # create_sso_db_revision:
+  #   container_name: create_sso_db_revision
+  #   restart: no
+  #   env_file:
+  #     - .env
+  #   build:
+  #     dockerfile: ./dockerfiles/create_sso_db_revision/Dockerfile
+  #     context: .
+  #   volumes:
+  #     - ./sso/source/database/migrations:/sso/source/database/migrations
+  #   depends_on:
+  #     sso_db:
+  #       condition: service_healthy
+
+  adminer_main_db:
+    container_name: adminer_main_db
     image: adminer
     restart: always
     environment:
-      ADMINER_DEFAULT_SERVER: sso-db
+      ADMINER_DEFAULT_SERVER: ${MAIN_POSTGRES_HOST}:${MAIN_POSTGRES_PORT}
     ports:
-      - "${ADMINER_PORT}:8080"
+      - "${MAIN_ADMINER_PORT}:8080"
     depends_on:
-      sso-db:
+      main_db:
+        condition: service_healthy
+
+  adminer_sso_db:
+    container_name: adminer_sso_db
+    image: adminer
+    restart: always
+    environment:
+      ADMINER_DEFAULT_SERVER: ${SSO_POSTGRES_HOST}:${SSO_POSTGRES_PORT}
+    ports:
+      - "${SSO_ADMINER_PORT}:8080"
+    depends_on:
+      sso_db:
         condition: service_healthy
   
   frontend:
@@ -84,5 +153,7 @@ services:
       - "3000:3000"
     stdin_open: true
 
+
 volumes:
-  sso_pg_data:
+  main_db_data:
+  sso_db_data:
