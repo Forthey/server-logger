@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { AxiosError } from "axios";
 
-import ServerIcon from "../../Icons/Server";
+import ServerIcon from "../../Icons/ServerIcon";
 import Terminal from "../../Icons/Terminal";
 import SadEmoji from "../../Icons/SadEmoji";
 import Play from "../../Icons/Play";
