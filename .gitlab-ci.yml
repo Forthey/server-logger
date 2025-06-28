@@ -58,7 +58,7 @@ deploy_to_production:
   before_script:
     - echo "$DEPLOY_SERVER"
     - ssh-keyscan -H "$DEPLOY_SERVER" || echo "ssh-keyscan failed"
-    - apk add --no-cache openssh-client rsync
+    - nc -zv $DEPLOY_SERVER 22 || echo "Порт 22 закрыт или фильтруется"    - apk add --no-cache openssh-client rsync
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
