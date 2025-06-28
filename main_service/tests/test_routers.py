@@ -38,7 +38,7 @@ def test_get_directories_success():
         {"id": 2, "server_id": 1, "path": "/var", "created_at": datetime.datetime.now().isoformat()}
     ]
 
-    with patch("source.routers.directory.DirectoryQueries.get_directories", new_callable=AsyncMock) as mock_get:
+    with patch("routers.directory.DirectoryQueries.get_directories", new_callable=AsyncMock) as mock_get:
         mock_get.return_value = mock_result
         params = {"server_id": 1, "offset": 0, "limit": 10}
         response = client.get("/dir/", params=params)
@@ -66,7 +66,7 @@ def test_get_directories_pagination():
         {"id": 2, "server_id": 1, "path": "/path2", "created_at": datetime.datetime.now().isoformat()},
         {"id": 3, "server_id": 1, "path": "/path3", "created_at": datetime.datetime.now().isoformat()}
     ]
-    with patch("source.routers.directory.DirectoryQueries.get_directories", new_callable=AsyncMock) as mock_get:
+    with patch("routers.directory.DirectoryQueries.get_directories", new_callable=AsyncMock) as mock_get:
         mock_get.return_value = mock_result[1:3]
         params = {"server_id": 1, "offset": 1, "limit": 2}
         response = client.get("/dir/", params=params)
@@ -80,7 +80,7 @@ def test_get_directories_pagination():
 
 def test_add_directories_success():
     mock_result = [1, 2, 3]
-    with patch("source.routers.directory.DirectoryQueries.add_directories", new_callable=AsyncMock) as mock_add:
+    with patch("routers.directory.DirectoryQueries.add_directories", new_callable=AsyncMock) as mock_add:
         mock_add.return_value = mock_result
         payload = [
             {"path": "/dir1", "server_id": 1},
@@ -93,7 +93,7 @@ def test_add_directories_success():
 
 
 def test_add_directories_duplicate():
-    with patch("source.routers.directory.DirectoryQueries.add_directories", new_callable=AsyncMock) as mock_add:
+    with patch("routers.directory.DirectoryQueries.add_directories", new_callable=AsyncMock) as mock_add:
         mock_add.return_value = None
         payload = [
             {"server_id": 1, "path": "/duplicate"}
