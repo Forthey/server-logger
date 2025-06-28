@@ -1,10 +1,10 @@
 import pytest
 from unittest.mock import patch, AsyncMock
 from fastapi.testclient import TestClient
-from schemas import UserSecureDTO
+from sso.source.schemas import UserSecureDTO
 
-from routers import user
-from models.user_service import user_service
+from sso.source.routers import user
+from sso.source.models.user_service import user_service
 from models.token_service import settings, Token
 
 from source.main import app
