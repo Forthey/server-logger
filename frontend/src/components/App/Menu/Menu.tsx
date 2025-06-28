@@ -47,11 +47,13 @@ function ServerComponent({ server }: ServerProp) {
 
 
 interface ServersComponentProp {
-    servers: Array<Server>
+    servers: Server[]
 } 
 
 
 function ServersComponent({ servers }: ServersComponentProp) {
+    // TODO: добавить key для ServerComponent, как Никита начнет присылать id сервера в бд
+
     return (
         <>
         <h2>Список агентов: </h2>
@@ -68,10 +70,43 @@ function ServersComponent({ servers }: ServersComponentProp) {
 }
 
 
+interface SelectMenuProp {
+    globalError:    string | null
+    servers:        Server[]
+    limit:          number
+    page:           number
+    
+    setPage:        (page: number) => void
+}
+
+
+function SelectMenu({ globalError, servers, limit, page, setPage }: SelectMenuProp) {
+    return (
+        <>
+        { globalError === null ?
+            <ServersComponent servers={servers}/>
+        :
+            <>
+            <p>Ошибка: { globalError }</p>
+            <SadEmoji/>
+            </>
+        }
+        
+        <footer>
+            <button disabled={ page === 1 } onClick={ () => { setPage(page === 1 ? page : page - 1) } }><Play/></button>
+            <p>{ page }</p>
+            <button disabled={ servers.length !== limit } onClick={ () => { setPage(servers.length === limit ? page + 1 : page) } }><Play/></button>
+        </footer>
+        </>
+    );
+}
+
+
 export default function Menu() {
     const [isLoading, setLoading]       = useState<boolean>(true);
     const [globalError, setGlobalError] = useState<string | null>(null);
-    const [servers, setServers]         = useState<Array<Server>>(new Array());
+    const [selectedServer, setSelected] = useState<Server | null>(null);
+    const [servers, setServers]         = useState<Server[]>([]);
     const [page, setPage]               = useState<number>(1);
 
     const limit = 10;
@@ -99,20 +134,12 @@ export default function Menu() {
 
     return (
         <div id="menu">
-            { globalError === null ?
-                <ServersComponent servers={servers}/>
-            :
-                <>
-                <p>Ошибка: { globalError }</p>
-                <SadEmoji/>
-                </>
-            }
-            
-            <footer>
-                <button disabled={ page === 1 } onClick={ () => { setPage(page === 1 ? page : page - 1) } }><Play/></button>
-                <p>{ page }</p>
-                <button disabled={ servers.length !== limit } onClick={ () => { setPage(servers.length === limit ? page + 1 : page) } }><Play/></button>
-            </footer>
+            <SelectMenu
+                globalError={ globalError }
+                servers={ servers }
+                limit={ limit }
+                page={ page }
+                setPage={ setPage }/>
         </div>
     );
 }
