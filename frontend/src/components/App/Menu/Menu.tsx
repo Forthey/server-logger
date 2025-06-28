@@ -8,15 +8,18 @@ import SadEmoji from "../../Icons/SadEmoji";
 import Play from "../../Icons/Play";
 import { Server } from "../../../models/response/MainResponse";
 import MainService from "../../../services/MainService";
+import "../../Animation/Animation.css";
 import "./Menu.css";
 
 
 interface ServerProp {
     server: Server
+
+    setSelected: (server: Server | null) => void
 }
 
 
-function ServerComponent({ server }: ServerProp) {
+function ServerComponent({ server, setSelected }: ServerProp) {
     const date = new Date(server.created_at);
 
     function ipToRGBA(ip: number[]): string {
@@ -40,7 +43,7 @@ function ServerComponent({ server }: ServerProp) {
             <p className="server-ip">ip: { server.ip_address }</p>
             <div style={ { backgroundColor: server.is_active ? "#388b4d" : "#b13535" } }></div>
             <p>{ date.toLocaleDateString() } | { date.toLocaleTimeString() }</p>
-            <Terminal className={ server.is_active ? "" : "icon-disabled" }/>
+            <Terminal onClick={() => { setSelected(server) }} className={ server.is_active ? "" : "icon-disabled" }/>
         </div>
     );
 }
@@ -48,10 +51,12 @@ function ServerComponent({ server }: ServerProp) {
 
 interface ServersComponentProp {
     servers: Server[]
+    
+    setSelected: (server: Server | null) => void
 } 
 
 
-function ServersComponent({ servers }: ServersComponentProp) {
+function ServersComponent({ servers, setSelected }: ServersComponentProp) {
     // TODO: добавить key для ServerComponent, как Никита начнет присылать id сервера в бд
 
     return (
@@ -62,7 +67,7 @@ function ServersComponent({ servers }: ServersComponentProp) {
             <p>Ой... Нет информации о доступных серверах...</p>
         :
             <div id="server-container">
-                { servers.map((server) => <ServerComponent server={server}/> ) }
+                { servers.map((server) => <ServerComponent server={server} setSelected={setSelected}/> ) }
             </div>
         }
         </>
@@ -73,30 +78,47 @@ function ServersComponent({ servers }: ServersComponentProp) {
 interface SelectMenuProp {
     globalError:    string | null
     servers:        Server[]
+    isLoading:      boolean
     limit:          number
     page:           number
     
-    setPage:        (page: number) => void
+    setLoading:     (isLoading: boolean) => void
+    setPage:        (page: number) => void,
+    setSelected:    (server: Server | null) => void
 }
 
 
-function SelectMenu({ globalError, servers, limit, page, setPage }: SelectMenuProp) {
+function SelectMenu({ globalError, servers, limit, page, isLoading, setLoading, setPage, setSelected }: SelectMenuProp) {
     return (
         <>
-        { globalError === null ?
-            <ServersComponent servers={servers}/>
-        :
-            <>
-            <p>Ошибка: { globalError }</p>
-            <SadEmoji/>
-            </>
+        { isLoading &&
+            <div className="loading">
+                <div className="loader"></div>
+            </div>
         }
-        
-        <footer>
-            <button disabled={ page === 1 } onClick={ () => { setPage(page === 1 ? page : page - 1) } }><Play/></button>
-            <p>{ page }</p>
-            <button disabled={ servers.length !== limit } onClick={ () => { setPage(servers.length === limit ? page + 1 : page) } }><Play/></button>
-        </footer>
+
+        <div id="menu-content" className={ isLoading ? "blur" : "" }>
+            { globalError === null ?
+            <ServersComponent servers={servers} setSelected={setSelected}/>
+            :
+                <>
+                <p>Ошибка: { globalError }</p>
+                <SadEmoji/>
+                </>
+            }
+            
+            <footer>
+                <button disabled={ page === 1 } onClick={ () => { 
+                        setPage(page === 1 ? page : page - 1);
+                        setLoading(true); 
+                    } }><Play/></button>
+                <p>{ page }</p>
+                <button disabled={ servers.length !== limit } onClick={ () => { 
+                        setPage(servers.length === limit ? page + 1 : page);
+                        setLoading(true);
+                     } }><Play/></button>
+            </footer>
+        </div>
         </>
     );
 }
@@ -134,12 +156,21 @@ export default function Menu() {
 
     return (
         <div id="menu">
-            <SelectMenu
-                globalError={ globalError }
-                servers={ servers }
-                limit={ limit }
-                page={ page }
-                setPage={ setPage }/>
+            { selectedServer === null ?
+                <SelectMenu
+                    globalError={ globalError }
+                    servers={ servers }
+                    limit={ limit }
+                    page={ page }
+                    isLoading={ isLoading }
+                    setLoading={ setLoading }
+                    setPage={ setPage }
+                    setSelected={ setSelected }
+                />
+            :
+                <></>
+            }
+            
         </div>
     );
 }

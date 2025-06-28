@@ -1,5 +1,19 @@
+.loading {
+    width: 100%;
+    height: 100%;
+    
+    position: absolute;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
 #menu {
     width: 60vw;
+
+    position: relative;
 
     background-color: #28272d;
 
@@ -16,33 +30,46 @@
     justify-content: space-around;
 }
 
-#menu > h2,
-#menu > p {
+#menu > #menu-content {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
+#menu > .blur {
+    filter: blur(5px);
+}
+
+#menu > #menu-content > h2,
+#menu > #menu-content > p {
     text-align: center;
 }
 
-#menu > h2 {
+#menu > #menu-content > h2 {
     margin: 0;
     height: 5%;
 }
 
-#menu > p {
+#menu > #menu-content > p {
     margin: 0;
     height: 85%;
     font-size: 25px;
     color: #7a7a7a;
 }
 
-#menu > svg {
+#menu > #menu-content > svg {
     margin-top: .5rem;
     width: 5rem;
 }
 
-#menu > svg > path {
+#menu > #menu-content > svg > path {
     fill: #7a7a7a;
 }
 
-#menu > footer {
+#menu > #menu-content > footer {
     width: 100%;
     height: 5%;
 
@@ -53,7 +80,7 @@
     box-sizing: border-box;
 }
 
-#menu > footer > p {
+#menu > #menu-content > footer > p {
     margin: 0;
     font-size: 20px;
     color: #4239ab;
@@ -61,7 +88,7 @@
     text-align: center;
 }
 
-#menu > footer > button {
+#menu > #menu-content > footer > button {
     background: none;
     outline: none;
     border: none;
@@ -69,23 +96,23 @@
     cursor: pointer;
 }
 
-#menu > footer > button:disabled {
+#menu > #menu-content > footer > button:disabled {
     cursor: default;
 }
 
-#menu > footer > button > svg {
+#menu > #menu-content > footer > button > svg {
     width: 2rem;
 }
 
-#menu > footer > button:first-child svg {
+#menu > #menu-content > footer > button:first-child svg {
     rotate: 180deg;
 }
 
-#menu > footer > button:disabled > svg > path {
+#menu > #menu-content > footer > button:disabled > svg > path {
     fill: grey;
 }
 
-#menu > footer > button > svg > path {
+#menu > #menu-content > footer > button > svg > path {
     fill: #4239ab;
 }
 
