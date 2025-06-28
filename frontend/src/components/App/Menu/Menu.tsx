@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 
 import { AxiosError } from "axios";
 
-import ServerIcon from "../../Icons/ServerIcon";
-import Terminal from "../../Icons/Terminal";
-import SadEmoji from "../../Icons/SadEmoji";
-import Play from "../../Icons/Play";
+import ServerIcon from "../../icons/ServerIcon";
+import Terminal from "../../icons/Terminal";
+import SadEmoji from "../../icons/SadEmoji";
+import Play from "../../icons/Play";
 import { Server } from "../../../models/response/MainResponse";
 import MainService from "../../../services/MainService";
 import "../../Animation/Animation.css";
