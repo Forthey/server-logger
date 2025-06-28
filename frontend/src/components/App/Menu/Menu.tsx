@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 
 import { AxiosError } from "axios";
 
-import ServerIcon from "../../icons/Server";
-import Terminal from "../../icons/Terminal";
+import ServerIcon from "../../Icons/Server";
+import Terminal from "../../Icons/Terminal";
+import SadEmoji from "../../Icons/SadEmoji";
+import Play from "../../Icons/Play";
 import { Server } from "../../../models/response/MainResponse";
 import MainService from "../../../services/MainService";
 import "./Menu.css";
-import SadEmoji from "../../icons/SadEmoji";
 
 
 interface ServerProp {
@@ -16,6 +17,8 @@ interface ServerProp {
 
 
 function ServerComponent({ server }: ServerProp) {
+    const date = new Date(server.created_at);
+
     function ipToRGBA(ip: number[]): string {
         let result = "";
 
@@ -30,12 +33,13 @@ function ServerComponent({ server }: ServerProp) {
 
     const rgba: string = ipToRGBA(server.ip_address.split(".").map((value) => parseInt(value)));
 
+
     return (
         <div className="server-info" style={ { borderColor: `rgba(${rgba})` } }>
             <ServerIcon/>
             <p className="server-ip">ip: { server.ip_address }</p>
             <div style={ { backgroundColor: server.is_active ? "#388b4d" : "#b13535" } }></div>
-            <p>добавлен: { server.created_at.toLocaleTimeString() } | { server.created_at.toLocaleDateString() }</p>
+            <p>{ date.toLocaleDateString() } | { date.toLocaleTimeString() }</p>
             <Terminal className={ server.is_active ? "" : "icon-disabled" }/>
         </div>
     );
@@ -68,9 +72,12 @@ export default function Menu() {
     const [isLoading, setLoading]       = useState<boolean>(true);
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [servers, setServers]         = useState<Array<Server>>(new Array());
+    const [page, setPage]               = useState<number>(1);
+
+    const limit = 10;
 
     useEffect(() => {
-        MainService.Server.server(0, 20).then((response) => {
+        MainService.Server.server((page - 1) * limit, limit).then((response) => {
             if (response.status === 200) {
                 setServers(response.data);
                 return;
@@ -79,7 +86,6 @@ export default function Menu() {
             throw new Error(`${response}`);
         }).catch((error: unknown) => {
             if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-                console.log(error);
                 setGlobalError("Основной сервер не отвечает...");
                 return;
             }
@@ -89,7 +95,7 @@ export default function Menu() {
         });
         
         setLoading(false);
-    }, []);
+    }, [page, ]);
 
     return (
         <div id="menu">
@@ -101,6 +107,12 @@ export default function Menu() {
                 <SadEmoji/>
                 </>
             }
+            
+            <footer>
+                <button disabled={ page === 1 } onClick={ () => { setPage(page === 1 ? page : page - 1) } }><Play/></button>
+                <p>{ page }</p>
+                <button disabled={ servers.length !== limit } onClick={ () => { setPage(servers.length === limit ? page + 1 : page) } }><Play/></button>
+            </footer>
         </div>
     );
 }
