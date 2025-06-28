@@ -35,8 +35,9 @@ test_job:
   before_script:
     - pip install -r $REQUIREMENTS_FILE
   script:
-    - cd sso
-    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
+    - pip install -r sso/requirements.txt
+    - pip install -r main_service/requirements.txt || true 
+    - python -m pytest sso/tests main_service/tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
