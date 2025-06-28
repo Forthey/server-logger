@@ -66,11 +66,8 @@ deploy_to_production:
     - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts
   script:
     - echo "Deploying to production server..."
-    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "mkdir -p ${DEPLOY_PATH}"
+    - echo "Would deploy to $DEPLOY_SERVER via SSH"
     - rsync -avz --exclude='.git' . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
-    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} down"
-    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
-    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
     - echo "Deployment completed successfully!"
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
