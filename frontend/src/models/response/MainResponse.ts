@@ -1,7 +1,7 @@
 export interface Server {
     ip_address: string
     is_active:  true
-    created_at: string
+    created_at: Date
 }
 
 
@@ -17,7 +17,7 @@ interface IdBase {
 
 
 export interface Directory extends IdBase, PostDirectory {
-    created_at: string
+    created_at: Date
 }
 
 

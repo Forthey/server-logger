@@ -1,13 +1,13 @@
 import { AxiosResponse } from "axios";
 
-import main from "../axios_base/auth";
+import main from "../axios_base/main";
 import { Server, PostDirectory, Directory, File, TrackingData } from "../models/response/MainResponse";
 
 
 export default class MainService {
     static Server = class {
         static async server(offset: number, limit: number): Promise<AxiosResponse<Server[]>> {
-            return main.get("/server/", { params: { offset: offset, limit: limit } });
+            return main.get("/server", { params: { offset: offset, limit: limit } });
         }
 
         static async server_by_id(server_id: number): Promise<AxiosResponse<Server>> {

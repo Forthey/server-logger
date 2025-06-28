@@ -13,7 +13,7 @@ const main = axios.create({
 });
 
 main.interceptors.request.use((config) => {
-    config.headers.Authorization = `Bearer ${localStorage.getItem("access_token")}`
+    config.headers["x-authorization"] = `Bearer ${localStorage.getItem("access_token")}`
     return config;
 });
 
