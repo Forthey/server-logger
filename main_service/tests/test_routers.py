@@ -26,7 +26,7 @@ from source.main import app
 from source.routers import routers
 from models.check_user_auth import AuthUser
 from source.models.check_user_auth import get_current_user  # Импортируем реальную функцию
-from sso.source.schemas import UserSecureDTO
+from schemas import UserSecureDTO
 
 client = TestClient(app)
 
