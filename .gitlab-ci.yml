@@ -1,6 +1,77 @@
-test_docker_runner:
+stages:
+  - test
+  - deploy
+
+variables:
+
+  REQUIREMENTS_FILE: "sso/requirements.txt"
+  DEPLOY_SERVER: "$DEPLOY_SERVER"
+  DEPLOY_USER: "$DEPLOY_USER"
+  DEPLOY_PATH: "$DEPLOY_PATH"
+  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
+  DOCKER_CONFIG: "/builds/.docker"
+
+  SSO_POSTGRES_USER: "zxc"
+  SSO_POSTGRES_PASSWORD: "zxc"
+  SSO_POSTGRES_DB: "sso"
+  SSO_POSTGRES_PORT: "5432"
+  SSO_POSTGRES_HOST: "sso-db"
+
+  ADMINER_PORT: "1984"
+
+  SSO_HOST: "localhost"
+  SSO_PORT: "8080"
+
+  JWT_SECRET_KEY: "zxc"
+  JWT_ALGORITHM: "HS512"
+  JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "5"
+  JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "10080"
+
+test_auth_service:
+  stage: test
+  image: python:3.13-slim
+  tags:
+    - docker
+  before_script:
+    - pip install -r $REQUIREMENTS_FILE
   script:
-    - echo "Hello from Docker Runner!"
+    - cd sso
+    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "devops"'
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/test-report.xml
+    reports:
+      junit: ${CI_PROJECT_DIR}/test-report.xml
+    expire_in: 1 week
+
+deploy_to_production:
+  stage: deploy
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts
+  script:
+    - echo "Deploying to production server..."
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "mkdir -p ${DEPLOY_PATH}"
+    - rsync -avz --exclude='.git' . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} down"
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
+    - echo "Deployment completed successfully!"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "devops"'
   tags:
     - docker
   
