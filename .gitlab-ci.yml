@@ -34,6 +34,8 @@ test_job:
     - docker
   before_script:
     - pip install -r $REQUIREMENTS_FILE
+    - export PYTHONPATH=$PYTHONPATH:$(pwd)
+    - find . -name requirements.txt -exec pip install -r {} \;
   script:
     - pip install -r sso/requirements.txt
     - pip install -r main_service/requirements.txt || true 
