@@ -13,6 +13,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
+        f"http://localhost:{settings.main_service_port}",
         "https://polyanime.duckdns.org"
     ],
     allow_credentials=True,
