@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { context } from "../../index";
 import IUser from "../../models/User";
 import Profile from "./Profile/Profile";
-import Menu from "./Menu/Menu";
+import Main from "./Main/Main";
 import "./App.css";
 
 
@@ -32,7 +32,7 @@ function App() {
   return (
     <div id="app-container">
       <Profile content={ { user: user, setUser: setUser } }/>
-      <Menu/>
+      <Main/>
     </div>
   );
 }
