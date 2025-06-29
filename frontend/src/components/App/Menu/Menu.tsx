@@ -102,7 +102,7 @@ function SelectMenu({ globalError, servers, limit, page, isLoading, setLoading, 
             <ServersComponent servers={servers} setSelected={setSelected}/>
             :
                 <>
-                <p>Ошибка: { globalError }</p>
+                <p id="p-error">Ошибка: { globalError }</p>
                 <SadEmoji/>
                 </>
             }

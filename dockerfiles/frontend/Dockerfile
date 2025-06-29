@@ -9,6 +9,7 @@ COPY /frontend/public/config.template.json /frontend/public/config.template.json
 ARG AUTH_URL
 
 RUN echo "Auth url is: $AUTH_URL"
+RUN echo "Main url is: $MAIN_URL"
 
 RUN envsubst < /frontend/public/config.template.json > /frontend/public/config.json
 

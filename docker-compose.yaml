@@ -136,6 +136,7 @@ services:
       context: .
       args:
         AUTH_URL: "http://${SSO_HOST}:${SSO_PORT}"
+        MAIN_URL: "http://${MAIN_HOST}:${MAIN_PORT}"
     restart: always
     ports:
       - "3000:3000"

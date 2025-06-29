@@ -3,5 +3,5 @@
 # Dev docker launch
 dev.frontend.bat
 
-# VsCode folders and hidden folders
-.**
+# VsCode folders
+.vscode

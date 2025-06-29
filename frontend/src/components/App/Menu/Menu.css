@@ -60,7 +60,15 @@
     color: #7a7a7a;
 }
 
-#menu > #menu-content > svg {
+#menu > #menu-content > div {
+    height: 95%;
+}
+
+#menu > #menu-content > div > p {
+    height: fit-content !important;
+}
+
+#menu > #menu-content > div > svg {
     margin-top: .5rem;
     width: 5rem;
 }

@@ -4,6 +4,6 @@
   },
   
   "main_service": {
-    "url": "${AUTH_URL}"
+    "url": "${MAIN_URL}"
   }
 }
