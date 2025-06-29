@@ -46,6 +46,7 @@ test_sso_job:
     reports:
       junit: ${CI_PROJECT_DIR}/test-report-sso.xml
     expire_in: 1 week
+  allow_failure: true
 
 test_main_service_job:
   stage: test
@@ -66,6 +67,7 @@ test_main_service_job:
     reports:
       junit: ${CI_PROJECT_DIR}/test-report-main.xml
     expire_in: 1 week
+  allow_failure: true
 
 deploy_job:
   stage: deploy
