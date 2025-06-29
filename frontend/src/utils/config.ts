@@ -13,17 +13,19 @@ const DEFAULT_CONFIG: Config = {
 
 
 class ConfigFabric {
-  private static instance: Config | null = null;
+  private static instance: Config = DEFAULT_CONFIG;
 
   private async loadConfig() {
     try {
-      const response = await fetch("/config.json");
+      const request = new XMLHttpRequest();
+      request.open('GET', '/config.json', false);
+      request.send(null);
 
-      if (!response.ok) {
+      if (request.status !== 200) {
         throw new Error("Config not found");
       }
       
-      const loadedConfig = await response.json() as Config;
+      const loadedConfig = JSON.parse(request.responseText) as Config;
 
       ConfigFabric.instance = {
         ...DEFAULT_CONFIG,
@@ -37,7 +39,7 @@ class ConfigFabric {
   }
   
   constructor() {
-    if (ConfigFabric.instance === null) {
+    if (ConfigFabric.instance === DEFAULT_CONFIG) {
       this.loadConfig();
     }
 
@@ -45,10 +47,8 @@ class ConfigFabric {
   }
 
   getConfig(): Config {
-    if (ConfigFabric.instance === null) {
-      return DEFAULT_CONFIG;
-    }
-
+    console.log(ConfigFabric.instance);
+    
     return ConfigFabric.instance;
   }
 };
