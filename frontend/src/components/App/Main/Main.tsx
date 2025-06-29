@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import ServerSystem from "./ServerSystem/ServerSystem";
 import { Server } from "../../../models/response/MainResponse";

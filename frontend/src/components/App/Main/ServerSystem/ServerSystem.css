@@ -16,6 +16,29 @@
     scrollbar-width: thin;
 }
 
+#server-system-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#server-system-error > #p-error {
+    margin: 0;
+    height: 85%;
+    font-size: 25px;
+    color: #7a7a7a;
+    height: 2rem !important;
+    text-align: center;
+}
+
+#server-system-error > svg {
+    width: 10rem;
+}
+
+#server-system-error > svg > path {
+    fill: #7a7a7a;
+}
+
 .server-info {
     height: 2rem;
 
