@@ -11,7 +11,7 @@ router = APIRouter(
 
 
 @router.get("/")
-async def get_directories(user: AuthUser, server_id: int, offset: int, limit: int) -> list[Directory]:
+async def get_directories(user: AuthUser, server_id: int, offset: int = 0, limit: int = 20) -> list[Directory]:
     return await DirectoryQueries.get_directories(server_id, offset, limit)
 
 
@@ -28,7 +28,7 @@ async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> li
 
 
 @router.get("/{directory_id}/events")
-async def get_directory_events(user: AuthUser, directory_id: int, offset: int, limit: int) -> list[Event]:
+async def get_directory_events(user: AuthUser, directory_id: int, offset: int = 0, limit: int = 20) -> list[Event]:
     return await EventQueries.get_events(directory_id, offset, limit)
 
 
@@ -45,5 +45,5 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, offset: int, limit: int, server_id: int | None = None) -> list[SettingsWithMetadata]:
+async def get_tracking_directories(user: AuthUser, server_id: int | None = None, offset: int = 0, limit: int = 20) -> list[SettingsWithMetadata]:
     return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)

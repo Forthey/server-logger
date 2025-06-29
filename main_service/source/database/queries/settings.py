@@ -1,11 +1,11 @@
 from sqlalchemy import select, and_, insert
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, joinedload
 
 from database.engine import async_session_factory
 from database.queries import BasicQueries
-from database.tables import SettingsORM, KeywordORM, FileExtensionORM
+from database.tables import SettingsORM, KeywordORM, FileExtensionORM, DirectoryORM
 from database.tables.association_tables import KeywordsSettingsORM, ExtensionsSettingsORM
 from schemas import SettingsAdd, Settings, SettingsWithMetadata, Directory
 
@@ -96,23 +96,23 @@ class SettingsQueries:
             query = (
                 select(SettingsORM)
                 .options(
+                    joinedload(SettingsORM.directory),
                     selectinload(SettingsORM.keywords),
-                    selectinload(SettingsORM.file_extensions),
-                    selectinload(SettingsORM.directory))
+                    selectinload(SettingsORM.file_extensions)
+                )
                 .offset(offset)
                 .limit(limit)
             )
 
             if server_id is not None:
-                query = query.where(and_(
-                    SettingsORM.user_id == user_id,
-                    SettingsORM.directory.server_id == server_id
-                ))
+                query = query.join(SettingsORM.directory).where(DirectoryORM.server_id == server_id)
             else:
-                query = query.where(SettingsORM.user_id == user_id)
+                query = query.join(SettingsORM.directory)
 
             try:
                 result = (await session.execute(query)).scalars().all()
+
+                print(result)
 
                 settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,
