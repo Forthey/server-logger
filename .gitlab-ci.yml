@@ -72,8 +72,6 @@ test_main_service_job:
 deploy_job:
   stage: deploy
   image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
