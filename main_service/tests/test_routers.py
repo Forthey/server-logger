@@ -29,7 +29,6 @@ from source.models.check_user_auth import get_current_user  # Импортиру
 from schemas import UserSecureDTO
 
 client = TestClient(app)
-print(sys.path)
 
 # directory.py
 def test_get_directories_success():
