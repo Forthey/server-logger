@@ -34,7 +34,7 @@ class UserService:
         credentials_exception = HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={"Authorization": "Bearer"},
         )
         try:
             payload = token_service.decode_access_token(token)
@@ -67,7 +67,7 @@ class UserService:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Could not validate credentials",
-                headers={"WWW-Authenticate": "Bearer"},
+                headers={"Authorization": "Bearer"},
             )
 
 

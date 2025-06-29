@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { context } from "../../index";
-import IUser from "../../models/IUser";
+import IUser from "../../models/User";
 import Profile from "./Profile/Profile";
 import Menu from "./Menu/Menu";
 import "./App.css";

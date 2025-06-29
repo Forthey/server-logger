@@ -28,8 +28,13 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
             detail="Incorrect email or password",
             headers={"Authorization": "Bearer"},
         )
-    response.set_cookie("refresh_token", tokens.refresh_token,
-                        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000, httponly=True)
+    response.set_cookie(
+        "refresh_token",
+        tokens.refresh_token,
+        
+        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000,
+        samesite="none", httponly=True, secure=True
+    )
 
     return tokens
 
@@ -58,13 +63,21 @@ async def register_user(user: UserAddDTO, response: Response) -> Token:
             detail="User already exists",
         )
 
-    return await login_user(user, response)
+    try:
+        tokens = await login_user(user, response)
+    except HTTPException:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="We are experiencing difficulties logging you in. Please try logging in yourself via /login.",
+        )
+
+    return tokens
 
 
 @router.delete("/logout")
 async def logout_user(refresh_token: Annotated[str, Cookie()], response: Response):
     await user_service.logout(refresh_token)
-    response.delete_cookie("refresh_token")
+    response.delete_cookie("refresh_token", samesite="none", httponly=True, secure=True)
 
 
 @router.patch("/refresh")

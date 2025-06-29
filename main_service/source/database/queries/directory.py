@@ -11,7 +11,7 @@ class DirectoryQueries:
     async def get_directories(server_id: int, offset: int, limit: int) -> list[Directory]:
         return await BasicQueries.select(
             DirectoryORM, Directory,
-            [DirectoryORM.path.asc(), DirectoryORM.name.asc()],
+            [DirectoryORM.path.asc()],
             offset, limit,
             None,
             DirectoryORM.server_id == server_id
@@ -23,4 +23,4 @@ class DirectoryQueries:
 
     @staticmethod
     async def add_directories(directories: list[DirectoryAdd]) -> list[int] | None:
-        return await BasicQueries.insert_multiple(DirectoryORM, DirectoryORM.id, *directories)
+        return await BasicQueries.insert_bulk(DirectoryORM, DirectoryORM.id, *directories)

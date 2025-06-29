@@ -95,6 +95,14 @@
     scale: 1.025;
 }
 
+#auth-form-elements > button:disabled {
+    border-color: gray !important;
+    color: gray !important;
+    cursor: default !important;
+    scale: 1 !important;
+    background-color: #353439 !important;
+}
+
 #auth-form-elements > button {
     margin-top: 2.5%;
 

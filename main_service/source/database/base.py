@@ -9,8 +9,6 @@ IntPrimaryKey = Annotated[int, mapped_column(primary_key=True, autoincrement=Tru
 
 
 class Base(DeclarativeBase):
-    id: Mapped[IntPrimaryKey]
-
     def __repr__(self):
         columns = []
         for column in self.__table__.columns.keys():

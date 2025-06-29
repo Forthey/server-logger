@@ -2,7 +2,7 @@ import { makeAutoObservable } from "mobx";
 
 import { AxiosError } from "axios";
 import AuthService from "../services/AuthService";
-import IUser from "../models/IUser";
+import IUser from "../models/User";
 
 
 export default class UserStore {
@@ -47,6 +47,10 @@ export default class UserStore {
     }
 
     async login(email: string, password: string): Promise<string | null> {
+        if (this.is_auth) {
+            this.clear()
+        }
+
         try {
             const response = await AuthService.login(email, password);
             this.set_access_token(response.data.access_token);
@@ -63,7 +67,9 @@ export default class UserStore {
                     return "Ошибка на сервере...";
             }
             
+            console.log("Неожиданная ошибка авторизации:");
             console.log(exception);
+            
             return "Неожиданная ошибка...";
         }
 
@@ -111,24 +117,25 @@ export default class UserStore {
     }
 
     async logout(): Promise<string | null> {
+        let verdict: string | null = null;
+        
         try {
             await AuthService.logout();
-
-            this.clear();
         } catch (exception) {
             if (!(exception instanceof AxiosError)) {
-                return "Несетевая ошибка...";
-            }
-
-            if (exception.status === 500) {
-                return "Ошибка на сервере...";
+                verdict = "Несетевая ошибка...";
+            } else if (exception.status === 500) {
+                verdict = "Ошибка на сервере...";
+            } else {
+                verdict = "Неожиданная ошибка...";
             }
 
             console.log(exception);
-            return "Неожиданная ошибка...";
         }
 
-        return null;
+        this.clear();
+
+        return verdict;
     }
 
     async refresh() {
@@ -138,7 +145,7 @@ export default class UserStore {
             this.set_auth(true);
         } catch (exception) {
             console.log(`Ошибка обновления токена:\n${exception}`);
-            this.logout();
+            await this.logout();
             return;
         }
 

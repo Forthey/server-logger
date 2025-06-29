@@ -11,24 +11,24 @@ router = APIRouter(
 
 
 @router.get("/")
-async def get_directories(server_id: int, offset: int, limit: int) -> list[Directory]:
+async def get_directories(user: AuthUser, server_id: int, offset: int = 0, limit: int = 20) -> list[Directory]:
     return await DirectoryQueries.get_directories(server_id, offset, limit)
 
 
 @router.post("/")
-async def add_directories(directories: list[DirectoryAdd]) -> list[int]:
+async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> list[int]:
     dirs_id = await DirectoryQueries.add_directories(directories)
     if dirs_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Some of the directories already exists"
+            detail="Some of the directories already exists or some of the servers not found"
         )
 
     return dirs_id
 
 
 @router.get("/{directory_id}/events")
-async def get_directory_events(directory_id: int, offset: int, limit: int) -> list[Event]:
+async def get_directory_events(user: AuthUser, directory_id: int, offset: int = 0, limit: int = 20) -> list[Event]:
     return await EventQueries.get_events(directory_id, offset, limit)
 
 
@@ -38,12 +38,12 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
     if settings_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You are already tracking this directory"
+            detail=f"Directory with id {settings.directory_id} does not exist or you are already tracking it"
         )
 
     return settings_id
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, offset: int, limit: int) -> list[SettingsWithMetadata]:
-    return await SettingsQueries.get_tracking_directories(user.id, offset, limit)
+async def get_tracking_directories(user: AuthUser, server_id: int | None = None, offset: int = 0, limit: int = 20) -> list[SettingsWithMetadata]:
+    return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)

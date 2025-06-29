@@ -8,6 +8,12 @@ import LogoModel from "./LogoModel";
 import "./Auth.css";
 
 
+export interface InputData {
+    content:    string
+    isValid:    boolean
+}
+
+
 export default function Auth() {
     const navigate = useNavigate();
 
@@ -19,8 +25,8 @@ export default function Auth() {
         }
     }, [user_store.is_auth, navigate]);
 
-    const [email, setEmail]         = useState<string>("");
-    const [password, setPassword]   = useState<string>("");
+    const [emailData, setEmail]         = useState<InputData>({ content: "", isValid: false });
+    const [passwordData, setPassword]   = useState<InputData>({ content: "", isValid: false });
 
     const [globalError, setGlobalError] = useState<string | null>(null);
 
@@ -29,12 +35,12 @@ export default function Auth() {
             setGlobalError(null);
         }
 
-        setEmail("");
-        setPassword("");
+        setEmail({ content: "", isValid: false });
+        setPassword({ content: "", isValid: false });
     }
 
     function sendAuthRequest() {
-        user_store.login(email, password).then((result) => {
+        user_store.login(emailData.content, passwordData.content).then((result) => {
             if (result !== null) {
                 setGlobalError(result);
                 return;
@@ -58,18 +64,18 @@ export default function Auth() {
                             <ValidField
                                 type="email"
                                 placeholder="email"
-                                content={ { value: email, setValue: setEmail } }
+                                content={ { value: emailData, setValue: setEmail } }
                                 validFunction={ validate_email }
                             />
 
                             <ValidField
                                 type="password"
                                 placeholder="password"
-                                content={ { value: password, setValue: setPassword } }
+                                content={ { value: passwordData, setValue: setPassword } }
                                 validFunction={ validate_password }
                             />
 
-                            <button onClick={ sendAuthRequest }>Войти</button>
+                            <button disabled={!(emailData.isValid && passwordData.isValid)} onClick={ sendAuthRequest }>Войти</button>
                         </div>
                     </div>
                     
