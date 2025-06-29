@@ -39,8 +39,6 @@ test_sso_job:
   script:
     - cd sso
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-sso.xml -s
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     when: always
     paths:
@@ -61,8 +59,6 @@ test_main_service_job:
   script:
     - cd main_service
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-main.xml -s
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     when: always
     paths:
@@ -96,8 +92,6 @@ deploy_job:
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
     - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
     - echo "Deployment completed successfully!"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "devops"'
   tags:
     - docker
   
