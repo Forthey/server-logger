@@ -7,7 +7,7 @@ from database.engine import async_session_factory
 from database.queries import BasicQueries
 from database.tables import SettingsORM, KeywordORM, FileExtensionORM
 from database.tables.association_tables import KeywordsSettingsORM, ExtensionsSettingsORM
-from schemas import SettingsAdd, Settings, SettingsWithMetadata
+from schemas import SettingsAdd, Settings, SettingsWithMetadata, Directory
 
 
 class SettingsQueries:
@@ -20,7 +20,7 @@ class SettingsQueries:
                     insert(SettingsORM)
                     .values(
                         directory_id=settings.directory_id,
-                        user_id=settings.user_id
+                        user_id=user_id
                     )
                     .returning(SettingsORM.id)
                 )
@@ -68,7 +68,7 @@ class SettingsQueries:
                         query = (
                             insert(FileExtensionORM)
                             .values(name=file_extension)
-                            .returning(KeywordORM.id)
+                            .returning(FileExtensionORM.id)
                         )
                         file_extension_id = (await session.execute(query)).scalar_one_or_none()
                         if file_extension_id is None:
@@ -78,7 +78,7 @@ class SettingsQueries:
                         insert(ExtensionsSettingsORM)
                         .values(
                             settings_id=settings_id,
-                            file_extension_id=keyword_id
+                            file_extension_id=file_extension_id
                         )
                     )
                     await session.execute(query)
@@ -95,10 +95,10 @@ class SettingsQueries:
         async with async_session_factory() as session:
             query = (
                 select(SettingsORM)
-                .options(selectinload(
-                    SettingsORM.keywords,
-                    SettingsORM.file_extensions,
-                    SettingsORM.directory))
+                .options(
+                    selectinload(SettingsORM.keywords),
+                    selectinload(SettingsORM.file_extensions),
+                    selectinload(SettingsORM.directory))
                 .offset(offset)
                 .limit(limit)
             )
@@ -112,17 +112,16 @@ class SettingsQueries:
                 query = query.where(SettingsORM.user_id == user_id)
 
             try:
-
                 result = (await session.execute(query)).scalars().all()
 
-                settings = list(map(lambda el: SettingsWithMetadata(
+                settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,
                     directory_id=el.directory_id,
                     user_id=el.user_id,
                     keywords=map(lambda keyword: keyword.name, el.keywords),
                     file_extensions=map(lambda fe: fe.name, el.file_extensions),
                     created_at=el.created_at,
-                    directory=el.directory
+                    directory=Directory.model_validate(el.directory, from_attributes=True)
                 ), result))
 
                 await session.commit()

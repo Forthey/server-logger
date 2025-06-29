@@ -45,5 +45,5 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, server_id: int | None, offset: int, limit: int) -> list[SettingsWithMetadata]:
+async def get_tracking_directories(user: AuthUser, offset: int, limit: int, server_id: int | None = None) -> list[SettingsWithMetadata]:
     return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)
