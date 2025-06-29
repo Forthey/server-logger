@@ -2,11 +2,11 @@ import { Config } from "../types/config";
 
 
 const DEFAULT_CONFIG: Config = {
-  auth: {
+  auth_service: {
     url: "http://localhost:8080"
   },
 
-  main: {
+  main_service: {
     url: "http://localhost:4040"
   }
 };

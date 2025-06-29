@@ -3,6 +3,6 @@ interface BaseService {
 }
 
 export interface Config {
-  auth: BaseService;
-  main: BaseService;
+  auth_service: BaseService;
+  main_service: BaseService;
 }

@@ -5,7 +5,7 @@ import ConfigFabric from "../utils/config";
 
 const config = (new ConfigFabric()).getConfig();
 
-export const BASE_URL: string = config.auth.url;
+export const BASE_URL: string = config.auth_service.url;
 
 const auth = axios.create({
     withCredentials: true,
