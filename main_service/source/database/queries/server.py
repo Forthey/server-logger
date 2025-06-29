@@ -12,7 +12,7 @@ class ServerQueries:
     async def get_servers(offset: int, limit: int) -> list[Server]:
         return await BasicQueries.select(
             ServerORM, Server,
-            None,
+            [ServerORM.is_active.desc(), ServerORM.created_at.desc()],
             offset, limit,
         )
 
