@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     database_host: str = Field(alias="SSO_POSTGRES_HOST")
     database_port: int = Field(alias="SSO_POSTGRES_PORT")
 
+    main_service_port: int = Field(alias="MAIN_PORT")
+
     @property
     def psycopg_url(self):
         return f"postgresql+psycopg://{self.database_user}:{self.database_password}@{self.database_host}:{self.database_port}/{self.database_name}"
