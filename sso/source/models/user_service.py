@@ -11,7 +11,7 @@ from models.hashing import verify_pwd
 import database.queries.user as users_db
 from schemas import UserSecureDTO
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/token")
 
 
 class UserService:
