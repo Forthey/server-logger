@@ -23,7 +23,7 @@ SOURCE_PATH = os.path.join(PROJECT_PATH, "source")
 sys.path.insert(0, SOURCE_PATH)
 
 from source.main import app
-from routers import routers
+from source.routers import user
 from models.check_user_auth import AuthUser
 from source.models.check_user_auth import get_current_user  # Импортируем реальную функцию
 from schemas import UserSecureDTO
