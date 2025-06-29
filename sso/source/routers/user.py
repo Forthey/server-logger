@@ -28,9 +28,13 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
             detail="Incorrect email or password",
             headers={"Authorization": "Bearer"},
         )
-    response.set_cookie("refresh_token", tokens.refresh_token,
-                        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000, samesite="none",
-			httponly=True, secure=True)
+    response.set_cookie(
+        "refresh_token",
+        tokens.refresh_token,
+        
+        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000,
+        samesite="none", httponly=True, secure=True
+    )
 
     return tokens
 
