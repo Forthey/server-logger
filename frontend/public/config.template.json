@@ -1,5 +1,9 @@
 {
   "auth_service": {
     "url": "${AUTH_URL}"
+  },
+  
+  "main_service": {
+    "url": "${MAIN_URL}"
   }
 }

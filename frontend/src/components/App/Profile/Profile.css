@@ -41,4 +41,10 @@
     box-sizing: border-box;
 
     cursor: pointer;
+
+    transition: .5s;
+}
+
+#profile > button:hover {
+    scale: 1.1;
 }
