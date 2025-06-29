@@ -1,12 +1,15 @@
 stages:
   - test
-  - build
   - deploy
 
 variables:
+
   REQUIREMENTS_FILE: "sso/requirements.txt"
-  DOCKER_IMAGE: "$CI_REGISTRY_IMAGE/app"
-  DOCKER_TAG: "$CI_COMMIT_SHORT_SHA"
+  DEPLOY_SERVER: "$DEPLOY_SERVER"
+  DEPLOY_USER: "$DEPLOY_USER"
+  DEPLOY_PATH: "$DEPLOY_PATH"
+  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
+  DOCKER_CONFIG: "/builds/.docker"
 
   SSO_POSTGRES_USER: "zxc"
   SSO_POSTGRES_PASSWORD: "zxc"
@@ -15,6 +18,7 @@ variables:
   SSO_POSTGRES_HOST: "sso-db"
 
   ADMINER_PORT: "1984"
+
   SSO_HOST: "localhost"
   SSO_PORT: "8080"
 
@@ -26,7 +30,8 @@ variables:
 test_sso_job:
   stage: test
   image: python:3.13-slim
-  tags: [docker]
+  tags:
+    - docker
   before_script:
     - pip install -r $REQUIREMENTS_FILE || true
     - find . -name requirements.txt -exec pip install -r {} \; || true
@@ -46,7 +51,8 @@ test_sso_job:
 test_main_service_job:
   stage: test
   image: python:3.13-slim
-  tags: [docker]
+  tags:
+    - docker
   before_script:
     - pip install -r $REQUIREMENTS_FILE || true
     - find . -name requirements.txt -exec pip install -r {} \; || true
@@ -63,39 +69,29 @@ test_main_service_job:
     expire_in: 1 week
   allow_failure: true
 
-build_job:
-  stage: build
-  image: docker:20.10.16
-  services:
-    - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
-  before_script:
-    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin "$CI_REGISTRY"
-  script:
-    - docker build -t "$DOCKER_IMAGE:$DOCKER_TAG" .
-    - docker push "$DOCKER_IMAGE:$DOCKER_TAG"
-  tags: [docker]
-
 deploy_job:
   stage: deploy
-  image: ubuntu:24.04
+  image: docker:20.10.16
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
   before_script:
-    - apt update && apt install -y openssh-client docker.io
+    - echo "$DEPLOY_SERVER"
+    - ssh-keyscan -H "$DEPLOY_SERVER" || echo "ssh-keyscan failed"
+    - apk add --no-cache openssh-client rsync
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
+    - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts
   script:
-    - echo "Deploying via SCP and SSH..."
-    - scp -i ~/.ssh/id_rsa -r . "${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}"
-    - ssh -i ~/.ssh/id_rsa "${DEPLOY_USER}@${DEPLOY_SERVER}" "
-        cd ${DEPLOY_PATH} &&
-        docker pull ${DOCKER_IMAGE}:${DOCKER_TAG} &&
-        docker stop app || true &&
-        docker rm app || true &&
-        docker run -d --name app ${DOCKER_IMAGE}:${DOCKER_TAG}
-      "
-    - echo "Deployment completed!"
-  tags: [docker]
+    - echo "Deploying to production server..."
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "mkdir -p ${DEPLOY_PATH}"
+    - rsync -avz --exclude='.git' . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} down"
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
+    - ssh ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
+    - echo "Deployment completed successfully!"
+  tags:
+    - docker
+  
