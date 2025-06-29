@@ -48,7 +48,7 @@ def test_get_user_info_unauthorized():
 
 class TestLoginAndRegisterEndpoint:
     VALID_EMAIL = "test@example.com"
-    VALID_PASSWORD = "strongpassword"
+    VALID_PASSWORD = "Test_pass_1"
     INVALID_EMAIL = "wrong@example.com"
     INVALID_PASSWORD = "wrongpassword"
     EXISTING_EMAIL = "exists@example.com"
@@ -126,7 +126,7 @@ class TestLoginAndRegisterEndpoint:
 
             args = mock_login.call_args
 
-            assert args[0] == ("test@example.com", "strongpassword")  # Без пробелов
+            assert args[0] == ("test@example.com", "Test_pass_1")  # Без пробелов
 
     def test_login_with_register(self):
         """Тест с учетом регистра"""
@@ -272,11 +272,10 @@ class TestLoginAndRegisterEndpoint:
 
             weak_passwords = [
                 "short",  # Слишком короткий
+                "test"*10 , # Слишком длинный
                 "12345678",  # Только цифры
                 "abcdefgh",  # Только буквы
-                "abcd1234!",  # Нет регистров
-                "Abcd1234",  # Нет спец знаков
-                "A@1bc",  # Слишком короткий
+                "test1@",  # Запрещенный символ
             ]
             for password in weak_passwords:
                 # Данные для регистрации

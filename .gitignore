@@ -1,1 +1,7 @@
 **/.env
+
+# Dev docker launch
+dev.frontend.bat
+
+# VsCode folders
+.vscode
