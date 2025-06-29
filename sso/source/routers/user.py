@@ -28,8 +28,13 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
             detail="Incorrect email or password",
             headers={"Authorization": "Bearer"},
         )
-    response.set_cookie("refresh_token", tokens.refresh_token,
-                        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000, httponly=True)
+    response.set_cookie(
+        "refresh_token",
+        tokens.refresh_token,
+        
+        max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000,
+        samesite="none", httponly=True, secure=True
+    )
 
     return tokens
 
@@ -72,7 +77,7 @@ async def register_user(user: UserAddDTO, response: Response) -> Token:
 @router.delete("/logout")
 async def logout_user(refresh_token: Annotated[str, Cookie()], response: Response):
     await user_service.logout(refresh_token)
-    response.delete_cookie("refresh_token")
+    response.delete_cookie("refresh_token", samesite="none", httponly=True, secure=True)
 
 
 @router.patch("/refresh")
