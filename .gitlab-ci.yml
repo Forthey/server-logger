@@ -36,8 +36,6 @@ test_job:
     - pip install -r $REQUIREMENTS_FILE
     - export PYTHONPATH=$(pwd)
     - find . -name requirements.txt -exec pip install -r {} \;
-    - pip install -r sso/requirements.txt
-    - pip install -r main_service/requirements.txt || true 
   script:
     - python -m pytest sso/tests main_service/tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
   rules:
