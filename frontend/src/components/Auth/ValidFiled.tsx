@@ -1,10 +1,12 @@
-import { useState } from "react"
+import { ChangeEvent, useState } from "react"
+
+import { InputData } from "./Auth";
 
 
 interface Content {
-    value:      string
+    value:      InputData
 
-    setValue:   (value: string) => void
+    setValue:   (value: InputData) => void
 }
 
 
@@ -20,14 +22,43 @@ interface Prop {
 export default function ValidField({ placeholder, type, content, validFunction }: Prop) {
     const [invalidText, setInvalidText] = useState<string | null>(null);
 
+    function validText(current?: InputData) {
+        let processing: InputData = current || content.value;
+        
+        const verdict = validFunction(processing.content);
+
+        processing.isValid = verdict === null;
+
+        setInvalidText(verdict);
+        content.setValue(processing);
+    }
+    
+    function handleInput(event: ChangeEvent<HTMLInputElement>) {
+        const value = event.target.value;
+
+        let current: InputData = {
+            ...content.value
+        };
+
+        if (!value.includes(' ')) {
+            current.content = value;
+        }
+
+        validText(current);
+    }
+
     return (
         <>
             <input
-                type={ type }
+                // for some unknown reason, when the type is "email",
+                // when the user tries to enter a space, it is physically entered,
+                // but is not displayed in the event.target.value of the onInput/onChange events
+                
+                type={ type === "email" ? "text" : type }
                 placeholder={ placeholder }
-                onChange={ (event) => { content.setValue(event.target.value) } }
-                defaultValue={ content.value }
-                onBlur={ () => setInvalidText(validFunction(content.value)) }
+                value={ content.value.content }
+                onInput={ handleInput }
+                formNoValidate={ true }
             />
 
             <p style={ { opacity: invalidText === null ? 0 : 1 } }>{ invalidText || "" }</p>

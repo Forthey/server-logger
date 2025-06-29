@@ -2,7 +2,7 @@ import { validate as validateEmail } from 'email-validator';
 
 
 function length_validator(value: string): string | null {
-    if (value.length < 3 || value.length > 20) {
+    if (value.length < 8 || value.length > 255) {
         return "Неверная длинна поля";
     }
 

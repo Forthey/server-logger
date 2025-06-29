@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from database.queries import ServerQueries
+from models.check_user_auth import AuthUser
 from schemas import ServerAdd, Server
 
 router = APIRouter(
@@ -10,12 +11,12 @@ router = APIRouter(
 
 
 @router.get("/")
-async def get_servers(offset: int, limit: int) -> list[Server]:
+async def get_servers(user: AuthUser, offset: int = 0, limit: int = 20) -> list[Server]:
     return await ServerQueries.get_servers(offset, limit)
 
 
 @router.get("/{server_id}")
-async def get_server(server_id: int) -> Server:
+async def get_server(user: AuthUser, server_id: int) -> Server:
     server = await ServerQueries.get_one_server(server_id)
     if server is None:
         raise HTTPException(
