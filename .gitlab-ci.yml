@@ -27,29 +27,48 @@ variables:
   JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "5"
   JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "10080"
 
-test_job:
+test_sso_job:
   stage: test
   image: python:3.13-slim
   tags:
     - docker
   before_script:
-    - pip install -r $REQUIREMENTS_FILE
-    - find . -name requirements.txt -exec pip install -r {} \;
+    - pip install -r $REQUIREMENTS_FILE || true
+    - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r sso/requirements.txt
-    - pip install -r main_service/requirements.txt || true
   script:
     - cd sso
-    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
-    - cd main_service
-    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report.xml -s
+    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-sso.xml -s
   rules:
     - if: '$CI_COMMIT_BRANCH == "devops"'
   artifacts:
     when: always
     paths:
-      - ${CI_PROJECT_DIR}/test-report.xml
+      - ${CI_PROJECT_DIR}/test-report-sso.xml
     reports:
-      junit: ${CI_PROJECT_DIR}/test-report.xml
+      junit: ${CI_PROJECT_DIR}/test-report-sso.xml
+    expire_in: 1 week
+
+test_main_service_job:
+  stage: test
+  image: python:3.13-slim
+  tags:
+    - docker
+  before_script:
+    - pip install -r $REQUIREMENTS_FILE || true
+    - find . -name requirements.txt -exec pip install -r {} \; || true
+    - pip install -r main_service/requirements.txt
+  script:
+    - cd main_service
+    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-main.xml -s
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "devops"'
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/test-report-main.xml
+    reports:
+      junit: ${CI_PROJECT_DIR}/test-report-main.xml
     expire_in: 1 week
 
 deploy_job:
