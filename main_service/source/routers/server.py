@@ -11,7 +11,7 @@ router = APIRouter(
 
 
 @router.get("/")
-async def get_servers(user: AuthUser, offset: int, limit: int) -> list[Server]:
+async def get_servers(user: AuthUser, offset: int = 0, limit: int = 20) -> list[Server]:
     return await ServerQueries.get_servers(offset, limit)
 
 

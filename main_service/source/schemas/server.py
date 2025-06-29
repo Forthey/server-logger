@@ -11,6 +11,7 @@ class ServerAdd(BaseModel):
 
 
 class Server(ServerAdd):
+    id: int
     created_at: datetime
 
 
