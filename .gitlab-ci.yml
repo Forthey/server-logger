@@ -63,6 +63,8 @@ test_main_service_job:
 
 Build_service1_job:
   stage: build
+  tags:
+    - docker
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""  
