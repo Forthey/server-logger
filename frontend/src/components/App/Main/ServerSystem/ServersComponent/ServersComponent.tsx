@@ -1,6 +1,7 @@
 import { Server } from "../../../../../models/response/MainResponse"
 import ServerIcon from "../../../../icons/ServerIcon";
 import Terminal from "../../../../icons/Terminal";
+import "./ServersComponent.css";
 
 
 interface ServerProp {
@@ -41,26 +42,28 @@ function ServerComponent({ server, setSelected }: ServerProp) {
 
 
 interface ServersComponentProp {
-    servers: Server[]
+    servers: Server[] | undefined
     
     setSelected: (server: Server) => void
 } 
 
 
 export default function ServersComponent({ servers, setSelected }: ServersComponentProp) {
-    // TODO: добавить key для ServerComponent, как Никита начнет присылать id сервера в бд
+    if (servers === undefined) {
+        return <></>;
+    }
 
     return (
-        <>
-        <h2>Список агентов: </h2>
+        <div id="servers-component">
+            <h2>Список агентов: </h2>
 
-        { servers.length === 0 ?
-            <p>Ой... Нет информации о доступных серверах...</p>
-        :
-            <div id="server-container">
-                { servers.map((server) => <ServerComponent server={server} setSelected={setSelected}/> ) }
-            </div>
-        }
-        </>
+            { servers.length === 0 ?
+                <p>Ой... Нет информации о доступных серверах...</p>
+            :
+                <div id="server-container">
+                    { servers.map((server) => <ServerComponent key={server.id} server={server} setSelected={setSelected}/> ) }
+                </div>
+            }
+        </div>
     );
 }

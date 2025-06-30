@@ -16,8 +16,6 @@ function App() {
   
   useEffect(() => {
       user_store.refresh().then(() => {
-        console.log(`test: ${user_store.is_auth}`);
-
         if (!user_store.is_auth) {
             navigate("/auth");
         } else {
@@ -29,8 +27,6 @@ function App() {
   if (!user_store.is_auth || isLoading) {
     return <></>;
   }
-  
-  const user = user_store.get_user();
 
   return (
     <div id="app-container">

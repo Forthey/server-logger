@@ -20,7 +20,7 @@ export default function ServerSystem({ setSelected }: Prop) {
     const { user_store } = useContext(context);
 
     const [globalError, setGlobalError] = useState<string | null>(null);
-    const [servers, setServers]         = useState<Server[]>([]);
+    const [servers, setServers]         = useState<Server[]>();
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Server.server((page - 1) * limit, limit).then((response) => {
@@ -33,7 +33,7 @@ export default function ServerSystem({ setSelected }: Prop) {
         }).catch((error: unknown) => {
             if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
                 if (error.status === 401) {
-                    user_store.refresh().then(() => {});
+                    user_store.refresh();
                 }
 
                 setGlobalError("Основной сервер не отвечает...");
@@ -61,7 +61,7 @@ export default function ServerSystem({ setSelected }: Prop) {
     return (
         <Menu
             MainRender={ MainRender }
-            currentPageLength={ servers.length }
+            currentPageLength={ servers === undefined ? 0 : servers.length }
             letEffectFunction={ letEffectFunction }
         />
     );

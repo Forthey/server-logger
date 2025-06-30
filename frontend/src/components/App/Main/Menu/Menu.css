@@ -11,27 +11,8 @@
     filter: blur(5px);
 }
 
-#menu-content > h2,
-#menu-content > p {
-    text-align: center;
-}
-
-#menu-content > h2 {
-    margin: 0;
-    height: 5%;
-}
-
-#menu-content > div {
-    height: 95%;
-}
-
-#menu-content > div > p {
-    height: fit-content !important;
-}
-
-#menu-content > div > svg {
-    margin-top: .5rem;
-    width: 5rem;
+#menu-content > #menu-content-container {
+    height: 100%;
 }
 
 #menu-content > footer {

@@ -1,6 +1,7 @@
 import { JSX, useEffect, useState } from "react";
 
 import Play from "../../../icons/Play";
+import "../../../Animation/Animation.css";
 import "./Menu.css";
 
 
@@ -22,7 +23,7 @@ export default function Menu({ MainRender, currentPageLength, letEffectFunction 
         letEffectFunction(page, limit);
         
         setLoading(false);
-    }, [page]);
+    }, [page, ]);
 
     return (
         <>
@@ -33,7 +34,9 @@ export default function Menu({ MainRender, currentPageLength, letEffectFunction 
         }
 
         <div id="menu-content" className={ isLoading ? "blur" : "" }>
-            { MainRender }
+            <div id="menu-content-container">
+                { MainRender }
+            </div>
             
             <footer>
                 <button disabled={ page === 1 } onClick={ () => { 

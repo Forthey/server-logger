@@ -1,4 +1,5 @@
 export interface Server {
+    id:         number
     ip_address: string
     is_active:  true
     created_at: Date

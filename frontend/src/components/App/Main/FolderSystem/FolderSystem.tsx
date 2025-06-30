@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 
 import { AxiosError } from "axios";
 
@@ -7,6 +7,7 @@ import MainService from "../../../../services/MainService";
 import SadEmoji from "../../../icons/SadEmoji";
 import FolderComponent from "./FolderComponent/FoldersComponent";
 import Menu from "../Menu/Menu";
+import { context } from "../../../..";
 import "./FolderSystem.css";
 
 
@@ -18,6 +19,8 @@ interface Prop {
 
 
 export default function FolderSystem({ selectedServer, setSelected }: Prop) {
+    const { user_store } = useContext(context);
+    
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders] = useState<Directory[]>([]);
 
@@ -31,6 +34,10 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
             throw new Error(`${response}`);
         }).catch((error: unknown) => {
             if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+                if (error.status === 401) {
+                    user_store.refresh();
+                }
+                
                 setGlobalError("Основной сервер не отвечает...");
                 return;
             }
