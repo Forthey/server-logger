@@ -74,8 +74,10 @@ Build_service1_job:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"  # Логинимся в гитлаб реджистри используя встроенные переменные $CI_*
   script:
-    - docker build -t "$CI_REGISTRY_IMAGE-SERVICE_NAME:$CI_COMMIT_SHORT_SHA" .  # Если Dockerfile лежит не в корне репозитория, используем дополнительно -f "path/to/Dockerfile"
-    - docker push "$CI_REGISTRY_IMAGE-SERVICE_NAME:$CI_COMMIT_SHORT_SHA"
+    - export IMAGE_NAME="${CI_REGISTRY_IMAGE}/service1:${CI_COMMIT_SHORT_SHA}"
+    - echo "Building $IMAGE_NAME"
+    - docker build -t "$IMAGE_NAME" .
+    - docker push "$IMAGE_NAME"
 
 deploy_job:
   stage: deploy
