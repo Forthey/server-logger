@@ -57,7 +57,6 @@ test_main_service_job:
     - pip install -r $REQUIREMENTS_FILE || true
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r main_service/requirements.txt
-    - export $(grep -v '^#' main_service/.env.example | xargs)
   script:
     - cd main_service
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-main.xml -s
