@@ -79,16 +79,15 @@ test_main_service_job:
   tags:
     - docker
 
-build_main_service_job:
-  extends: .build_template
-  variables:
-    SERVICE_NAME: main_service
-
 build_sso_job:
   extends: .build_template
   variables:
     SERVICE_NAME: sso
 
+build_main_service_job:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: main_service
 
 deploy_job:
   stage: deploy
