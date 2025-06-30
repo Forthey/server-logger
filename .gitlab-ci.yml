@@ -87,6 +87,7 @@ build_main_service_job:
 deploy_job:
   stage: deploy
   image: ubuntu:24.04
+  DOCKER_HOST: unix:///var/run/docker.sock
   before_script:
     - apt update && apt install -y openssh-client
     - mkdir -p ~/.ssh
