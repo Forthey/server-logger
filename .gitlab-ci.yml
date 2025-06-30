@@ -11,7 +11,7 @@ variables:
   DEPLOY_USER: "$DEPLOY_USER"
   DEPLOY_PATH: "$DEPLOY_PATH"
   DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
-  DOCKER_CONFIG: "/builds/.docker"
+  #DOCKER_CONFIG: "/builds/.docker"
 
 test_sso_job:
   stage: test
