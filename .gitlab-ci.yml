@@ -93,6 +93,7 @@ deploy_job:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
+    - echo "DEPLOY_SERVER = $DEPLOY_SERVER"
     - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
   script:
     - echo "Deploying to production..."
