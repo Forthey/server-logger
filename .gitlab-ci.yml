@@ -86,9 +86,9 @@ build_main_service_job:
 
 deploy_job:
   stage: deploy
-  image: ubuntu:24.04
+  image: docker:28.3.0
   before_script:
-    - apt update && apt install -y openssh-client
+    - apk add --no-cache openssh-client openssh-keygen
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
@@ -103,4 +103,3 @@ deploy_job:
     - echo "Deployment done"
   tags:
     - docker
-  
