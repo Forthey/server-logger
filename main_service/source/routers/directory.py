@@ -16,15 +16,15 @@ async def get_directories(user: AuthUser, server_id: int, offset: int = 0, limit
 
 
 @router.post("/")
-async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> list[int]:
-    dirs_id = await DirectoryQueries.add_directories(directories)
-    if dirs_id is None:
+async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> list[Directory]:
+    added_directories = await DirectoryQueries.add_directories(directories)
+    if added_directories is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Some of the directories already exists or some of the servers not found"
         )
 
-    return dirs_id
+    return added_directories
 
 
 @router.get("/{directory_id}/events")
