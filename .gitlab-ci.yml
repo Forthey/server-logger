@@ -86,14 +86,13 @@ build_main_service_job:
 
 deploy_job:
   stage: deploy
-  image: docker:28.3.0
+  image: ubuntu:24.04
   before_script:
-    - apk add --no-cache openssh-client openssh-keygen
+    - apt update && apt install -y openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - echo "DEPLOY_SERVER = $DEPLOY_SERVER"
     - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
   script:
     - echo "Deploying to production..."
@@ -104,3 +103,4 @@ deploy_job:
     - echo "Deployment done"
   tags:
     - docker
+  
