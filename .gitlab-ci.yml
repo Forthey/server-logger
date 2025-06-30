@@ -22,6 +22,9 @@ test_sso_job:
     - pip install -r $REQUIREMENTS_FILE || true
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r sso/requirements.txt
+    - echo "Copying .env.example to .env if .env not exists..."
+    - test -f .env || cp .env.example .env
+    - test -f sso/.env || cp sso/.env.example sso/.env
   script:
     - cd sso
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-sso.xml -s
