@@ -25,7 +25,7 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     const [folders, setFolders] = useState<Directory[]>([]);
 
     function letEffectFunction(page: number, limit: number) {
-        MainService.Directory.get_directory(0, (page - 1) * limit, limit).then((response) => {
+        MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
             if (response.status === 200) {
                 setFolders(response.data);
                 return;
@@ -35,7 +35,7 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
         }).catch((error: unknown) => {
             if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
                 if (error.status === 401) {
-                    user_store.refresh();
+                    user_store.refresh().then(() => setGlobalError(null));
                 }
                 
                 setGlobalError("Основной сервер не отвечает...");
@@ -48,16 +48,16 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     }
 
     const MainRender = (
-        <>
-        { globalError === null ?
-            <FolderComponent folders={folders} setSelected={setSelected}/>
-        :
-            <>
-            <p id="p-error">Ошибка: { globalError }</p>
-            <SadEmoji/>
-            </>
-        }
-        </>
+        <div id="folder-system">
+            { globalError === null ?
+                <FolderComponent serverId={selectedServer.id} folders={folders} setFolders={setFolders} setSelected={setSelected}/>
+            :
+                <div id="folder-system-error">
+                    <p id="p-error">Ошибка: { globalError }</p>
+                    <SadEmoji/>
+                </div>
+            }
+        </div>
     );
     
     return (

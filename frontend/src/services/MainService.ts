@@ -20,11 +20,8 @@ export default class MainService {
             return main.get("/dir/", { params: { server_id: server_id, offset: offset, limit: limit } });
         }
 
-        // TODO check if working
         static async post_directory(data: PostDirectory[]) {
-            return main.post("/dir/", {
-                ...data
-            });
+            return main.post("/dir/", data);
         }
 
         static async get_directory_events(directory_id: number, offset: number, limit: number): Promise<AxiosResponse<File[]>> {

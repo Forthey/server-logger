@@ -33,7 +33,7 @@ export default function ServerSystem({ setSelected }: Prop) {
         }).catch((error: unknown) => {
             if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
                 if (error.status === 401) {
-                    user_store.refresh();
+                    user_store.refresh().then(() => setGlobalError(null));
                 }
 
                 setGlobalError("Основной сервер не отвечает...");
