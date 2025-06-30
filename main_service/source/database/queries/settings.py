@@ -100,6 +100,7 @@ class SettingsQueries:
                     selectinload(SettingsORM.keywords),
                     selectinload(SettingsORM.file_extensions)
                 )
+                .order_by(SettingsORM.created_at.desc())
                 .offset(offset)
                 .limit(limit)
             )

@@ -21,7 +21,7 @@ def override_get_current_user() -> UserSecureDTO:
 app.dependency_overrides[auth.get_current_user] = override_get_current_user
 
 client = TestClient(app)
-HEADER_NAME = "X-Authorization"
+HEADER_NAME = "Authorization"
 
 
 def test_get_directories_success():
