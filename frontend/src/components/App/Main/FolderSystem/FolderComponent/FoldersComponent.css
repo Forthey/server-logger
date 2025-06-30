@@ -81,3 +81,34 @@ header > #add-folder > button {
 
     margin-top: 2.5%;
 }
+
+.folder {
+    height: 2.5rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.folder:not(:first-child) {
+    margin-top: 1rem;
+}
+
+.folder > p {
+    margin: 0;
+
+    background-color: #18171d;
+
+    height: 100%;
+}
+
+.folder > p:last-child {
+    display: flex;
+    align-items: center;
+}
+
+.folder > p:first-child {
+    width: 70%;
+
+    overflow-x: scroll;
+}

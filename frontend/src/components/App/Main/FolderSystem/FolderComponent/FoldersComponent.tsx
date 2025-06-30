@@ -1,9 +1,22 @@
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useState } from "react";
 
 import { Directory } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
 import Arrow from "../../../../icons/Arrow";
 import "./FoldersComponent.css";
+
+
+
+function FolderComponent({ folder }: { folder: Directory }) {
+    const date = new Date(folder.created_at);
+
+    return (
+        <div className="folder custom-scrollbar">
+            <p>{ folder.path }</p>
+            <p>{ date.toLocaleTimeString() } | { date.toLocaleDateString() }</p>
+        </div>
+    );
+}
 
 
 interface Prop {
@@ -15,7 +28,7 @@ interface Prop {
 }
 
 
-export default function FolderComponent({ folders, serverId, setFolders, setSelected }: Prop) {
+export default function FoldersComponent({ folders, serverId, setSelected }: Prop) {
     const [addError, setAddError]       = useState<string | null>(null);
     const [inputValue, setInputValue]   = useState<string>("");
 
@@ -32,9 +45,9 @@ export default function FolderComponent({ folders, serverId, setFolders, setSele
     function postNewDir() {
         MainService.Directory.post_directory(
             [{ path: inputValue, server_id: serverId }, ]
-        ).then((response) => {
-            setFolders(response.data);
-        })
+        ).then(() => {
+            
+        });
     }
     
     return (
@@ -54,7 +67,7 @@ export default function FolderComponent({ folders, serverId, setFolders, setSele
             { addError || "" }
         </div>
         <div id="content">
-            { folders.length }
+            { folders.map((folder) => <FolderComponent key={folder.id} folder={folder}/>) }
         </div>
         </>
     );

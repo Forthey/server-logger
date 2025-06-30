@@ -11,9 +11,6 @@
     gap: .5rem;
     
     padding-right: 2%;
-
-    scrollbar-color: #4239ab #ffffff00;
-    scrollbar-width: thin;
 }
 
 #server-system-error {

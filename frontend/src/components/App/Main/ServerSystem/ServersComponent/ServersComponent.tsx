@@ -60,7 +60,7 @@ export default function ServersComponent({ servers, setSelected }: ServersCompon
             { servers.length === 0 ?
                 <p>Ой... Нет информации о доступных серверах...</p>
             :
-                <div id="server-container">
+                <div id="server-container" className="custom-scrollbar">
                     { servers.map((server) => <ServerComponent key={server.id} server={server} setSelected={setSelected}/> ) }
                 </div>
             }

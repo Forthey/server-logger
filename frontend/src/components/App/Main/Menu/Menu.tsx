@@ -1,6 +1,7 @@
-import { JSX, useEffect, useState } from "react";
+import { JSX, useContext, useEffect, useState } from "react";
 
 import Play from "../../../icons/Play";
+import { context } from "../../../..";
 import "../../../Animation/Animation.css";
 import "./Menu.css";
 
@@ -14,13 +15,25 @@ interface Prop {
 
 
 export default function Menu({ MainRender, currentPageLength, letEffectFunction }: Prop) {
+    const { user_store } = useContext(context);
+    
     const [isLoading, setLoading]   = useState<boolean>(true);
     const [page, setPage]           = useState<number>(1);
 
     const limit = 10;
 
     useEffect(() => {
-        letEffectFunction(page, limit);
+        try {
+            letEffectFunction(page, limit);
+        } catch (error) {
+            if (error instanceof Error && error.message === "401") {
+                user_store.refresh().then(() => {
+                    letEffectFunction(page, limit);
+                });
+            }
+
+            throw error;
+        }
         
         setLoading(false);
     }, [page, ]);
