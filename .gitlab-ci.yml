@@ -1,6 +1,8 @@
 stages:
   - test
+  - build
   - deploy
+
 
 variables:
 
@@ -10,22 +12,6 @@ variables:
   DEPLOY_PATH: "$DEPLOY_PATH"
   DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
   DOCKER_CONFIG: "/builds/.docker"
-
-  SSO_POSTGRES_USER: "zxc"
-  SSO_POSTGRES_PASSWORD: "zxc"
-  SSO_POSTGRES_DB: "sso"
-  SSO_POSTGRES_PORT: "5432"
-  SSO_POSTGRES_HOST: "sso-db"
-
-  ADMINER_PORT: "1984"
-
-  SSO_HOST: "localhost"
-  SSO_PORT: "8080"
-
-  JWT_SECRET_KEY: "zxc"
-  JWT_ALGORITHM: "HS512"
-  JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "5"
-  JWT_REFRESH_TOKEN_EXPIRES_MINUTES: "10080"
 
 test_sso_job:
   stage: test
@@ -68,6 +54,20 @@ test_main_service_job:
       junit: ${CI_PROJECT_DIR}/test-report-main.xml
     expire_in: 1 week
   allow_failure: true
+
+Build_service1_job:
+  stage: build
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""  
+  image: docker:28.3.0
+  services:
+    - docker:28.3.0-dind 
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"  # Логинимся в гитлаб реджистри используя встроенные переменные $CI_*
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE-SERVICE_NAME:$CI_COMMIT_SHORT_SHA" .  # Если Dockerfile лежит не в корне репозитория, используем дополнительно -f "path/to/Dockerfile"
+    - docker push "$CI_REGISTRY_IMAGE-SERVICE_NAME:$CI_COMMIT_SHORT_SHA"
 
 deploy_job:
   stage: deploy
