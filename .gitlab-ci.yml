@@ -88,6 +88,7 @@ deploy_job:
   stage: deploy
   image: ubuntu:22.04
   variables:
+    SSH_PORT: "2222"
     DOCKER_HOST: unix:///var/run/docker.sock
     DOCKER_TLS_CERTDIR: ""
   before_script:
