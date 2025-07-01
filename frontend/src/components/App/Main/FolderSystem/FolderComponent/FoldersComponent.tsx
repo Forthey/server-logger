@@ -33,7 +33,7 @@ interface Prop {
 }
 
 
-export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setSelected }: Prop) {
+export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelected }: Prop) {
     const { user_store } = useContext(context);
     
     const [addError, setAddError]       = useState<string | null>(null);
@@ -61,9 +61,13 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
         }
 
         MainService.Directory.post_directory(
-            [{ path: inputValue, server_id: serverId }, ]
-        ).then(() => {
-            
+            { path: inputValue, server_id: serverId }
+        ).then((response) => {
+            if (folders.length === limit) {
+                return;
+            }
+
+            setFolders([response.data, ...folders]);
         }).catch((error) => {
             if (error instanceof AxiosError) {
                 if (error.status === 401) {

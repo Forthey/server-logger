@@ -75,6 +75,8 @@ header > #add-folder > button {
 }
 
 #h2-title {
+    margin-top: 0;
+
     text-align: center;
 }
 
@@ -99,6 +101,12 @@ header > #add-folder > button {
 
     background-color: #18171d;
     padding: 1%;
+
+    transition: .5s;
+}
+
+.folder:hover {
+    scale: 1.01;
 }
 
 .folder:not(:first-child) {
