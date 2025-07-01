@@ -86,9 +86,12 @@ build_main_service_job:
 
 deploy_job:
   stage: deploy
-  image: ubuntu:24.04
+  image: docker:latest
+  services:
+    - docker:dind
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - apt update && apt install -y openssh-client docker.io docker-compose
     - mkdir -p ~/.ssh
