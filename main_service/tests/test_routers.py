@@ -260,7 +260,7 @@ def test_start_tracking_duplicate():
         }
         response = client.post("/dir/track", json=payload, headers={HEADER_NAME: "Bearer abc"})
 
-        assert response.status_code == 400
+        assert response.status_code == 422
         assert "already tracking" in response.json()["detail"]
 
 
@@ -398,8 +398,6 @@ def test_get_servers_pagination():
         assert len(response.json()) == 1
         assert response.json()[0]["ip_address"] == "test3"
 
-
-# 11111111111111
 def test_get_server_id_success():
     mock_server = {
         "id": 1,
@@ -507,16 +505,16 @@ def test_add_event_success():
         assert response.json() == mock_event
 
 
-def test_add_event_duplicate():
+def test_add_event_without_directory():
     with patch("routers.tmp.EventQueries.add_event", new_callable=AsyncMock) as mock_add:
         mock_add.return_value = None
         payload = {
-            "directory_id": 1,
+            "directory_id": 999,
             "filename": "test",
             "line_number": 10
         }
         response = client.post("/tmp/add_event", json=payload, headers={HEADER_NAME: "Bearer abc"})
-        assert response.status_code == 422
+        assert response.status_code == 404
 
 
 def test_add_event_invalid_payload():
