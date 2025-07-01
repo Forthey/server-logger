@@ -64,6 +64,7 @@ export default function ServerSystem({ setSelected }: Prop) {
 
     return (
         <Menu
+            limit={ 10 }
             MainRender={ MainRender }
             currentPageLength={ servers.length }
             letEffectFunction={ letEffectFunction }

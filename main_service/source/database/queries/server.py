@@ -5,8 +5,8 @@ from schemas import ServerAdd, Server, ServerWithDirectories
 
 class ServerQueries:
     @staticmethod
-    async def add_server(server: ServerAdd) -> int | None:
-        return await BasicQueries.insert(ServerORM, ServerORM.id, **server.model_dump())
+    async def add_server(server: ServerAdd) -> Server | None:
+        return await BasicQueries.insert(ServerORM, Server, **server.model_dump())
 
     @staticmethod
     async def get_servers(offset: int, limit: int) -> list[Server]:

@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException, status
 
 from database.queries import ServerQueries, EventQueries
+from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
 from models.check_user_auth import AuthUser
-from schemas import ServerAdd, EventAdd
+from schemas import ServerAdd, EventAdd, Server, Event
 
 router = APIRouter(
     prefix="/tmp",
@@ -11,22 +12,20 @@ router = APIRouter(
 
 
 @router.post("/add_server")
-async def add_server(user: AuthUser, server: ServerAdd) -> int:
-    server_id = await ServerQueries.add_server(server)
-    if server_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Server already exists"
+async def add_server(user: AuthUser, server: ServerAdd) -> Server:
+    added_server = await ServerQueries.add_server(server)
+    if added_server is None:
+        raise HTTPUnprocessableEntityException(
+            f"Server with ip {server.ip_address} already exists"
         )
-    return server_id
+    return added_server
 
 
 @router.post("/add_event")
-async def add_event(user: AuthUser, event: EventAdd) -> int:
-    event_id = await EventQueries.add_event(event)
-    if event_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Directory with id {event.directory_id} does not exist"
+async def add_event(user: AuthUser, event: EventAdd) -> Event:
+    added_event = await EventQueries.add_event(event)
+    if added_event is None:
+        raise HTTPNotFoundException(
+            f"Directory with id {event.directory_id} does not exist"
         )
-    return event_id
+    return added_event
