@@ -135,12 +135,23 @@ services:
       dockerfile: ./dockerfiles/frontend/Dockerfile
       context: .
       args:
-        - AUTH_URL=http://${SSO_HOST}:${SSO_PORT}
+        - AUTH_URL=https://polyanime-dev.duckdns.org
         - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
     restart: always
     ports:
       - "3000:3000"
     stdin_open: true
+
+  nginxproxymanager:
+    image: 'jc21/nginx-proxy-manager:latest'
+    restart: always
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
 
 
 volumes:
