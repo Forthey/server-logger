@@ -14,7 +14,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://s1mple-log.duckdns.org/"
+        "https://s1mple-log.duckdns.org"
     ],
     allow_credentials=True,
     allow_methods=["*"],
