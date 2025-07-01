@@ -5,3 +5,8 @@ dev.frontend.bat
 
 # VsCode folders
 .vscode
+
+# NPM
+
+data
+letsencrypt
