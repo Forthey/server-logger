@@ -1,0 +1,131 @@
+header {
+    height: 2rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
+header input,
+header button {
+    border-radius: .25rem;
+    
+    outline: none;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+
+    color: #ffffff;
+
+    transition: .5s;
+}
+
+header button:hover {
+    scale: 1.1;
+}
+
+header > #add-folder {
+    height: 100%;
+    width: 90%;
+
+    display: flex;
+}
+
+header > button {
+    height: 2rem;
+
+    border: none;
+    background: none;
+
+    cursor: pointer;
+}
+
+header > button > svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+header > button > svg > path {
+    fill: #4239ab;
+}
+
+header > #add-folder > input {
+    width: 90%;
+    margin-right: 2.5%;
+
+    font-size: 16px;
+    
+    border-radius: .25rem;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+}
+
+header > #add-folder > button {
+    font-size: 16px;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+    
+    cursor: pointer;
+
+    width: 20%;
+}
+
+#h2-title {
+    margin-top: 0;
+
+    text-align: center;
+}
+
+#add-path-error {
+    height: 2rem !important;
+
+    text-align: center;
+
+    margin-top: 2.5%;
+
+    font-size: 18px;
+
+    color: #cf6262;
+}
+
+.folder {
+    height: 2.5rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background-color: #18171d;
+    padding: 1%;
+
+    transition: .5s;
+}
+
+.folder:hover {
+    scale: 1.01;
+}
+
+.folder:not(:first-child) {
+    margin-top: 1rem;
+}
+
+.folder > p {
+    margin: 0;
+
+    height: 100%;
+}
+
+.folder > p:last-child {
+    display: flex;
+    align-items: center;
+}
+
+.folder > p:first-child {
+    width: 70%;
+
+    overflow-x: scroll;
+}

@@ -2,9 +2,8 @@ import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { context } from "../../index";
-import IUser from "../../models/User";
 import Profile from "./Profile/Profile";
-import Menu from "./Menu/Menu";
+import Main from "./Main/Main";
 import "./App.css";
 
 
@@ -13,26 +12,26 @@ function App() {
 
   const { user_store } = useContext(context);
 
-  const [user, setUser] = useState<IUser | null>(null);
+  const [isLoading, setLoading] = useState<boolean>(true);
   
   useEffect(() => {
       user_store.refresh().then(() => {
-          if (!user_store.is_auth) {
-              navigate("/auth");
-          }
-
-          setUser(user_store.get_user());
+        if (!user_store.is_auth) {
+            navigate("/auth");
+        } else {
+          setLoading(false);
+        }
       });
   }, [user_store, user_store.is_auth, navigate]);
 
-  if (user === null) {
+  if (!user_store.is_auth || isLoading) {
     return <></>;
   }
 
   return (
     <div id="app-container">
-      <Profile content={ { user: user, setUser: setUser } }/>
-      <Menu/>
+      <Profile/>
+      <Main/>
     </div>
   );
 }

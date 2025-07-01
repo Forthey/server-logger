@@ -67,3 +67,41 @@ Don't forget to rebuild the project if changes have been made:
 ```
 docker compose up --build
 ```
+
+# Common problems
+
+### 1. Value is not set
+
+![alt text](./documentation/variable_problem.png)
+
+If you get one or more "The <...> variable is not set." errors when trying to run ```docker-compose.yaml```, it means that you forgot to specify the <...> variable in the ```.env``` file.
+
+#### SOLUTION:
+
+Specify the <...> variable in the ```.env``` file.
+
+### 2. Database role problem
+
+![alt text](./documentation/database_user_problem.png)
+
+**PostgreSQL** container works in an interesting way:
+
+When first launched, it initializes data from the user (you specified ```..._USER``` and ```..._PASSWORD``` in the **global** ```.env``` file)
+
+If the user data in the .env file is changed, then the container attached to its volume will **not initialize the new user**, but will try to log in under the new data, which obviously will not work.
+
+#### SOLUTION:
+
+1. Delete the docker volume of the corresponding database container and run it again **(CAUTION, ALL DATA IN THE DB WILL BE DELETED)**
+
+2. Specify old data in ```.env``` file
+
+3. Try changing the data in the container via the terminal
+
+### 3. Prod is not working at all
+
+The project is written so that it works on the ```https``` protocol.
+
+#### SOLUTION:
+
+Make sure that you have correctly configured ```reverse proxying``` and ```ssl certificates``` on port ```81``` (**nginx proxy manage**)

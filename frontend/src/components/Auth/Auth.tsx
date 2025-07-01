@@ -5,6 +5,7 @@ import ValidField from "./ValidFiled";
 import { context } from "../../index";
 import { validate_email, validate_password } from "../../utils/validation";
 import LogoModel from "./LogoModel";
+import "../Animation/Animation.css";
 import "./Auth.css";
 
 
@@ -28,6 +29,7 @@ export default function Auth() {
     const [emailData, setEmail]         = useState<InputData>({ content: "", isValid: false });
     const [passwordData, setPassword]   = useState<InputData>({ content: "", isValid: false });
 
+    const [isLoading, setLoading]       = useState<boolean>(false);
     const [globalError, setGlobalError] = useState<string | null>(null);
 
     function clearFields(all?: boolean) {
@@ -40,9 +42,12 @@ export default function Auth() {
     }
 
     function sendAuthRequest() {
+        setLoading(true);
+
         user_store.login(emailData.content, passwordData.content).then((result) => {
             if (result !== null) {
                 setGlobalError(result);
+                setLoading(false);
                 return;
             }
 
@@ -57,7 +62,12 @@ export default function Auth() {
                     <LogoModel/>
                 </div>
                 <div id="auth-form">
-                    <div>
+                    { isLoading && 
+                        <div id="loading">
+                            <div className="loader"></div>
+                        </div> 
+                    }
+                    <div className={ isLoading ? "blur" : "" }>
                         <h2>Авторизация</h2>
                     
                         <div id="auth-form-elements">
