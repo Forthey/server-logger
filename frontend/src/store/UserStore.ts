@@ -61,7 +61,7 @@ export default class UserStore {
             }
 
             switch (exception.status) {
-                case 400:
+                case 422:
                     return "Неверный логин или пароль";
                 case 500:
                     return "Ошибка на сервере...";
