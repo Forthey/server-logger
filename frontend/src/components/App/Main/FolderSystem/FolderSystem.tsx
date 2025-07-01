@@ -24,7 +24,7 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders] = useState<Directory[]>([]);
 
-    function letEffectFunction(page: number, limit: number) {
+    function letEffectFunction(page: number, limit: number, retry: boolean = false) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
             if (response.status === 200) {
                 setFolders(response.data as Directory[]);
@@ -33,11 +33,20 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
 
             throw new Error(`${response}`);
         }).catch((error: unknown) => {
-            if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+            if (error instanceof AxiosError) {
                 if (error.status === 401) {
-                    throw new Error(`${error.status}`);
+                    if (retry) {
+                        setGlobalError("Неизвестная ошибка с авторизацией...");
+                        return;
+                    }
+
+                    user_store.refresh().then(() => {
+                        letEffectFunction(page, limit, true);
+                    });
+
+                    return;
                 }
-                
+
                 setGlobalError("Основной сервер не отвечает...");
                 return;
             }

@@ -42,7 +42,7 @@ function ServerComponent({ server, setSelected }: ServerProp) {
 
 
 interface ServersComponentProp {
-    servers: Server[] | undefined
+    servers: Server[]
     
     setSelected: (server: Server) => void
 } 
@@ -58,7 +58,7 @@ export default function ServersComponent({ servers, setSelected }: ServersCompon
             <h2>Список агентов: </h2>
 
             { servers.length === 0 ?
-                <p>Ой... Нет информации о доступных серверах...</p>
+                <p>Ой... А серверов-то пока и нет...</p>
             :
                 <div id="server-container" className="custom-scrollbar">
                     { servers.map((server) => <ServerComponent key={server.id} server={server} setSelected={setSelected}/> ) }
