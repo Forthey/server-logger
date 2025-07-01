@@ -10,12 +10,23 @@ router = APIRouter(
 )
 
 
-@router.get("/")
+@router.get("s")
 async def get_directories(user: AuthUser, server_id: int, offset: int = 0, limit: int = 20) -> list[Directory]:
     return await DirectoryQueries.get_directories(server_id, offset, limit)
 
 
-@router.post("/")
+@router.post("")
+async def add_directory(user: AuthUser, directory: DirectoryAdd) -> Directory:
+    added_directory = await DirectoryQueries.add_directory(directory)
+    if added_directory is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Server with id {directory.server_id} does not exist or directory with path {directory.path} has been already added"
+        )
+    return added_directory
+
+
+@router.post("s")
 async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> list[Directory]:
     added_directories = await DirectoryQueries.add_directories(directories)
     if added_directories is None:
@@ -45,5 +56,6 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, server_id: int | None = None, offset: int = 0, limit: int = 20) -> list[SettingsWithMetadata]:
+async def get_tracking_directories(user: AuthUser, server_id: int | None = None, offset: int = 0, limit: int = 20) -> \
+        list[SettingsWithMetadata]:
     return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)
