@@ -1,36 +1,36 @@
 import React, { useContext } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import { context } from "../../../index";
-import IUser from "../../../models/User";
 import "./Profile.css";
 
 
-interface User {
-    user: IUser
-    setUser: (user: IUser | null) => void    
-}
+function Profile() {
+    const navigate = useNavigate();
 
-
-interface Prop {
-    content: User
-}
-
-
-function Profile({ content }: Prop) {
     const { user_store } = useContext(context);
 
-    const statusTag:    string = content.user.is_superuser ? "Супер-админ" : "Администратор";
-    const statusColor:  string = content.user.is_superuser ? "gold" : "white";
+    if (!user_store.is_auth) {
+        return <></>;
+    }
+        
+    const user = user_store.get_user();
+
+    const statusTag:    string = user.is_superuser ? "Супер-админ" : "Администратор";
+    const statusColor:  string = user.is_superuser ? "gold" : "white";
     
     return (
         <div id="profile">
             <h3>Ваша учетная запись:</h3>
             
-            <p>Email: { content.user.email }</p>
+            <p>Email: { user.email }</p>
 
             <p id="user-status">Статус: <span style={ { color: statusColor } }>{ statusTag }</span></p>
 
-            <button onClick={ () => { user_store.logout().then(() => content.setUser(null)) } }>Выйти</button>
+            <button onClick={ () => { user_store.logout().then(() => {
+                navigate("/auth");
+            }) } }>Выйти</button>
         </div>
     );
 }

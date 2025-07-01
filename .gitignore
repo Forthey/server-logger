@@ -5,6 +5,7 @@ dev.frontend.bat
 
 # VsCode folders
 .vscode
+.idea
 
 # NPM
 
