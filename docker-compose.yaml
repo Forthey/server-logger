@@ -135,7 +135,7 @@ services:
       dockerfile: ./dockerfiles/frontend/Dockerfile
       context: .
       args:
-        - AUTH_URL=https://polyanime-dev.duckdns.org
+        - AUTH_URL=http://${SSO_HOST}:${SSO_PORT}
         - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
     restart: always
     ports:
