@@ -91,8 +91,9 @@ deploy_job:
     DOCKER_HOST: unix:///var/run/docker.sock
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - apt update && apt install -y openssh-client docker.io docker-compose
+    - apt update && apt install -y curl openssh-client
+    - curl -fsSL https://get.docker.com | sh
+    - apt install -y docker-compose
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
@@ -100,6 +101,7 @@ deploy_job:
     - echo "Testing SSH port:"
     - timeout 5 bash -c "</dev/tcp/$DEPLOY_SERVER/22" && echo "Port 22 is open" || echo "Port 22 is closed"
     - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
     - echo "Deploying to production..."
     - scp -i ~/.ssh/id_rsa -r . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
