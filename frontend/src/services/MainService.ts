@@ -7,7 +7,7 @@ import { Server, PostDirectory, Directory, File, TrackingData } from "../models/
 export default class MainService {
     static Server = class {
         static async server(offset: number, limit: number): Promise<AxiosResponse<Server[]>> {
-            return main.get("/server", { params: { offset: offset, limit: limit } });
+            return main.get("/servers", { params: { offset: offset, limit: limit } });
         }
 
         static async server_by_id(server_id: number): Promise<AxiosResponse<Server>> {
@@ -17,14 +17,11 @@ export default class MainService {
 
     static Directory = class {
         static async get_directory(server_id: number, offset: number, limit: number): Promise<AxiosResponse<Directory[]>> {
-            return main.get("/dir/", { params: { server_id: server_id, offset: offset, limit: limit } });
+            return main.get("/dirs", { params: { server_id: server_id, offset: offset, limit: limit } });
         }
 
-        // TODO check if working
-        static async post_directory(data: PostDirectory[]) {
-            return main.post("/dir/", {
-                ...data
-            });
+        static async post_directory(data: PostDirectory): Promise<AxiosResponse<Directory>> {
+            return main.post("/dir", data);
         }
 
         static async get_directory_events(directory_id: number, offset: number, limit: number): Promise<AxiosResponse<File[]>> {

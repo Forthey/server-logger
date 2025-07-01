@@ -66,19 +66,25 @@ class BasicQueries:
 
     @staticmethod
     async def insert(
-            table: type[Table], return_column: Mapped | None = None, **data
-    ) -> ReturnType | None:
+            table: type[Table], returning: type[Schema] | Mapped | None = None, **data
+    ) -> Table | ReturnType | None:
 
         async with async_session_factory() as session:
             query = (
                 insert(table)
                 .values(**data)
             )
-            if return_column:
-                query = query.returning(return_column)
+
+            if type[returning] is Mapped:
+                query = query.returning(returning)
+            elif returning is not None:
+                query = query.returning(table)
 
             try:
                 result = (await session.execute(query)).scalar_one_or_none()
+
+                if returning is not None and type[returning] is not Mapped:
+                    result = returning.model_validate(result, from_attributes=True)
 
                 await session.commit()
                 return result
@@ -87,18 +93,24 @@ class BasicQueries:
                 return None
 
     @staticmethod
-    async def insert_bulk(table: type[Table], return_column: Mapped | None = None,
+    async def insert_bulk(table: type[Table], returning: type[Schema] | Mapped | None = None,
                           *data: Schema) -> list[ReturnType] | None:
         async with async_session_factory() as session:
             query = (
                 insert(table)
                 .values(list(map(lambda el: el.model_dump(), data)))
             )
-            if return_column:
-                query = query.returning(return_column)
+
+            if type[returning] is Mapped:
+                query = query.returning(returning)
+            elif returning is not None:
+                query = query.returning(table)
 
             try:
                 result = list((await session.execute(query)).scalars().all())
+
+                if returning is not None and type[returning] is not Mapped:
+                    result = [returning.model_validate(_, from_attributes=True) for _ in result]
 
                 await session.commit()
                 return result

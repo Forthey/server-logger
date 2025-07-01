@@ -1,8 +1,5 @@
-from sqlalchemy.dialects.mysql import insert
-
-from database.engine import async_session_factory
 from database.queries import BasicQueries
-from database.tables import DirectoryORM, EventORM
+from database.tables import DirectoryORM
 from schemas import Directory, DirectoryAdd
 
 
@@ -18,9 +15,9 @@ class DirectoryQueries:
         )
 
     @staticmethod
-    async def add_directory(directory: DirectoryAdd) -> int | None:
-        return await BasicQueries.insert(DirectoryORM, DirectoryORM.id, **directory.model_dump())
+    async def add_directory(directory: DirectoryAdd) -> Directory | None:
+        return await BasicQueries.insert(DirectoryORM, Directory, **directory.model_dump())
 
     @staticmethod
-    async def add_directories(directories: list[DirectoryAdd]) -> list[int] | None:
-        return await BasicQueries.insert_bulk(DirectoryORM, DirectoryORM.id, *directories)
+    async def add_directories(directories: list[DirectoryAdd]) -> list[Directory] | None:
+        return await BasicQueries.insert_bulk(DirectoryORM, Directory, *directories)

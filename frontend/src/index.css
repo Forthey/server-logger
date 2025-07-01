@@ -18,3 +18,12 @@ body {
 body * {
     font-family: "Gitlab Sans";
 }
+
+.custom-scrollbar {
+  scrollbar-color: #4239ab #ffffff00;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+}

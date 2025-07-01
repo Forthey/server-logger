@@ -13,7 +13,8 @@ class Settings(BaseSettings):
     database_host: str = Field(alias="MAIN_POSTGRES_HOST")
     database_port: int = Field(alias="MAIN_POSTGRES_PORT")
 
-    sso_host: str = Field(alias="SSO_CLUSTER_HOST")
+    sso_host: str = Field(alias="SSO_HOST")
+    sso_cluster_host: str = Field(alias="SSO_CLUSTER_HOST")
     sso_port: int = Field(alias="SSO_PORT")
 
     @property
@@ -22,7 +23,7 @@ class Settings(BaseSettings):
 
     @property
     def sso_url(self):
-        return f"http://{self.sso_host}:{self.sso_port}"
+        return f"http://{self.sso_cluster_host}:{self.sso_port}"
 
     model_config = SettingsConfigDict(env_file=[".env", "../.env"], extra='allow')
 
