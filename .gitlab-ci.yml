@@ -90,7 +90,7 @@ deploy_job:
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
   before_script:
-    - apt update && apt install -y openssh-client
+    - apt update && apt install -y openssh-client docker.io docker-compose
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
