@@ -14,7 +14,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         f"http://localhost:{settings.main_service_port}",
-        "https://polyanime.duckdns.org"
+        "https://s1mple-log.duckdns.org/"
     ],
     allow_credentials=True,
     allow_methods=["*"],
