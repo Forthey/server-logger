@@ -95,6 +95,7 @@ deploy_job:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - echo "Testing SSH port:"
     - timeout 5 bash -c "</dev/tcp/$DEPLOY_SERVER/22" && echo "Port 22 is open" || echo "Port 22 is closed"
     - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
