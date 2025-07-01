@@ -52,18 +52,22 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
             }
 
             console.log(error);
-            setGlobalError("Неизвестная ошибка...")
+            setGlobalError("Неизвестная ошибка...");
         });
     }
+
+    const limit = 8;
 
     const MainRender = (
         <div id="folder-system">
             { globalError === null ?
                 <FoldersComponent
-                    serverId={selectedServer.id}
-                    folders={folders}
-                    setFolders={setFolders}
-                    setSelected={setSelected}
+                    serverId={ selectedServer.id }
+                    folders={ folders }
+                    limit={ limit }
+                    setGlobalError={ setGlobalError }
+                    setFolders={ setFolders }
+                    setSelected={ setSelected }
                 />
             :
                 <div id="folder-system-error">
@@ -76,6 +80,7 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     
     return (
         <Menu
+            limit={ limit }
             MainRender={MainRender}
             currentPageLength={folders.length}
             letEffectFunction={letEffectFunction}

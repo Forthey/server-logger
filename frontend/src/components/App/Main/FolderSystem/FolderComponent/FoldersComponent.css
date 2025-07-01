@@ -74,12 +74,20 @@ header > #add-folder > button {
     width: 20%;
 }
 
+#h2-title {
+    text-align: center;
+}
+
 #add-path-error {
     height: 2rem !important;
 
     text-align: center;
 
     margin-top: 2.5%;
+
+    font-size: 18px;
+
+    color: #cf6262;
 }
 
 .folder {
@@ -88,6 +96,9 @@ header > #add-folder > button {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    background-color: #18171d;
+    padding: 1%;
 }
 
 .folder:not(:first-child) {
@@ -96,8 +107,6 @@ header > #add-folder > button {
 
 .folder > p {
     margin: 0;
-
-    background-color: #18171d;
 
     height: 100%;
 }

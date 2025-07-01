@@ -6,18 +6,17 @@ import "./Menu.css";
 
 
 interface Prop {
-    MainRender:         JSX.Element
+    limit:              number
     currentPageLength:  number
+    MainRender:         JSX.Element
 
     letEffectFunction:  (page: number, limit: number) => void
 }
 
 
-export default function Menu({ MainRender, currentPageLength, letEffectFunction }: Prop) {
+export default function Menu({ limit, MainRender, currentPageLength, letEffectFunction }: Prop) {
     const [isLoading, setLoading]   = useState<boolean>(true);
     const [page, setPage]           = useState<number>(1);
-
-    const limit = 10;
 
     useEffect(() => {
         letEffectFunction(page, limit);
