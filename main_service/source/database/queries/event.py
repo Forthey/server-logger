@@ -15,5 +15,5 @@ class EventQueries:
         )
 
     @staticmethod
-    async def add_event(event: EventAdd) -> int | None:
-        return await BasicQueries.insert(EventORM, EventORM.id, **event.model_dump())
+    async def add_event(event: EventAdd) -> Event | None:
+        return await BasicQueries.insert(EventORM, Event, **event.model_dump())

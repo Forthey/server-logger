@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from config import settings
 from schemas import UserSecureDTO
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"http://localhost:{settings.sso_port}/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"http://{settings.sso_host}:{settings.sso_port}/token")
 
 
 async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> UserSecureDTO:

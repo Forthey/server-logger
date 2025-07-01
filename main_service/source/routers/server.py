@@ -10,12 +10,12 @@ router = APIRouter(
 )
 
 
-@router.get("/")
+@router.get("s")
 async def get_servers(user: AuthUser, offset: int = 0, limit: int = 20) -> list[Server]:
     return await ServerQueries.get_servers(offset, limit)
 
 
-@router.get("/{server_id}")
+@router.get("")
 async def get_server(user: AuthUser, server_id: int) -> Server:
     server = await ServerQueries.get_one_server(server_id)
     if server is None:
