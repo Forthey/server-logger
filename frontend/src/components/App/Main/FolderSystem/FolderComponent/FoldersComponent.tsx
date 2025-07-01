@@ -111,7 +111,7 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
         <div id="add-path-error">
             { addError || "" }
         </div>
-        <h2 id="h2-title">Список обозреваемых папок:</h2>
+        <h2 id="h2-title">Список обозреваемых директорий:</h2>
         <div id="content">
             { folders.map((folder) => <FolderComponent key={folder.id} folder={folder}/>) }
         </div>
