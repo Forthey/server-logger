@@ -4,7 +4,7 @@ name: logger
 
 services:
   main:
-      container_name: main
+      container_name: ${MAIN_CLUSTER_HOST}
       build:
         dockerfile: ./dockerfiles/main_service/Dockerfile
         context: .
@@ -18,7 +18,7 @@ services:
           condition: service_healthy  
 
   main_db:
-    container_name: main_db
+    container_name: ${MAIN_POSTGRES_HOST}
     image: postgres
     restart: always
     environment:
@@ -35,7 +35,7 @@ services:
       - main_db_data:/var/lib/postgresql/data
 
   sso:
-    container_name: sso
+    container_name: ${SSO_CLUSTER_HOST}
     build:
       dockerfile: ./dockerfiles/sso/Dockerfile
       context: .
@@ -49,7 +49,7 @@ services:
         condition: service_healthy
 
   sso_db:
-    container_name: sso_db
+    container_name: ${SSO_POSTGRES_HOST}
     image: postgres
     restart: always
     environment:
@@ -66,7 +66,7 @@ services:
       - sso_db_data:/var/lib/postgresql/data
 
   migrate_main_db_tables:
-    container_name: migrate_main_db_tables
+    container_name: migrate_${MAIN_POSTGRES_HOST}_tables
     restart: no
     env_file:
       - .env
@@ -77,7 +77,7 @@ services:
       main_db:
         condition: service_healthy
 
-  # create_main_db_revision:
+  # create_${MAIN_POSTGRES_HOST}_revision:
   #   container_name: create_main_db_revision
   #   restart: no
   #   env_file:
@@ -92,7 +92,7 @@ services:
   #       condition: service_healthy
 
   migrate_sso_db_tables:
-    container_name: migrate_sso_db_tables
+    container_name: migrate_${SSO_POSTGRES_HOST}_tables
     restart: no
     env_file:
       - .env
@@ -104,7 +104,7 @@ services:
         condition: service_healthy
 
   # create_sso_db_revision:
-  #   container_name: create_sso_db_revision
+  #   container_name: create_${SSO_POSTGRES_HOST}_revision
   #   restart: no
   #   env_file:
   #     - .env
@@ -135,7 +135,7 @@ services:
       dockerfile: ./dockerfiles/frontend/Dockerfile
       context: .
       args:
-        - AUTH_URL=https://polyanime-dev.duckdns.org
+        - AUTH_URL=http://${SSO_HOST}:${SSO_PORT}
         - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
     restart: always
     ports:

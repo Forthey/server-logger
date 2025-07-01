@@ -1,23 +1,19 @@
-from typing import Annotated, Union
+from typing import Annotated
 
 import aiohttp
 from fastapi import Header, HTTPException, status, Depends
+from fastapi.security import OAuth2PasswordBearer
 from pydantic import ValidationError
 
 from config import settings
 from schemas import UserSecureDTO
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"http://localhost:{settings.sso_port}/token")
 
-async def get_current_user(x_authorization: Annotated[str, Header(...)]) -> UserSecureDTO:
-    if x_authorization is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated (header not presented)",
-            headers={"Authorization": "Bearer"}
-        )
 
+async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> UserSecureDTO:
     async with aiohttp.ClientSession() as session:
-        async with session.get(f"{settings.sso_url}/me", headers={"Authorization": x_authorization}) as response:
+        async with session.get(f"{settings.sso_url}/me", headers={"Authorization": f"Bearer {token}"}) as response:
             if response.status != 200:
                 raise HTTPException(
                     status_code=response.status,
