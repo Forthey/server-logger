@@ -86,9 +86,7 @@ build_main_service_job:
 
 deploy_job:
   stage: deploy
-  image: docker:latest
-  services:
-    - docker:dind
+  image: ubuntu:22.04
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
     DOCKER_TLS_CERTDIR: ""
