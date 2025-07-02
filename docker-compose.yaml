@@ -65,6 +65,20 @@ services:
     volumes:
       - sso_db_data:/var/lib/postgresql/data
 
+  agent_processor:
+    container_name: agent_processor
+    build:
+      dockerfile: ./dockerfiles/agent_processor/Dockerfile
+      context: .
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${AGENT_PROCESSOR_PORT}:${AGENT_PROCESSOR_PORT}"
+    depends_on:
+      main_db:
+        condition: service_healthy 
+
   migrate_main_db_tables:
     container_name: migrate_${MAIN_POSTGRES_HOST}_tables
     restart: no
