@@ -77,8 +77,8 @@ services:
       main_db:
         condition: service_healthy
 
-  # create_${MAIN_POSTGRES_HOST}_revision:
-  #   container_name: create_main_db_revision
+  # create_main_db_revision:
+  #   container_name: create_${MAIN_POSTGRES_HOST}_revision
   #   restart: no
   #   env_file:
   #     - .env

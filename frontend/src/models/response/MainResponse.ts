@@ -37,6 +37,5 @@ export interface File extends IdBase, DirectoryBase {
 export interface TrackingData extends DirectoryBase {
     keywords: string[]
     file_extensions: string[]
+    directory: Directory
 }
-
-

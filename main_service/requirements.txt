@@ -18,3 +18,5 @@ aiohttp==3.12.13
 black==25.1.0
 
 pillow==11.2.1
+
+pytest==8.4.1
