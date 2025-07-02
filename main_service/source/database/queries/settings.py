@@ -1,13 +1,11 @@
-from sqlalchemy import select, and_, insert
+from sqlalchemy import select, insert
 from sqlalchemy.exc import DatabaseError
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, joinedload
+from sqlalchemy.orm import selectinload
 
 from database.engine import async_session_factory
-from database.queries import BasicQueries
-from database.tables import SettingsORM, KeywordORM, FileExtensionORM, DirectoryORM
+from database.tables import SettingsORM, KeywordORM, FileExtensionORM
 from database.tables.association_tables import KeywordsSettingsORM, ExtensionsSettingsORM
-from schemas import SettingsAdd, Settings, SettingsWithMetadata, Directory
+from schemas import SettingsAdd, Settings
 
 
 class SettingsQueries:
@@ -84,48 +82,25 @@ class SettingsQueries:
                     await session.execute(query)
 
                 await session.commit()
+
                 return settings_id
             except DatabaseError as e:
                 print(f"Error trying start tracking directory: {e}")
                 return None
 
     @staticmethod
-    async def get_tracking_directories(user_id: int, server_id: int | None, offset: int, limit: int) -> list[
-        SettingsWithMetadata]:
+    async def get_tracking_directory(directory_id: int) -> SettingsORM | None:
         async with async_session_factory() as session:
             query = (
                 select(SettingsORM)
+                .where(SettingsORM.directory_id == directory_id)
                 .options(
-                    joinedload(SettingsORM.directory),
                     selectinload(SettingsORM.keywords),
                     selectinload(SettingsORM.file_extensions)
                 )
-                .order_by(SettingsORM.created_at.desc())
-                .offset(offset)
-                .limit(limit)
             )
 
-            if server_id is not None:
-                query = query.join(SettingsORM.directory).where(DirectoryORM.server_id == server_id)
-            else:
-                query = query.join(SettingsORM.directory)
-
             try:
-                result = (await session.execute(query)).scalars().all()
-
-                print(result)
-
-                settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
-                    id=el.id,
-                    directory_id=el.directory_id,
-                    user_id=el.user_id,
-                    keywords=map(lambda keyword: keyword.name, el.keywords),
-                    file_extensions=map(lambda fe: fe.name, el.file_extensions),
-                    created_at=el.created_at,
-                    directory=Directory.model_validate(el.directory, from_attributes=True)
-                ), result))
-
-                await session.commit()
-                return settings
+                return (await session.execute(query)).scalars().one_or_none()
             except DatabaseError as e:
                 print(f"Error trying get tracking directories: {e}")
