@@ -4,8 +4,10 @@ from pydantic import BaseModel
 
 
 class EventAdd(BaseModel):
-    directory_id: int
+    settings_id: int
     filename: str
+    keyword: str
+    line: str
     line_number: int
 
 
