@@ -85,6 +85,27 @@ build_main_service_job:
   extends: .build_template
   variables:
     SERVICE_NAME: main_service
+  
+build_migrate_main_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_main_db_tables
+
+build_migrate_sso_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_sso_db_tables
+  
+build_frontend:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: frontend
+  script:
+    - export IMAGE_NAME="${CI_REGISTRY_IMAGE}/${SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+    - echo "Building $IMAGE_NAME"
+    - docker build -t "$IMAGE_NAME" --build-arg AUTH_URL=https://polyanime-dev.duckdns.org --build-arg MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT} -f dockerfiles/${SERVICE_NAME}/Dockerfile .
+    - docker push "$IMAGE_NAME"
+ 
 
 deploy_job:
   stage: deploy
@@ -102,4 +123,3 @@ deploy_job:
     - docker compose --env-file .env up -d
   tags:
     - docker
-  
