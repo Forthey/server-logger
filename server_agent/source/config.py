@@ -6,14 +6,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     secret_key: str = Field(alias="SECRET_KEY")
-    ping_interval_seconds: int = Field(alias="PING_INTERVAL_SECONDS")
+    fake_ip: str = Field(alias="FAKE_IP")
 
-    main_host: str = Field(alias="MAIN_HOST")
-    main_port: int = Field(alias="MAIN_PORT")
+    agent_processor_host: str = Field(alias="AGENT_PROCESSOR_HOST")
+    agent_processor_port: int = Field(alias="AGENT_PROCESSOR_PORT")
 
     @property
-    def main_url(self):
-        return f"http://{self.main_host}:{self.main_port}"
+    def processor_url(self):
+        return f"ws://{self.agent_processor_host}:{self.agent_processor_port}"
 
     model_config = SettingsConfigDict(env_file=[".env", "../.env"], extra='allow')
 

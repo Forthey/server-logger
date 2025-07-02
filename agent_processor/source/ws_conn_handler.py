@@ -11,7 +11,7 @@ from websockets.asyncio.server import ServerConnection
 from database.queries import ServerQueries, SettingsQueries, EventQueries
 from models.search_keywords import search_keywords, KeywordSearchResult
 from schemas import ServerAdd, Server, SettingsWithMetadata, SettingsAgentDTO, EventAdd
-from schemas.agent import FileDumpDTO
+from schemas.agent import FileDumpDTO, InitialRequestDTO
 
 
 class ServerConnectionWithMetadata:
@@ -44,20 +44,21 @@ class WebSocketConnectionsHandler:
         logging.info(f"Connection with {server_ip_address} closed")
 
     async def __handle_first_message(self, message: str, websocket: ServerConnection):
-        ip_address = websocket.remote_address[0]
-        if message != "secret which will be added later":
+        request = InitialRequestDTO.model_validate_json(message)
+        if request.secret_key != "secret which will be added later":
             await websocket.close(
                 code=1008,
                 reason="Not authenticated"
             )
             return
+        logging.info(f"FAKE New connection from {request.ip}")
 
-        server = await ServerQueries.get_server_by_ip(ip_address)
+        server = await ServerQueries.get_server_by_ip(request.ip)
         if server is not None:
             await ServerQueries.make_active(server.id)
         else:
             new_server = ServerAdd(
-                ip_address=ip_address,
+                ip_address=request.ip,
                 is_active=True,
             )
             server = await ServerQueries.add_server(new_server)

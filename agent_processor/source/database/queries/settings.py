@@ -96,8 +96,6 @@ class SettingsQueries:
             try:
                 result = (await session.execute(query)).scalars().all()
 
-                print(result)
-
                 settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,
                     directory_id=el.directory_id,
