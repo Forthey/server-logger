@@ -88,9 +88,9 @@ deploy_job:
   stage: deploy
   image: ubuntu:22.04
   variables:
-    DOCKER_CERT_PATH=/certs/
-    DOCKER_HOST="tcp://94.137.9.54:2376"
-    DOCKER_TLS_VERIFY=1
+    DOCKER_CERT_PATH: "/certs/"
+    DOCKER_HOST: "tcp://94.137.9.54:2376"  
+    DOCKER_TLS_VERIFY: "1"
   before_script:
     - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
   script:
