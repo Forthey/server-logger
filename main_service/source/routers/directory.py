@@ -1,9 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
 
 from database.queries import DirectoryQueries, EventQueries, SettingsQueries
-from exceptions import HTTPUnprocessableEntityException
+from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
 from models.check_user_auth import AuthUser
-from schemas import DirectoryAdd, Directory, Event, SettingsAdd, SettingsWithMetadata
+from schemas import DirectoryAdd, Directory, Event, SettingsAdd
 
 router = APIRouter(
     prefix="/dir",
@@ -54,6 +54,16 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
 
 
 @router.get("/track")
-async def get_tracking_directories(user: AuthUser, server_id: int | None = None, offset: int = 0, limit: int = 20) -> \
-        list[SettingsWithMetadata]:
-    return await SettingsQueries.get_tracking_directories(user.id, server_id, offset, limit)
+async def get_tracking_directory(_: AuthUser, directory_id: int) -> SettingsAdd:
+    result = await SettingsQueries.get_tracking_directory(directory_id)
+
+    if result is None:
+        raise HTTPNotFoundException(
+            f"Directory with id {directory_id} does not exist"
+        )
+    
+    return SettingsAdd(
+        directory_id=result.directory_id,
+        keywords=list(map(lambda keyword: keyword.name, result.keywords)),
+        file_extensions=list(map(lambda file_extension: file_extension.name, result.file_extensions))
+    )
