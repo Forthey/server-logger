@@ -26,6 +26,6 @@ async def add_event(user: AuthUser, event: EventAdd) -> Event:
     added_event = await EventQueries.add_event(event)
     if added_event is None:
         raise HTTPNotFoundException(
-            f"Directory with id {event.directory_id} does not exist"
+            f"Settings with id {event.settings_id} does not exist"
         )
     return added_event

@@ -39,7 +39,7 @@ async def add_directories(user: AuthUser, directories: list[DirectoryAdd]) -> li
 
 @router.get("/{directory_id}/events")
 async def get_directory_events(user: AuthUser, directory_id: int, offset: int = 0, limit: int = 20) -> list[Event]:
-    return await EventQueries.get_events(directory_id, offset, limit)
+    return await EventQueries.get_events_by_directory(user.id, directory_id, offset, limit)
 
 
 @router.post("/track")

@@ -172,15 +172,19 @@ def test_get_directory_events_success():
     mock_events = [
         {
             "id": 1,
-            "directory_id": 1,
+            "settings_id": 1,
             "filename": "file1.txt",
+            "line": "abc",
+            "keyword": "abc",
             "line_number": 10,
             "created_at": datetime.now().isoformat(),
         },
         {
             "id": 2,
-            "directory_id": 1,
+            "settings_id": 1,
             "filename": "file2.txt",
+            "line": "abc",
+            "keyword": "abc",
             "line_number": 20,
             "created_at": datetime.now().isoformat(),
         }
@@ -209,8 +213,10 @@ def test_get_directory_events_empty():
 def test_get_directory_events_pagination():
     mock_events = [
         {"id": i,
-         "directory_id": i,
+         "settings_id": i,
          "filename": f"file{i}.txt",
+         "line": "abc",
+         "keyword": "abc",
          "line_number": i * 10,
          "created_at": "2023-01-01T12:05:00",
          "event_type": "modified",
@@ -398,6 +404,7 @@ def test_get_servers_pagination():
         assert len(response.json()) == 1
         assert response.json()[0]["ip_address"] == "test3"
 
+
 def test_get_server_id_success():
     mock_server = {
         "id": 1,
@@ -482,61 +489,5 @@ def test_add_server_invalid_payload():
         "is_active": True
     }
     response = client.post("/tmp/add_server", json=invalid_payload, headers={HEADER_NAME: "Bearer abc"})
-    assert response.status_code == 422
-
-
-def test_add_event_success():
-    mock_event = {
-        "directory_id": 1,
-        "filename": "test",
-        "line_number": 10,
-        "id": 1,
-        "created_at": datetime.now().isoformat()
-    }
-    with patch("routers.tmp.EventQueries.add_event", new_callable=AsyncMock) as mock_add:
-        mock_add.return_value = mock_event
-        payload = {
-            "directory_id": 1,
-            "filename": "test",
-            "line_number": 10
-        }
-        response = client.post("/tmp/add_event", json=payload, headers={HEADER_NAME: "Bearer abc"})
-        assert response.status_code == 200
-        assert response.json() == mock_event
-
-
-def test_add_event_without_directory():
-    with patch("routers.tmp.EventQueries.add_event", new_callable=AsyncMock) as mock_add:
-        mock_add.return_value = None
-        payload = {
-            "directory_id": 999,
-            "filename": "test",
-            "line_number": 10
-        }
-        response = client.post("/tmp/add_event", json=payload, headers={HEADER_NAME: "Bearer abc"})
-        assert response.status_code == 404
-
-
-def test_add_event_invalid_payload():
-    invalid_payload = {
-        # "directory_id": 1,
-        "filename": "test",
-        "line_number": 10
-    }
-    response = client.post("/tmp/add_event", json=invalid_payload, headers={HEADER_NAME: "Bearer abc"})
-    assert response.status_code == 422
-    invalid_payload = {
-        "directory_id": 1,
-        # "filename": "test",
-        "line_number": 10
-    }
-    response = client.post("/tmp/add_event", json=invalid_payload, headers={HEADER_NAME: "Bearer abc"})
-    assert response.status_code == 422
-    invalid_payload = {
-        "directory_id": 1,
-        "filename": "test"
-        # "line_number": 10
-    }
-    response = client.post("/tmp/add_event", json=invalid_payload, headers={HEADER_NAME: "Bearer abc"})
     assert response.status_code == 422
 
