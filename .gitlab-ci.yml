@@ -15,11 +15,11 @@ variables:
 
 test_sso_job:
   stage: test
-  image: python:3.13-slim
+  image: python:3.13
   tags:
     - docker
   before_script:
-    - pip install -r $REQUIREMENTS_FILE || true
+    - pip install -r $REQUIREMENTS_FILE
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r sso/requirements.txt
     - echo "Copying .env.example to .env if .env not exists..."
@@ -39,7 +39,7 @@ test_sso_job:
 
 test_main_service_job:
   stage: test
-  image: python:3.13-slim
+  image: python:3.13
   tags:
     - docker
   before_script:
