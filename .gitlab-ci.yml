@@ -30,7 +30,7 @@ test_sso_job:
     - cd sso
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-sso.xml -s
   artifacts:
-    when: always
+    when: if-not-present
     paths:
       - ${CI_PROJECT_DIR}/test-report-sso.xml
     reports:
@@ -55,7 +55,7 @@ test_main_service_job:
     - cd main_service
     - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-main.xml -s
   artifacts:
-    when: always
+    when: if-not-present
     paths:
       - ${CI_PROJECT_DIR}/test-report-main.xml
     reports:
