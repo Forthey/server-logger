@@ -98,7 +98,7 @@ deploy_job:
     - curl -fsSL https://get.docker.com | sh
     - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
   script:
-    - docker compose up -d
+    - docker compose --env-file .env up -d
   tags:
     - docker
   
