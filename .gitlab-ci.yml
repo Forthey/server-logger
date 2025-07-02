@@ -96,6 +96,7 @@ deploy_job:
   before_script:
     - apt-get update && apt-get install -y curl
     - curl -fsSL https://get.docker.com | sh
+    - cp .env.example .env
     - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
   script:
     - docker compose --env-file .env up -d
