@@ -88,7 +88,7 @@ build_main_service_job:
 
 deploy_job:
   stage: deploy
-  image: ubuntu:22.04
+  image: docker:28.3.0
   variables:
     DOCKER_CERT_PATH: "/certs/"
     DOCKER_HOST: "tcp://94.137.9.54:2376"  
