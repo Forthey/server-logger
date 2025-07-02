@@ -15,9 +15,7 @@ variables:
 
 test_sso_job:
   stage: test
-  image:
-    name: python:3.13
-    pull_policy: if-not-present
+  image: python:3.13
   tags:
     - docker
   before_script:
@@ -42,9 +40,7 @@ test_sso_job:
 
 test_main_service_job:
   stage: test
-  image:
-    name: python:3.13
-    pull_policy: if-not-present
+  image: python:3.13
   tags:
     - docker
   before_script:
