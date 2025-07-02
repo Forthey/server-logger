@@ -43,7 +43,7 @@ test_main_service_job:
   tags:
     - docker
   before_script:
-    - pip install -r $REQUIREMENTS_FILE || true
+    - pip install -r $REQUIREMENTS_FILE
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r main_service/requirements.txt
     - echo "Copying .env.example to .env if .env not exists..."
@@ -92,7 +92,7 @@ deploy_job:
     DOCKER_HOST: "tcp://94.137.9.54:2376"  
     DOCKER_TLS_VERIFY: "1"
   before_script:
-    - docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+    - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
   script:
     - docker compose up -d
   tags:
