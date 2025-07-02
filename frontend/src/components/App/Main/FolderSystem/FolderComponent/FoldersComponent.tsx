@@ -1,4 +1,4 @@
-import { ChangeEvent, useContext, useEffect, useState } from "react";
+import { ChangeEvent, useContext, useEffect, useState, KeyboardEvent } from "react";
 
 import { AxiosError } from "axios";
 
@@ -21,7 +21,8 @@ interface FolderComponentProp {
 function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
     const { user_store } = useContext(context);
 
-    const [setting, setSettings] = useState<TrackingData | null>(null);
+    const [setting, setSettings]    = useState<TrackingData | null>(null);
+    const [isAdding, setAdding]     = useState<boolean | null>(null);
 
     function letEffectFunction(retry: boolean = false) {
         MainService.Directory.get_tracking_directory(folder.id)
@@ -56,6 +57,14 @@ function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
 
     const date = new Date(folder.created_at);
 
+    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+        if (event.key !== "Enter") {
+            return;
+        }
+
+        setAdding(false);
+    }
+
     return (
         <div className="folder custom-scrollbar">
             <div>
@@ -64,8 +73,30 @@ function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
             </div>
 
             { setting !== null &&
-                <div>
-                    { setting.keywords.map((keyword, index) => <p key={index}>{ keyword }</p>) }                    
+                <div className="keywords">
+                    {
+                        setting.keywords.map(
+                            (keyword, index) =>
+                            <div>
+                                <p key={index}>{ keyword }</p>
+                                <button>x</button>
+                            </div>
+                        ) 
+                    }
+
+                    <div>
+                        { isAdding ?
+                            <input
+                                onBlur={ () => setAdding(false) }
+                                autoFocus={ true }
+                                onKeyDown={ (event) => handleKeyDown(event) }
+                            />
+                        :
+                            <button onClick={ () => setAdding(true) }>
+                                +
+                            </button>
+                        }
+                    </div>
                 </div>
             }
         </div>
