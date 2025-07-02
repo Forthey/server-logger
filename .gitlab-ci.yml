@@ -44,6 +44,7 @@ test_main_service_job:
   tags:
     - docker
   before_script:
+    - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
     - pip install -r $REQUIREMENTS_FILE
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r main_service/requirements.txt
