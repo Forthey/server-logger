@@ -89,11 +89,12 @@ class SettingsQueries:
                 return None
 
     @staticmethod
-    async def get_tracking_directory(directory_id: int) -> SettingsORM | None:
+    async def get_tracking_directory(user_id: int, directory_id: int) -> SettingsORM | None:
         async with async_session_factory() as session:
             query = (
                 select(SettingsORM)
                 .where(SettingsORM.directory_id == directory_id)
+                .where(SettingsORM.user_id == user_id)
                 .options(
                     selectinload(SettingsORM.keywords),
                     selectinload(SettingsORM.file_extensions)

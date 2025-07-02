@@ -54,8 +54,8 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
 
 
 @router.get("/track")
-async def get_tracking_directory(_: AuthUser, directory_id: int) -> SettingsAdd:
-    result = await SettingsQueries.get_tracking_directory(directory_id)
+async def get_tracking_directory(user: AuthUser, directory_id: int) -> SettingsAdd:
+    result = await SettingsQueries.get_tracking_directory(user.id, directory_id)
 
     if result is None:
         raise HTTPNotFoundException(
