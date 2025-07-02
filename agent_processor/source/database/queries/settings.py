@@ -10,12 +10,36 @@ from schemas import SettingsWithMetadata, Directory, SettingsAuditLog
 
 class SettingsQueries:
     @staticmethod
-    async def get_settings(settings_id: int) -> SettingsWithMetadata:
-        return await BasicQueries.select_one(
-            SettingsORM, SettingsWithMetadata,
-            [SettingsORM.directory],
-            SettingsORM.id == settings_id
-        )
+    async def get_settings(settings_id: int) -> SettingsWithMetadata | None:
+        async with async_session_factory() as session:
+            query = (
+                select(SettingsORM)
+                .options(
+                    selectinload(SettingsORM.directory),
+                    selectinload(SettingsORM.keywords),
+                    selectinload(SettingsORM.file_extensions))
+                .where(SettingsORM.id == settings_id)
+            )
+
+            try:
+                result = (await session.execute(query)).scalar_one_or_none()
+
+                if result is not None:
+                    settings = SettingsWithMetadata(
+                        id=result.id,
+                        directory_id=result.directory_id,
+                        user_id=result.user_id,
+                        keywords=map(lambda keyword: keyword.name, result.keywords),
+                        file_extensions=map(lambda fe: fe.name, result.file_extensions),
+                        created_at=result.created_at,
+                        directory=Directory.model_validate(result.directory, from_attributes=True)
+                    )
+
+                await session.commit()
+                return settings
+            except DatabaseError as e:
+                print(f"Error trying get settings: {e}")
+
 
     @staticmethod
     async def get_directory_tracking_settings(directory_id: int) -> list[SettingsWithMetadata]:
@@ -25,8 +49,7 @@ class SettingsQueries:
                 .options(
                     joinedload(SettingsORM.directory),
                     selectinload(SettingsORM.keywords),
-                    selectinload(SettingsORM.file_extensions)
-                )
+                    selectinload(SettingsORM.file_extensions))
                 .order_by(SettingsORM.created_at.desc())
                 .where(SettingsORM.directory_id == directory_id)
                 .join(SettingsORM.directory)
@@ -34,8 +57,6 @@ class SettingsQueries:
 
             try:
                 result = (await session.execute(query)).scalars().all()
-
-                print(result)
 
                 settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,
@@ -74,8 +95,6 @@ class SettingsQueries:
 
             try:
                 result = (await session.execute(query)).scalars().all()
-
-                print(result)
 
                 settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,

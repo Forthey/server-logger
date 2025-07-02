@@ -1,5 +1,7 @@
 watchdog==6.0.0
 
+websockets==15.0.1
+
 sqlalchemy==2.0.41
 
 pydantic==2.11.7

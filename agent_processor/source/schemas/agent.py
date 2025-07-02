@@ -1,6 +1,11 @@
 from pydantic import BaseModel
 
 
+class InitialRequestDTO(BaseModel):
+    ip: str
+    secret_key: str
+
+
 class SettingsAgentDTO(BaseModel):
     id: int
     directory_id: int
