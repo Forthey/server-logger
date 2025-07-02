@@ -32,8 +32,8 @@ export default class MainService {
             return main.post("/dir/track", { ...data });
         }
 
-        static async get_tracking_directories(offset: number, limit: number): Promise<AxiosResponse<TrackingData[]>> {
-            return main.get("/dir/track", { params: { offset: offset, limit: limit } });
+        static async get_tracking_directories(server_id: number, offset: number, limit: number): Promise<AxiosResponse<TrackingData[]>> {
+            return main.get("/dir/track", { params: { server_id: server_id, offset: offset, limit: limit } });
         }
     };
 };
