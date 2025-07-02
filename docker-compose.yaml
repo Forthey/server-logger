@@ -136,7 +136,7 @@ services:
       context: .
       args:
         - AUTH_URL=https://s1mple-log-auth.duckdns.org
-        - MAIN_URL=https://s1mple-log-main.duckdns.org
+        - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
     restart: always
     ports:
       - "3000:3000"
