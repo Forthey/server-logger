@@ -103,6 +103,7 @@ class SettingsQueries:
                 .order_by(SettingsORM.created_at.desc())
                 .offset(offset)
                 .limit(limit)
+                .where(SettingsORM.user_id == user_id)
             )
 
             if server_id is not None:
@@ -112,8 +113,6 @@ class SettingsQueries:
 
             try:
                 result = (await session.execute(query)).scalars().all()
-
-                print(result)
 
                 settings: list[SettingsWithMetadata] = list(map(lambda el: SettingsWithMetadata(
                     id=el.id,
