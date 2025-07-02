@@ -16,7 +16,8 @@ class SettingsAuditLogFetcher:
             try:
                 settings_audit_dump: list[SettingsAuditLog] = await SettingsQueries.get_audit_log_dump(self.current_last_id)
 
-                self.current_last_id = settings_audit_dump[-1].id
+                if len(settings_audit_dump) > 0:
+                    self.current_last_id = settings_audit_dump[-1].id
 
                 for settings_audit_log in settings_audit_dump:
                     new_settings = await SettingsQueries.get_settings(settings_audit_log.settings_id)
