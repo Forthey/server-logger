@@ -1,22 +1,73 @@
-import { ChangeEvent, useContext, useState } from "react";
+import { ChangeEvent, useContext, useEffect, useState } from "react";
 
 import { AxiosError } from "axios";
 
-import { Directory } from "../../../../../models/response/MainResponse";
+import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
 import Arrow from "../../../../icons/Arrow";
-import "./FoldersComponent.css";
 import { context } from "../../../../..";
+import "./FoldersComponent.css";
 
 
 
-function FolderComponent({ folder }: { folder: Directory }) {
+interface FolderComponentProp {
+    folder: Directory
+
+    setGlobalError: (value: string) => void
+
+}
+
+
+function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
+    const { user_store } = useContext(context);
+
+    const [setting, setSettings] = useState<TrackingData | null>(null);
+
+    function letEffectFunction(retry: boolean = false) {
+        MainService.Directory.get_tracking_directory(folder.id)
+        .then((response) => {
+            setSettings(response.data);    
+        })
+        .catch((exception) => {
+            if (exception instanceof AxiosError) {
+                if (exception.status === 404) {
+                    return;
+                }
+
+                if (exception.status === 401) {
+                    if (retry) {
+                        setGlobalError("Неизвестная ошибка с авторизацией...");
+                        return;
+                    }
+
+                    user_store.refresh().then(() => {
+                        letEffectFunction(true);
+                    });
+
+                    return;
+                }
+            }
+        });
+    }
+
+    useEffect(() => {
+        letEffectFunction();
+    }, []);
+
     const date = new Date(folder.created_at);
 
     return (
         <div className="folder custom-scrollbar">
-            <p>{">"} { folder.path }</p>
-            <p>{ date.toLocaleTimeString() } | { date.toLocaleDateString() }</p>
+            <div>
+                <p>{">"} { folder.path }</p>
+                <p>{ date.toLocaleTimeString() } | { date.toLocaleDateString() }</p>
+            </div>
+
+            { setting !== null &&
+                <div>
+                    { setting.keywords.map((keyword, index) => <p key={index}>{ keyword }</p>) }                    
+                </div>
+            }
         </div>
     );
 }
@@ -112,8 +163,15 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
             { addError || "" }
         </div>
         <h2 id="h2-title">Список обозреваемых директорий:</h2>
-        <div id="content">
-            { folders.map((folder) => <FolderComponent key={folder.id} folder={folder}/>) }
+        <div id="content" className="custom-scrollbar">
+            {
+                folders.map((folder) =>
+                <FolderComponent
+                    key={ folder.id }
+                    folder={ folder }
+                    setGlobalError={ setGlobalError }
+                />) 
+            }
         </div>
         </>
     );

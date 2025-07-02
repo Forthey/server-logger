@@ -22,6 +22,8 @@ body * {
 .custom-scrollbar {
   scrollbar-color: #4239ab #ffffff00;
   scrollbar-width: thin;
+
+  padding-right: 2%;
 }
 
 *::-webkit-scrollbar-button {

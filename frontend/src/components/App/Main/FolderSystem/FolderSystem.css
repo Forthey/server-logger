@@ -1,10 +1,11 @@
-#folder-system > .content {
-    height: 90%;
+#folder-system {
+    height: 100%;
 }
 
 #folder-system > footer {
+    max-height: 100%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
 }
 
 #folder-system-error {

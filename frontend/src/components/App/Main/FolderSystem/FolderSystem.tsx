@@ -56,7 +56,7 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
         });
     }
 
-    const limit = 8;
+    const limit = 5;
 
     const MainRender = (
         <div id="folder-system">
@@ -81,9 +81,9 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     return (
         <Menu
             limit={ limit }
-            MainRender={MainRender}
-            currentPageLength={folders.length}
-            letEffectFunction={letEffectFunction}
+            MainRender={ MainRender }
+            currentPageLength={ folders.length }
+            letEffectFunction={ letEffectFunction }
         />
     );
 }
