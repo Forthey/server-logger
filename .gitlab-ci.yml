@@ -93,6 +93,8 @@ deploy_job:
     DOCKER_HOST: "tcp://94.137.9.54:2376"  
     DOCKER_TLS_VERIFY: "1"
   before_script:
+    - apt-get update && apt-get install -y curl
+    - curl -fsSL https://get.docker.com | sh
     - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
   script:
     - docker compose up -d
