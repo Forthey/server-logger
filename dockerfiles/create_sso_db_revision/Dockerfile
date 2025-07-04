@@ -14,4 +14,4 @@ COPY /sso/source/database/migrations source/database/migrations
 
 COPY /sso/ .
 
-CMD ["alembic", "-c", "alembic.ini", "revision", "--autogenerate"]
+CMD alembic revision -m "$REVISION_NAME" --autogenerate
