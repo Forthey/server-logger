@@ -111,9 +111,9 @@ deploy_job:
   stage: deploy
   image: docker:28.3.0
   variables:
-    DOCKER_CERT_PATH: "/certs/"
-    DOCKER_HOST: "tcp://94.137.9.54:2376"  
+    DOCKER_HOST: "tcp://host.docker.internal:2376"
     DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "/certs"
   before_script:
     #- apt-get update && apt-get install -y curl
     #- curl -fsSL https://get.docker.com | sh
