@@ -11,3 +11,7 @@ class DirectoryAdd(BaseModel):
 class Directory(DirectoryAdd):
     id: int
     created_at: datetime
+
+
+class DirectoryUpdate(BaseModel):
+    path: str | None = None

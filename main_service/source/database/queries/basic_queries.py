@@ -119,24 +119,25 @@ class BasicQueries:
                 return None
 
     @staticmethod
-    async def update(table: type[Table], returning: Mapped | Table = Table, *where: ColumnElement[bool],
-                     **values) -> bool:
+    async def update(table: type[Table], schema: type[Schema], *where: ColumnElement[bool],
+                     **values) -> list[Schema] | None:
         async with async_session_factory() as session:
             query = (
                 update(table)
                 .where(*where)
                 .values(**values)
-                .returning(returning)
+                .returning(table)
             )
 
             try:
                 result = (await session.execute(query)).scalars().all()
 
+                result_schema = [schema.model_validate(_, from_attributes=True) for _ in result]
                 await session.commit()
-                return len(result) != 0
+                return result_schema if len(result) > 0 else None
             except DatabaseError as e:
                 print(f"Error during database 'update': {e.args[1:]}")
-                return False
+                return None
 
     @staticmethod
     async def exists(table: type[Table], *where: ColumnElement[bool]) -> bool:
