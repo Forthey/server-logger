@@ -6,9 +6,8 @@ import grpc_files.agents_pb2_grpc as agents_grpc
 import grpc_files.agents_pb2 as pb
 from filesystem.filesystem_observer import FileSystemObserver
 from logger import logger
-from schemas import Directory, Settings
-from schemas.agent import SettingsAgent, SettingsAgentDTO, InitialRequestDTO, FileDumpDTO
-from schemas.directory import DirectoryLight
+from schemas import Directory, Settings, DirectoryLight
+from schemas.agent import SettingsAgent, FileDumpDTO
 
 
 class SettingsReceiver:
@@ -20,9 +19,11 @@ class SettingsReceiver:
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
         self.async_lock = asyncio.Lock()
-        self.files_observer = FileSystemObserver(self.send_file_dump)
+        self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_missing)
 
     def __parse_new_settings(self, settings_list: list[SettingsAgent]):
+        self.directories = {}
+
         for settings in settings_list:
             if settings.directory_id not in self.directories:
                 self.directories[settings.directory_id] = Directory(
@@ -84,6 +85,11 @@ class SettingsReceiver:
         stub = agents_grpc.AgentsStub(self.channel)
 
         await stub.SendFileDump(pb.FileDump(**dump.model_dump()))
+
+    async def notify_directory_missing(self, directory: DirectoryLight):
+        stub = agents_grpc.AgentsStub(self.channel)
+
+        await stub.NotifyDirectoryMissing(pb.Directory(**directory.model_dump()))
 
     async def run(self):
         async with insecure_channel(self.url) as self.channel:

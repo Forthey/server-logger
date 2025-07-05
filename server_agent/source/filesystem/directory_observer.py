@@ -48,7 +48,6 @@ class DirectoryObserver(PatternMatchingEventHandler):
             dump=dump
         )
 
-        # TODO придумать, как из другого потока делать асинхронный запрос
         with self.lock:
             asyncio.run_coroutine_threadsafe(
                 self.send_dump_func(file_dump),

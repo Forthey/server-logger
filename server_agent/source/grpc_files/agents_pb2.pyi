@@ -25,12 +25,12 @@ class DirectoriesSubscribeRequest(_message.Message):
     def __init__(self) -> None: ...
 
 class Directory(_message.Message):
-    __slots__ = ("directory_id", "path")
-    DIRECTORY_ID_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("id", "path")
+    ID_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
-    directory_id: int
+    id: int
     path: str
-    def __init__(self, directory_id: _Optional[int] = ..., path: _Optional[str] = ...) -> None: ...
+    def __init__(self, id: _Optional[int] = ..., path: _Optional[str] = ...) -> None: ...
 
 class SettingsSubscribeRequest(_message.Message):
     __slots__ = ()
