@@ -1,34 +1,37 @@
 import { AxiosResponse } from "axios";
 
-import auth from "../axios_base/auth";
+import getAxiosInstance from "../axios_base/axiosFabric";
 import AuthResponse from "../models/response/AuthResponse";
 import IUser from "../models/User";
+import ConfigFabric from "../utils/config";
 
 
 export default class AuthService {
+    static auth = getAxiosInstance((new ConfigFabric()).getConfig().auth_service.url);
+
     static async register(email: string, password: string) {
-        return auth.post("/register", {
+        return AuthService.auth.post("/register", {
             email: email,
             password: password,
         });
     }
 
     static async login(email: string, password: string): Promise<AxiosResponse<AuthResponse>> {
-        return auth.post<AuthResponse>("/login", {
+        return AuthService.auth.post<AuthResponse>("/login", {
             email: email,
             password: password
         });
     }
 
     static async me(): Promise<AxiosResponse<IUser>> {
-        return auth.get<IUser>("/me");
+        return AuthService.auth.get<IUser>("/me");
     }
 
     static async refresh(): Promise<AxiosResponse<AuthResponse>> {
-        return auth.patch<AuthResponse>("/refresh");
+        return AuthService.auth.patch<AuthResponse>("/refresh");
     }
 
     static async logout() {
-        return auth.delete("/logout");
+        return AuthService.auth.delete("/logout");
     }
 }
