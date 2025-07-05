@@ -13,7 +13,7 @@ from schemas.directory import DirectoryLight
 from schemas.file import File
 
 
-class LogsHandler(PatternMatchingEventHandler):
+class DirectoryObserver(PatternMatchingEventHandler):
     def __init__(self, lock: Lock, send_dump_func: Callable[[FileDumpDTO], Coroutine], directory: DirectoryLight, settings: Settings, ignore_patterns=None):
         super().__init__(patterns=settings.file_extensions, ignore_patterns=ignore_patterns, ignore_directories=True)
 

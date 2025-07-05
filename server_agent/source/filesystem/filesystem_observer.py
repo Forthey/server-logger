@@ -4,13 +4,13 @@ from typing import Callable, Coroutine
 
 from watchdog.observers import Observer
 
-from filesystem.logs_handler import LogsHandler
+from filesystem.directory_observer import DirectoryObserver
 from logger import logger
 from schemas import Directory
 from schemas.agent import FileDumpDTO
 
 
-class FilesObserver:
+class FileSystemObserver:
     def __init__(self, send_dump_func: Callable[[FileDumpDTO], Coroutine]):
         self.send_dump_func = send_dump_func
         self.observer = Observer()
@@ -27,7 +27,7 @@ class FilesObserver:
                 continue
             for settings in directory.settings.values():
                 print(settings)
-                event_handler = LogsHandler(self.lock, self.send_dump_func, directory, settings)
+                event_handler = DirectoryObserver(self.lock, self.send_dump_func, directory, settings)
                 self.observer.schedule(event_handler, f"logs/{directory.path}", recursive=True)
         try:
             self.observer.start()

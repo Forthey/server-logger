@@ -4,7 +4,7 @@ from grpc.aio import insecure_channel, Channel
 
 import grpc_files.agents_pb2_grpc as agents_grpc
 import grpc_files.agents_pb2 as pb
-from filesystem.files_observer import FilesObserver
+from filesystem.filesystem_observer import FileSystemObserver
 from logger import logger
 from schemas import Directory, Settings
 from schemas.agent import SettingsAgent, SettingsAgentDTO, InitialRequestDTO, FileDumpDTO
@@ -20,7 +20,7 @@ class SettingsReceiver:
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
         self.async_lock = asyncio.Lock()
-        self.files_observer = FilesObserver(self.send_file_dump)
+        self.files_observer = FileSystemObserver(self.send_file_dump)
 
     def __parse_new_settings(self, settings_list: list[SettingsAgent]):
         for settings in settings_list:
