@@ -96,6 +96,8 @@ services:
   #   restart: no
   #   env_file:
   #     - .env
+  #   environment:
+  #     - REVISION_NAME=
   #   build:
   #     dockerfile: ./dockerfiles/create_main_db_revision/Dockerfile
   #     context: .
@@ -122,6 +124,8 @@ services:
   #   restart: no
   #   env_file:
   #     - .env
+  #   environment:
+  #     - REVISION_NAME=
   #   build:
   #     dockerfile: ./dockerfiles/create_sso_db_revision/Dockerfile
   #     context: .

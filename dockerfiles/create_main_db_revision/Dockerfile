@@ -14,4 +14,5 @@ COPY /main_service/source/database/migrations source/database/migrations
 
 COPY /main_service/ .
 
-CMD ["alembic", "-c", "alembic.ini", "revision", "--autogenerate"]
+CMD alembic revision -m "$REVISION_NAME" --autogenerate
+

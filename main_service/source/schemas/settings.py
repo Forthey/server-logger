@@ -18,3 +18,8 @@ class Settings(SettingsAdd):
 
 class SettingsWithMetadata(Settings):
     directory: Directory
+
+
+class SettingsUpdate(BaseModel):
+    keywords: list[str] | None = None
+    file_extensions: list[str] | None = None

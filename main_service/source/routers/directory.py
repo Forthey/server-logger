@@ -3,7 +3,8 @@ from fastapi import APIRouter
 from database.queries import DirectoryQueries, EventQueries, SettingsQueries
 from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
 from models.check_user_auth import AuthUser
-from schemas import DirectoryAdd, Directory, Event, SettingsAdd
+from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate
+from schemas import DirectoryUpdate
 
 router = APIRouter(
     prefix="/dir",
@@ -24,6 +25,17 @@ async def add_directory(user: AuthUser, directory: DirectoryAdd) -> Directory:
             f"Server with id {directory.server_id} does not exist or directory with path {directory.path} has been already added"
         )
     return added_directory
+
+
+@router.patch("/{directory_id}")
+async def update_directory(user: AuthUser, directory_id: int, directory: DirectoryUpdate) -> Directory:
+    updated_directory = await DirectoryQueries.update_directory(directory_id, directory)
+    if updated_directory is None:
+        raise HTTPNotFoundException(
+            f"Directory with id {directory_id} does not exist or directory with path {directory.path} has been already added"
+        )
+
+    return updated_directory
 
 
 @router.post("s")
@@ -53,17 +65,24 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int
     return settings_id
 
 
+@router.patch("/{directory_id}/track")
+async def update_tracking_directory(user: AuthUser, directory_id: int, settings: SettingsUpdate) -> int:
+    settings_id = await SettingsQueries.update_tracking_settings(user.id, directory_id, settings)
+    if settings_id is None:
+        raise HTTPUnprocessableEntityException(
+            f"Directory with id {directory_id} does not exist or you are not tracking it"
+        )
+
+    return settings_id
+
+
 @router.get("/track")
-async def get_tracking_directory(user: AuthUser, directory_id: int) -> SettingsAdd:
+async def get_tracking_directory(user: AuthUser, directory_id: int) -> Settings:
     result = await SettingsQueries.get_tracking_directory(user.id, directory_id)
 
     if result is None:
         raise HTTPNotFoundException(
             f"Directory with id {directory_id} does not exist"
         )
-    
-    return SettingsAdd(
-        directory_id=result.directory_id,
-        keywords=list(map(lambda keyword: keyword.name, result.keywords)),
-        file_extensions=list(map(lambda file_extension: file_extension.name, result.file_extensions))
-    )
+
+    return result
