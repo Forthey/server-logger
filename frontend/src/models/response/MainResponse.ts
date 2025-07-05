@@ -34,8 +34,12 @@ export interface File extends IdBase, DirectoryBase {
 }
 
 
-export interface TrackingData extends DirectoryBase {
+export interface TrackingPatchData {
     keywords: string[]
     file_extensions: string[]
-    directory: Directory
 }
+
+
+export interface TrackingData extends DirectoryBase, TrackingPatchData {
+}
+

@@ -1,8 +1,8 @@
-import { ChangeEvent, useContext, useEffect, useState, KeyboardEvent } from "react";
+import { ChangeEvent, useContext, useEffect, useState, KeyboardEvent, useRef } from "react";
 
 import { AxiosError } from "axios";
 
-import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
+import { Directory, TrackingData, TrackingPatchData } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
 import Arrow from "../../../../icons/Arrow";
 import { context } from "../../../../..";
@@ -12,19 +12,16 @@ import "./FoldersComponent.css";
 
 interface FolderComponentProp {
     folder: Directory
-
-    setGlobalError: (value: string) => void
-
 }
 
 
-function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
-    const { user_store } = useContext(context);
-
-    const [setting, setSettings]    = useState<TrackingData | null>(null);
+function FolderComponent({ folder }: FolderComponentProp) {
+    const [settings, setSettings]    = useState<TrackingData | null>(null);
     const [isAdding, setAdding]     = useState<boolean | null>(null);
 
-    function letEffectFunction(retry: boolean = false) {
+    const newKeyword = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
         MainService.Directory.get_tracking_directory(folder.id)
         .then((response) => {
             setSettings(response.data);    
@@ -34,71 +31,120 @@ function FolderComponent({ folder, setGlobalError }: FolderComponentProp) {
                 if (exception.status === 404) {
                     return;
                 }
-
-                if (exception.status === 401) {
-                    if (retry) {
-                        setGlobalError("Неизвестная ошибка с авторизацией...");
-                        return;
-                    }
-
-                    user_store.refresh().then(() => {
-                        letEffectFunction(true);
-                    });
-
-                    return;
-                }
             }
         });
-    }
-
-    useEffect(() => {
-        letEffectFunction();
-    }, []);
+    }, [folder.id, ]);
 
     const date = new Date(folder.created_at);
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-        if (event.key !== "Enter") {
+        if (event.key !== "Enter" || newKeyword.current === null) {
             return;
         }
 
-        setAdding(false);
+        function addNewKeyword(newSettings: TrackingPatchData) {
+            MainService.Directory.patch_tracking_directory(folder.id, newSettings)
+            .then(() => {
+                setSettings({
+                    directory_id: folder.id,
+                    ...newSettings
+                } as TrackingData);
+
+                setAdding(false);
+            }).catch((error) => {
+                console.log("Add new keyword error:");
+                console.log(error);
+            });
+        }
+
+        function addToSettings(localSettings: TrackingData) {
+            if (newKeyword.current === null) {
+                console.log("Just... How?...");
+
+                return;
+            }
+
+            localSettings.keywords.push(newKeyword.current.value);
+
+            addNewKeyword(localSettings);
+        }
+
+        if (settings === null) {
+            const newSettings = {
+                directory_id: folder.id,
+                keywords: [],
+                file_extensions: []
+            } as TrackingData;
+
+            MainService.Directory.track_directory(newSettings)
+            .then(() => {
+                addToSettings(newSettings);
+            });
+        } else {
+            addToSettings(settings);
+        }
+    }
+
+    function removeKeyword(index: number) {
+        if (settings === null) {
+            return;
+        }
+
+        settings.keywords.splice(index, 1);
+
+        MainService.Directory.patch_tracking_directory(folder.id, settings)
+        .then(() => {
+            setSettings({
+                directory_id: folder.id,
+                keywords: settings.keywords,
+                file_extensions: settings.file_extensions
+            } as TrackingData);
+        })
+        .catch((exception) => {
+            console.log(exception);
+        });
     }
 
     return (
-        <div className="folder custom-scrollbar">
+        <div className="folder">
             <div>
                 <p>{">"} { folder.path }</p>
-                <p>{ date.toLocaleTimeString() } | { date.toLocaleDateString() }</p>
+                
+                <div>
+                    <p>создан: { date.toLocaleTimeString() } { date.toLocaleDateString() }</p>
+                </div>
             </div>
 
-            { setting !== null &&
-                <div className="keywords">
-                    {
-                        setting.keywords.map(
+            <div className="keywords">
+                { settings !== null && 
+                    settings.keywords.map(
                             (keyword, index) =>
-                            <div>
-                                <p key={index}>{ keyword }</p>
-                                <button>x</button>
+                            <div className="keyword" key={index}>
+                                <p>{ keyword }</p>
+                                <button onClick={() => { removeKeyword(index) }}>x</button>
                             </div>
-                        ) 
+                        )
+                }
+
+                <div className="add-btn" onClick={ () => {
+                    if (isAdding) {
+                        return;
                     }
 
-                    <div>
-                        { isAdding ?
-                            <input
-                                onBlur={ () => setAdding(false) }
-                                autoFocus={ true }
-                                onKeyDown={ (event) => handleKeyDown(event) }
-                            />
-                        :
-                            <button onClick={ () => setAdding(true) }>
-                                +
-                            </button>
-                        }
-                    </div>
+                    setAdding(true);
+                } }>
+                { isAdding ?
+                    <input
+                        onBlur={ () => setAdding(false) }
+                        autoFocus={ true }
+                        onKeyDown={ (event) => handleKeyDown(event) }
+                        ref={ newKeyword }
+                    />
+                :
+                    <>+</>
+                }
                 </div>
-            }
+            </div>
         </div>
     );
 }
@@ -152,18 +198,7 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
             setFolders([response.data, ...folders]);
         }).catch((error) => {
             if (error instanceof AxiosError) {
-                if (error.status === 401) {
-                    if (retry) {
-                        setGlobalError("Неизвестная ошибка с авторизацией...");
-                        return;
-                    }
-
-                    user_store.refresh().then(() => {
-                        postNewDir(true);
-                    });
-
-                    return;
-                } else if (error.status === 400) {
+                if (error.status === 422) {
                     setAddError("Директория уже просматривается");
                     return;
                 }
@@ -200,7 +235,6 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
                 <FolderComponent
                     key={ folder.id }
                     folder={ folder }
-                    setGlobalError={ setGlobalError }
                 />) 
             }
         </div>

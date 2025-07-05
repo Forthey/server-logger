@@ -76,7 +76,7 @@ header > #add-folder > button {
 
 #content {
     width: 100%;
-    height: 85%;
+    max-height: 85%;
     
     overflow-y: scroll;
     overflow-x: hidden;
@@ -101,66 +101,71 @@ header > #add-folder > button {
 }
 
 .folder {
-    height: 4.5rem;
-
     display: flex;
     justify-content: space-between;
-    align-items: center;
     flex-direction: column;
     
     background-color: #18171d;
     
     padding: 1%;
-    
-    transition: .5s;
-}
-
-.folder:hover {
-    scale: 1.01;
+    padding-right: 1% !important;
 }
 
 .folder:not(:first-child) {
     margin-top: 1rem;
 }
 
-.folder > div {
-    width: 100%;
-}
-
 .folder > div:first-child {
+    width: 100%;
+
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: space-between;
+
+    padding: 1%;
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition: .5s;
 }
 
-.folder > div:first-child > p {
+.folder > div:first-child:hover {
+    color: #7f78c7;
+}
+
+.folder > div  p {
     margin: 0;
 
     height: 100%;
 }
 
-.folder > div:first-child > p:last-child {
-    display: flex;
-    align-items: center;
+.folder > div > p:first-child {
+    overflow-x: clip;
 }
 
-.folder > div:first-child > p:first-child {
-    width: 70%;
+.folder > div > div {
+    margin-top: 2%;
+}
 
-    overflow-x: scroll;
+.folder > div > div > p {
+    display: flex;
+    align-items: center;
 }
 
 .keywords {
     margin-top: .5rem;
 
-    height: 100%;
-
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+
+    row-gap: .5rem;
 }
 
 .keywords > div {
     display: flex;
+    
+    margin-top: 0 !important;
 
     padding: .3rem;
 
@@ -185,18 +190,16 @@ header > #add-folder > button {
     cursor: pointer;
 
     color: #fff;
+
+    box-sizing: border-box;
+
+    transition: .5s;
 }
 
-
-.keywords > div > button{
-    padding: 0;
-    margin: 0 .25rem;
+.add-btn {
+    cursor: pointer;
 }
 
-.keywords > div > p {
-    margin: 0;
-}
-
-.keywords > div > input {
-    
+.add-btn > input {
+    cursor: text !important;
 }

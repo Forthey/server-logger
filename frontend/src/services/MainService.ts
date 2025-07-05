@@ -1,12 +1,12 @@
 import { AxiosResponse } from "axios";
 
 import getAxiosInstance from "../axios_base/axiosFabric";
-import { Server, PostDirectory, Directory, File, TrackingData } from "../models/response/MainResponse";
+import { Server, PostDirectory, Directory, File, TrackingData, TrackingPatchData } from "../models/response/MainResponse";
 import ConfigFabric from "../utils/config";
 
 
 export default class MainService {
-    static main = getAxiosInstance((new ConfigFabric).getConfig().main_service.url);
+    static main = getAxiosInstance((new ConfigFabric()).getConfig().main_service.url);
 
     static Server = class {
         static async server(offset: number, limit: number): Promise<AxiosResponse<Server[]>> {
@@ -37,6 +37,10 @@ export default class MainService {
 
         static async get_tracking_directory(directory_id: number): Promise<AxiosResponse<TrackingData>> {
             return MainService.main.get("/dir/track", { params: { directory_id: directory_id } });
+        }
+
+        static async patch_tracking_directory(directory_id: number, data: TrackingPatchData) {
+            return MainService.main.patch(`/dir/${directory_id}/track`, { ...data });
         }
     };
 };
