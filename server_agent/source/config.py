@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     @property
     def processor_url(self):
-        return f"ws://{self.agent_processor_host}:{self.agent_processor_port}"
+        return f"{self.agent_processor_host}:{self.agent_processor_port}"
 
     model_config = SettingsConfigDict(env_file=[".env", "../.env"], extra='allow')
 
