@@ -12,7 +12,6 @@ class SettingsAgent(BaseModel):
     directory_path: str
     keywords: list[str]
     file_extensions: list[str]
-    operation: str
 
 
 class SettingsAgentDTO(BaseModel):
