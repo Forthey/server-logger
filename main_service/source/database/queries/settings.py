@@ -1,11 +1,11 @@
-from sqlalchemy import select, insert, delete
+from sqlalchemy import select, insert, delete, and_
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import selectinload
 
 from database.engine import async_session_factory, AsyncSession
-from database.tables import SettingsORM, KeywordORM, FileExtensionORM
+from database.tables import SettingsORM, KeywordORM, FileExtensionORM, DirectoryORM
 from database.tables.association_tables import KeywordsSettingsORM, ExtensionsSettingsORM
-from schemas import SettingsAdd, Settings, SettingsUpdate
+from schemas import SettingsAdd, Settings, SettingsUpdate, SettingsWithMetadata
 
 
 class SettingsQueries:
@@ -53,7 +53,7 @@ class SettingsQueries:
         return True
 
     @staticmethod
-    async def start_tracking_directory(user_id: int, settings: SettingsAdd) -> int | None:
+    async def start_tracking_directory(user_id: int, settings: SettingsAdd) -> Settings | None:
         async with async_session_factory() as session:
             try:
                 # Добавляем данные в таблицу settings
@@ -63,58 +63,72 @@ class SettingsQueries:
                         directory_id=settings.directory_id,
                         user_id=user_id
                     )
-                    .returning(SettingsORM.id)
+                    .returning(SettingsORM)
                 )
 
-                settings_id = (await session.execute(query)).scalar_one_or_none()
-                if settings_id is None:
+                settings_orm = (await session.execute(query)).scalar_one_or_none()
+                if settings_orm is None:
                     return None
 
                 await SettingsQueries.__add_keywords_or_file_extensions(
                     session=session,
                     orm=KeywordORM, ass_table=KeywordsSettingsORM,
-                    settings_id=settings_id,
+                    settings_id=settings_orm.id,
                     values=settings.keywords
                 )
 
                 await SettingsQueries.__add_keywords_or_file_extensions(
                     session=session,
                     orm=FileExtensionORM, ass_table=ExtensionsSettingsORM,
-                    settings_id=settings_id,
+                    settings_id=settings_orm.id,
                     values=settings.file_extensions
                 )
 
+                added_settings = Settings.model_validate(settings_orm, from_attributes=True)
+
                 await session.commit()
 
-                return settings_id
+                return added_settings
             except DatabaseError as e:
                 print(f"Error trying start tracking directory: {e}")
                 return None
 
     @staticmethod
-    async def get_tracking_directory(user_id: int, directory_id: int) -> Settings | None:
+    async def get_tracking_directory(user_id: int, directory_id: int) -> SettingsWithMetadata | None:
         async with async_session_factory() as session:
             query = (
                 select(SettingsORM)
-                .where(SettingsORM.directory_id == directory_id)
-                .where(SettingsORM.user_id == user_id)
+                .where(and_(
+                    SettingsORM.directory_id == directory_id,
+                    SettingsORM.user_id == user_id
+                ))
                 .options(
                     selectinload(SettingsORM.keywords),
                     selectinload(SettingsORM.file_extensions)
                 )
             )
 
-            try:
-                result_orm = (await session.execute(query)).scalar_one_or_none()
+            directory_query = (
+                select(DirectoryORM)
+                .where(DirectoryORM.id == directory_id)
+            )
 
-                result = Settings(
-                    id=result_orm.id,
-                    directory_id=result_orm.directory_id,
-                    user_id=result_orm.user_id,
-                    keywords=map(lambda keyword: keyword.name, result_orm.keywords),
-                    file_extensions=map(lambda fe: fe.name, result_orm.file_extensions),
-                    created_at=result_orm.created_at
-                ) if result_orm is not None else None
+            try:
+                settings_orm = (await session.execute(query)).scalar_one_or_none()
+                directory_orm = (await session.execute(directory_query)).scalar_one_or_none()
+
+                result: SettingsWithMetadata | None = None
+                if settings_orm is not None and directory_orm is not None:
+                    result = SettingsWithMetadata(
+                        id=settings_orm.id,
+                        directory_id=settings_orm.directory_id,
+                        keywords=map(lambda keyword: keyword.name, settings_orm.keywords),
+                        file_extensions=map(lambda fe: fe.name, settings_orm.file_extensions),
+                        created_at=settings_orm.created_at,
+                        path=directory_orm.path,
+                        server_id=directory_orm.server_id,
+                        status=directory_orm.status
+                    )
 
                 await session.commit()
                 return result
@@ -122,25 +136,25 @@ class SettingsQueries:
                 print(f"Error trying get tracking directories: {e}")
 
     @staticmethod
-    async def update_tracking_settings(user_id: int, directory_id: int, settings: SettingsUpdate) -> int | None:
+    async def update_tracking_settings(user_id: int, directory_id: int, settings: SettingsUpdate) -> Settings | None:
         async with async_session_factory() as session:
 
             query = (
-                select(SettingsORM.id)
+                select(SettingsORM)
                 .where(SettingsORM.directory_id == directory_id)
                 .where(SettingsORM.user_id == user_id)
             )
 
             try:
-                settings_id = (await session.execute(query)).scalar_one_or_none()
-                if settings_id is None:
+                settings_orm = (await session.execute(query)).scalar_one_or_none()
+                if settings_orm is None:
                     return None
 
                 if settings.keywords is not None:
                     # Удаляем старые ключевые слова
                     query = (
                         delete(KeywordsSettingsORM)
-                        .where(KeywordsSettingsORM.settings_id == settings_id)
+                        .where(KeywordsSettingsORM.settings_id == settings_orm.id)
                     )
                     await session.execute(query)
 
@@ -148,7 +162,7 @@ class SettingsQueries:
                     if not await SettingsQueries.__add_keywords_or_file_extensions(
                             session=session,
                             orm=KeywordORM, ass_table=KeywordsSettingsORM,
-                            settings_id=settings_id,
+                            settings_id=settings_orm.id,
                             values=settings.keywords
                     ):
                         return None
@@ -157,7 +171,7 @@ class SettingsQueries:
                     # Удаляем старые расширения файлов
                     query = (
                         delete(ExtensionsSettingsORM)
-                        .where(ExtensionsSettingsORM.settings_id == settings_id)
+                        .where(ExtensionsSettingsORM.settings_id == settings_orm.id)
                     )
                     await session.execute(query)
 
@@ -165,12 +179,14 @@ class SettingsQueries:
                     if not await SettingsQueries.__add_keywords_or_file_extensions(
                             session=session,
                             orm=FileExtensionORM, ass_table=ExtensionsSettingsORM,
-                            settings_id=settings_id,
+                            settings_id=settings_orm.id,
                             values=settings.file_extensions
                     ):
                         return None
 
+                updated_settings = Settings.model_validate(settings_orm, from_attributes=True)
+
                 await session.commit()
-                return settings_id
+                return updated_settings
             except DatabaseError as e:
                 print(f"Error trying update tracking directories: {e}")

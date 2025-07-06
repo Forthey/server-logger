@@ -16,8 +16,8 @@ class Settings(SettingsAdd):
     created_at: datetime
 
 
-class SettingsWithMetadata(Settings):
-    directory: Directory
+class SettingsWithMetadata(Settings, Directory):
+    pass
 
 
 class SettingsUpdate(BaseModel):

@@ -6,6 +6,7 @@ from starlette.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 
 from logger import logger
+from new_types import DirectoryStatusEnum
 from rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 from routers import routers
 from config import settings

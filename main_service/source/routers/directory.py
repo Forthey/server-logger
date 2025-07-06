@@ -4,7 +4,8 @@ from database.queries import DirectoryQueries, EventQueries, SettingsQueries, Se
 from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
 from models.check_user_auth import AuthUser
 from rabbitmq.rabbitmq_publisher import RabbitMQPublisher
-from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate, Server, DirectoryUpdate
+from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate, Server, DirectoryUpdate, \
+    SettingsWithMetadata
 from schemas.rabbitmq import DirectoryChangeInfo, SettingsChangeInfo
 
 router = APIRouter(
@@ -61,9 +62,10 @@ async def get_directory_events(user: AuthUser, directory_id: int, offset: int = 
 
 
 @router.post("/track")
-async def start_tracking_directory(user: AuthUser, settings: SettingsAdd, background_tasks: BackgroundTasks) -> int:
-    settings_id: int = await SettingsQueries.start_tracking_directory(user.id, settings)
-    if settings_id is None:
+async def start_tracking_directory(user: AuthUser, settings: SettingsAdd,
+                                   background_tasks: BackgroundTasks) -> Settings:
+    added_settings = await SettingsQueries.start_tracking_directory(user.id, settings)
+    if added_settings is None:
         raise HTTPUnprocessableEntityException(
             f"Directory with id {settings.directory_id} does not exist or you are already tracking it"
         )
@@ -73,14 +75,14 @@ async def start_tracking_directory(user: AuthUser, settings: SettingsAdd, backgr
     background_tasks.add_task(rabbitmq_publisher.publish_settings_changes,
                               SettingsChangeInfo(server_id=server.id))
 
-    return settings_id
+    return added_settings
 
 
 @router.patch("/{directory_id}/track")
 async def update_tracking_directory(user: AuthUser, directory_id: int, settings: SettingsUpdate,
-                                    background_tasks: BackgroundTasks) -> int:
-    settings_id = await SettingsQueries.update_tracking_settings(user.id, directory_id, settings)
-    if settings_id is None:
+                                    background_tasks: BackgroundTasks) -> Settings:
+    updated_settings = await SettingsQueries.update_tracking_settings(user.id, directory_id, settings)
+    if updated_settings is None:
         raise HTTPUnprocessableEntityException(
             f"Directory with id {directory_id} does not exist or you are not tracking it"
         )
@@ -90,11 +92,11 @@ async def update_tracking_directory(user: AuthUser, directory_id: int, settings:
     background_tasks.add_task(rabbitmq_publisher.publish_settings_changes,
                               SettingsChangeInfo(server_id=server.id))
 
-    return settings_id
+    return updated_settings
 
 
 @router.get("/track")
-async def get_tracking_directory(user: AuthUser, directory_id: int) -> Settings:
+async def get_tracking_directory(user: AuthUser, directory_id: int) -> SettingsWithMetadata:
     result = await SettingsQueries.get_tracking_directory(user.id, directory_id)
 
     if result is None:

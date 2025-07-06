@@ -2,6 +2,7 @@ from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.base import CreateDate, Base, IntPrimaryKey
+from new_types import DirectoryStatusEnum
 
 
 class DirectoryORM(Base):
@@ -10,6 +11,7 @@ class DirectoryORM(Base):
     id: Mapped[IntPrimaryKey]
 
     path: Mapped[str]
+    status: Mapped[int] = mapped_column(server_default=str(DirectoryStatusEnum.UNKNOWN))
     server_id: Mapped[int] = mapped_column(ForeignKey("servers.id"))
     created_at: Mapped[CreateDate]
 
