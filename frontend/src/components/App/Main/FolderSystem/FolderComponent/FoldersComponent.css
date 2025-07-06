@@ -115,6 +115,10 @@ header > #add-folder > button {
     margin-top: 1rem;
 }
 
+.folder > p {
+    margin-bottom: 0;
+}
+
 .folder > div:first-child {
     width: 100%;
 
@@ -153,7 +157,7 @@ header > #add-folder > button {
     align-items: center;
 }
 
-.keywords {
+.additional {
     margin-top: .5rem;
 
     display: flex;
@@ -162,7 +166,7 @@ header > #add-folder > button {
     row-gap: .5rem;
 }
 
-.keywords > div {
+.additional > div {
     display: flex;
     
     margin-top: 0 !important;
@@ -174,16 +178,16 @@ header > #add-folder > button {
     border-radius: .5rem;
 }
 
-.keywords > div:not(:last-child) {
+.additional > div:not(:last-child) {
     margin-right: .5rem;
 }
 
-.keywords > div:last-child {
+.additional > div:last-child {
     background-color: #50ab39;
 }
 
-.keywords > div > button,
-.keywords > div > input {
+.additional > div > button,
+.additional > div > input {
     border: none;
     background: none;
     outline: none;

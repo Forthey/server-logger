@@ -13,7 +13,7 @@ interface Prop {
 
 
 function KeywordsComponent({ folder, settings, setSettings }: Prop) {
-    const [isAdding, setAdding]     = useState<boolean | null>(null);
+    const [isAdding, setAdding] = useState<boolean | null>(null);
 
     const newKeyword = useRef<HTMLInputElement>(null);
 
@@ -81,20 +81,23 @@ function KeywordsComponent({ folder, settings, setSettings }: Prop) {
             } as TrackingData);
         })
         .catch((exception) => {
+            console.log("Remove keyword error:");
             console.log(exception);
         });
     }
 
     return (
-        <div className="keywords">
+        <>
+        <p>Ключевые слова:</p>
+        <div className="additional">
             { settings !== null && 
                 settings.keywords.map(
-                        (keyword, index) =>
-                        <div className="keyword" key={index}>
-                            <p>{ keyword }</p>
-                            <button onClick={() => { removeKeyword(index) }}>x</button>
-                        </div>
-                    )
+                    (keyword, index) =>
+                    <div className="keyword" key={index}>
+                        <p>{ keyword }</p>
+                        <button onClick={() => { removeKeyword(index) }}>x</button>
+                    </div>
+                )
             }
 
             <div className="add-btn" onClick={ () => {
@@ -104,18 +107,19 @@ function KeywordsComponent({ folder, settings, setSettings }: Prop) {
 
                 setAdding(true);
             } }>
-            { isAdding ?
-                <input
-                    onBlur={ () => setAdding(false) }
-                    autoFocus={ true }
-                    onKeyDown={ (event) => handleKeyDown(event) }
-                    ref={ newKeyword }
-                />
-            :
-                <>+</>
-            }
+                { isAdding ?
+                    <input
+                        onBlur={ () => setAdding(false) }
+                        autoFocus={ true }
+                        onKeyDown={ (event) => handleKeyDown(event) }
+                        ref={ newKeyword }
+                    />
+                :
+                    <>+</>
+                }
             </div>
         </div>
+        </>
     );
 }
 

@@ -3,6 +3,7 @@ import { ChangeEvent, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 
 import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
+import ExtensionsComponent from "./ExtensionsComponent/ExtensionsComponent";
 import KeywordsComponent from "./KeywordsComponent/KeywordsComponent";
 import MainService from "../../../../../services/MainService";
 import Arrow from "../../../../icons/Arrow";
@@ -43,6 +44,12 @@ function FolderComponent({ folder }: FolderComponentProp) {
                 </div>
             </div>
             <KeywordsComponent
+                folder={ folder }
+                settings={ settings }
+                
+                setSettings={ setSettings }
+            />
+            <ExtensionsComponent
                 folder={ folder }
                 settings={ settings }
                 
