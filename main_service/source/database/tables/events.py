@@ -9,7 +9,7 @@ class EventORM(Base):
 
     id: Mapped[IntPrimaryKey]
 
-    settings_id: Mapped[int] = mapped_column(ForeignKey("settings.id"))
+    settings_id: Mapped[int] = mapped_column(ForeignKey("settings.id", ondelete="CASCADE"))
     filename: Mapped[str]
     keyword: Mapped[str]
     line: Mapped[str]

@@ -12,4 +12,4 @@ class ServerORM(Base):
     is_active: Mapped[bool]
     created_at: Mapped[CreateDate]
 
-    directories: Mapped[list["DirectoryORM"]] = relationship(back_populates="server")
+    directories: Mapped[list["DirectoryORM"]] = relationship(back_populates="server", cascade="all, delete-orphan")

@@ -9,12 +9,12 @@ class SettingsORM(Base):
 
     id: Mapped[IntPrimaryKey]
 
-    directory_id: Mapped[int] = mapped_column(ForeignKey("directories.id"))
+    directory_id: Mapped[int] = mapped_column(ForeignKey("directories.id", ondelete="CASCADE"))
     user_id: Mapped[int]
     created_at: Mapped[CreateDate]
 
     directory: Mapped["DirectoryORM"] = relationship()
-    keywords: Mapped[list["KeywordORM"]] = relationship(secondary="keywords_settings")
-    file_extensions: Mapped[list["FileExtensionORM"]] = relationship(secondary="extensions_settings")
+    keywords: Mapped[list["KeywordORM"]] = relationship(secondary="keywords_settings", cascade="all, delete-orphan")
+    file_extensions: Mapped[list["FileExtensionORM"]] = relationship(secondary="extensions_settings", cascade="all, delete-orphan")
 
     __table_args__ = (UniqueConstraint("user_id", "directory_id", name="unique_user_settings"),)
