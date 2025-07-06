@@ -1,9 +1,9 @@
 import asyncio
 
 import grpc
-import logging
 
 from grpc import ServicerContext, StatusCode
+from grpc.aio import AioRpcError
 
 import grpc_files.agents_pb2_grpc as agents_grpc
 import grpc_files.agents_pb2 as pb
@@ -60,105 +60,128 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             ServerQueries.make_inactive(server_id),
             loop=asyncio.get_event_loop()
         )
-        logging.info(f"Connection with {server_ip_address} closed")
+        logger.info(f"Connection with {server_ip_address} closed")
 
     async def DeclareExistence(self, request: pb.DeclareExistenceRequest,
                                context: ServicerContext) -> pb.DeclareExistenceResponse:
-        context.add_callback(self.__handle_connection_closed(context.peer()))
-
-        logger.info(
-            f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
-            f"declaring its existence"
-        )
-        if request.secret_key != self.access_secret_key:
-            logger.warning(
+        try:
+            logger.info(
                 f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
-                f"has invalid key, access denied"
+                f"declaring its existence"
             )
-            context.set_code(StatusCode.PERMISSION_DENIED)
-            return pb.DeclareExistenceResponse(access_granted=False)
-
-        server: Server = await ServerQueries.get_server_by_ip(request.fake_ip)
-        if server is not None:
-            await ServerQueries.make_active(server.id)
-        else:
-            new_server = ServerAdd(
-                ip_address=request.fake_ip,
-                is_active=True,
-            )
-            server = await ServerQueries.add_server(new_server)
-            if server is None:
-                logger.error(
+            if request.secret_key != self.access_secret_key:
+                logger.warning(
                     f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
-                    f"triggered undefined behaviour, access denied"
+                    f"has invalid key, access denied"
                 )
-                context.set_code(StatusCode.INTERNAL)
+                context.set_code(StatusCode.PERMISSION_DENIED)
                 return pb.DeclareExistenceResponse(access_granted=False)
 
-        async with self.lock:
-            self.__active_agent_connections[server.id] = AgentConnection(server)
-            self.__ip_to_id[context.peer()] = server.id
+            server: Server = await ServerQueries.get_server_by_ip(request.fake_ip)
+            if server is not None:
+                await ServerQueries.make_active(server.id)
+            else:
+                new_server = ServerAdd(
+                    ip_address=request.fake_ip,
+                    is_active=True,
+                )
+                server = await ServerQueries.add_server(new_server)
+                if server is None:
+                    logger.error(
+                        f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                        f"triggered undefined behaviour, access denied"
+                    )
+                    context.set_code(StatusCode.INTERNAL)
+                    return pb.DeclareExistenceResponse(access_granted=False)
 
-        logger.info(
-            f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
-            f"has valid key, access granted"
-        )
-        return pb.DeclareExistenceResponse(access_granted=True)
+            async with self.lock:
+                self.__active_agent_connections[server.id] = AgentConnection(server)
+                self.__ip_to_id[context.peer()] = server.id
+
+            logger.info(
+                f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                f"has valid key, access granted"
+            )
+            return pb.DeclareExistenceResponse(access_granted=True)
+        except AioRpcError:
+            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+        except Exception as e:
+            context.set_code(StatusCode.INTERNAL)
+            logger.error(f"Error during RPC DeclareExistence: {e}")
 
     async def AddSettingsSubscribe(self, request, context: ServicerContext) -> pb.SettingsList:
-        context.add_callback(self.__handle_connection_closed(context.peer()))
+        try:
+            if not self.__validate_auth(context, "subscribing to settings"):
+                return
 
-        if not self.__validate_auth(context, "subscribing to settings"):
-            return
+            server_id = self.__ip_to_id[context.peer()]
+            agent_connection: AgentConnection = self.__active_agent_connections[server_id]
+            while True:
+                settings_list: list[SettingsWithMetadata] = await SettingsQueries.get_tracking_directories(
+                    agent_connection.server.id
+                )
 
-        server_id = self.__ip_to_id[context.peer()]
-        agent_connection: AgentConnection = self.__active_agent_connections[server_id]
-        while True:
-            settings_list: list[SettingsWithMetadata] = await SettingsQueries.get_tracking_directories(
-                agent_connection.server.id
-            )
+                response = pb.SettingsList()
+                for settings in settings_list:
+                    response.settings.append(pb.Settings(
+                        id=settings.id,
+                        directory_id=settings.directory_id,
+                        directory_path=settings.directory.path,
+                        keywords=settings.keywords,
+                        file_extensions=settings.file_extensions
+                    ))
 
-            response = pb.SettingsList()
-            for settings in settings_list:
-                response.settings.append(pb.Settings(**settings.model_dump()))
+                    yield response
 
-            yield response
-
-            await self.queue_manager.subscribe(
-                f"settings_changes_server_{agent_connection.server.id}"
-            )
-
+                    await self.queue_manager.subscribe(
+                        f"settings_changes_server_{agent_connection.server.id}"
+                    )
+        except AioRpcError:
+            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+        except Exception as e:
+            context.set_code(StatusCode.INTERNAL)
+            logger.error(f"Error during RPC AddSettingsSubscribe: {e}")
+        finally:
+            self.__handle_connection_closed(context.peer())
 
     async def NotifyDirectoryStatus(self, request: pb.DirectoryStatus, context: ServicerContext) -> pb.EmptyMessage:
-        context.add_callback(self.__handle_connection_closed(context.peer()))
+        try:
+            await DirectoryQueries.change_directory_status(request.id, request.is_missing)
 
-        await DirectoryQueries.change_directory_status(request.id, request.is_missing)
-
-        return pb.EmptyMessage()
+            return pb.EmptyMessage()
+        except AioRpcError:
+            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+        except Exception as e:
+            context.set_code(StatusCode.INTERNAL)
+            logger.error(f"Error during RPC NotifyDirectoryStatus: {e}")
 
     async def SendFileDump(self, request: pb.FileDump, context: ServicerContext) -> pb.EmptyMessage:
-        context.add_callback(self.__handle_connection_closed(context.peer()))
+        try:
+            file_data = FileDumpDTO.model_validate(request, from_attributes=True)
 
-        file_data = FileDumpDTO.model_validate(request, from_attributes=True)
+            settings_list: list[SettingsWithMetadata] = \
+                await SettingsQueries.get_directory_tracking_settings(file_data.directory_id)
+            for settings in settings_list:
+                found_keywords: list[KeywordSearchResult] = search_keywords(file_data.dump, settings.keywords)
 
-        settings_list: list[SettingsWithMetadata] = \
-            await SettingsQueries.get_directory_tracking_settings(file_data.directory_id)
-        for settings in settings_list:
-            found_keywords: list[KeywordSearchResult] = search_keywords(file_data.dump, settings.keywords)
-
-            for kw_s_result in found_keywords:
-                event_add = EventAdd(
-                    settings_id=settings.id,
-                    filename=file_data.filename,
-                    keyword=kw_s_result.keyword,
-                    line=kw_s_result.line,
-                    line_number=kw_s_result.line_number,
-                )
-                event = await EventQueries.add_event(event_add)
-                if event is None:
-                    context.abort(
-                        StatusCode.INVALID_ARGUMENT,
-                        details=f"Directory with id {settings.directory_id} does not exist"
+                for kw_s_result in found_keywords:
+                    event_add = EventAdd(
+                        settings_id=settings.id,
+                        filename=file_data.filename,
+                        keyword=kw_s_result.keyword,
+                        line=kw_s_result.line,
+                        line_number=kw_s_result.line_number,
                     )
+                    event = await EventQueries.add_event(event_add)
+                    if event is None:
+                        context.abort(
+                            StatusCode.INVALID_ARGUMENT,
+                            details=f"Directory with id {settings.directory_id} does not exist"
+                        )
 
-        return pb.EmptyMessage()
+            return pb.EmptyMessage()
+        except AioRpcError:
+            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+        except Exception as e:
+            context.set_code(StatusCode.INTERNAL)
+            logger.error(f"Error during RPC NotifyDirectoryStatus: {e}")

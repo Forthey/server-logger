@@ -1,5 +1,8 @@
+from sqlalchemy import select
+
+from database.engine import async_session_factory
 from database.queries import BasicQueries
-from database.tables import ServerORM
+from database.tables import ServerORM, DirectoryORM
 from schemas import ServerAdd, Server, ServerWithDirectories
 
 
@@ -23,3 +26,16 @@ class ServerQueries:
             [ServerORM.directories],
             ServerORM.id == server_id
         )
+
+    @staticmethod
+    async def get_server_by_directory(directory_id: int) -> Server | None:
+        async with async_session_factory() as session:
+            query = (
+                select(ServerORM)
+                .join(DirectoryORM)
+                .where(DirectoryORM.id == directory_id)
+            )
+
+            result = (await session.execute(query)).scalar_one_or_none()
+
+            return result

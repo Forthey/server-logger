@@ -4,9 +4,9 @@ import time
 import threading
 from asyncio import AbstractEventLoop
 
-from server.grpc_agents import GRPCAgentsServer
+from servers.grpc_agents import GRPCAgentsServer
 from logger import logger
-from server.rabbit_mq import RabbitMQConsumer
+from servers.rabbit_mq import RabbitMQConsumer
 
 logging.basicConfig(level=logging.INFO)
 
@@ -45,11 +45,9 @@ class AsyncServerThread:
             self.loop.run_until_complete(self.__serve())
         except Exception as e:
             logger.error(f"Server error: {e}")
-        finally:
-            self.loop.close()
 
     def start(self):
-        self.server_thread = threading.Thread(target=self.__run_server, daemon=True)
+        self.server_thread = threading.Thread(target=self.__run_server, daemon=False)
         self.server_thread.start()
 
     def stop(self):

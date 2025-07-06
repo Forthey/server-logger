@@ -18,10 +18,10 @@ class SettingsReceiver:
         self.fake_ip = fake_ip
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
-        self.async_lock = asyncio.Lock()
         self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_status)
 
     def __parse_new_settings(self, settings_list: list[SettingsAgent]):
+        logger.info(f"\tRECEIVED NEW SETTINGS\n")
         self.directories = {}
 
         for settings in settings_list:
@@ -43,15 +43,7 @@ class SettingsReceiver:
                     keywords=settings.keywords,
                     file_extensions=settings.file_extensions
                 )
-        with self.async_lock:
-            self.files_observer.change_directories(list(self.directories.values()))
-
-    def __rename_directory(self, directory: DirectoryLight):
-        if directory.id not in self.directories:
-            return
-        self.directories[directory.id].path = directory.path
-        with self.async_lock:
-            self.files_observer.change_directories(list(self.directories.values()))
+        self.files_observer.change_directories(list(self.directories.values()))
 
     async def __declare_existence(self):
         stub = agents_grpc.AgentsStub(self.channel)

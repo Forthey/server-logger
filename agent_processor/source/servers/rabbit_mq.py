@@ -1,8 +1,9 @@
 import asyncio
+import logging
+import sys
 from asyncio import AbstractEventLoop
 
-import aio_pika
-from grpc import server
+from aio_pika import connect, AMQPException
 from pydantic import ValidationError
 
 from config import settings
@@ -10,6 +11,10 @@ from logger import logger
 from queue_manager import QueueManager
 from schemas import Directory
 from schemas.settings import SettingsChangeInfo
+
+aio_pika_logger = logging.getLogger("aio_pika")
+aio_pika_logger.propagate = True
+aio_pika_logger.setLevel(logging.INFO)
 
 
 class RabbitMQConsumer:
@@ -54,26 +59,29 @@ class RabbitMQConsumer:
                         logger.error(f"Received invalid message while reading settings: {message.body}")
 
     async def consume(self):
-        self.connection = await aio_pika.connect_robust(
-            settings.rabbitmq_url, loop=self.loop
-        )
+        while True:
+            try:
+                logger.info("Connecting to RabbitMQ...")
 
-        args = {
-            "x-dead-letter-exchange": "dlx",
-            "x-message-ttl": 60000,  # `60 секунд`
-        }
+                self.connection = await connect(
+                    settings.rabbitmq_url,
+                    timeout=5
+                )
 
-        self.channel = await self.connection.channel()
+                args = {
+                    "x-dead-letter-exchange": "dlx",
+                    "x-message-ttl": 60000,  # `60 секунд`
+                }
 
-        await self.channel.set_qos(prefetch_count=1)
+                self.channel = await self.connection.channel()
 
-        logger.info("Connected to RabbitMQ, listening changes queues...")
+                await self.channel.set_qos(prefetch_count=1)
 
-        try:
-            await asyncio.gather(
-                self.__consume_directories_changes(args),
-                self.__consume_settings_changes(args),
-            )
-        except Exception as e:
-            logger.error(e)
-            raise KeyboardInterrupt
+                logger.info("Connected to RabbitMQ, listening changes queues...")
+                await asyncio.gather(
+                    self.__consume_directories_changes(args),
+                    self.__consume_settings_changes(args),
+                )
+            except AMQPException:
+                logger.warning("Could not connect to RabbitMQ, retrying in 5 seconds...")
+                await asyncio.sleep(5)

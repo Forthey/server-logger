@@ -1,10 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 
-from database.queries import DirectoryQueries, EventQueries, SettingsQueries
+from database.queries import DirectoryQueries, EventQueries, SettingsQueries, ServerQueries
 from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
 from models.check_user_auth import AuthUser
-from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate
-from schemas import DirectoryUpdate
+from rabbitmq.rabbitmq_publisher import RabbitMQPublisher
+from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate, Server, DirectoryUpdate
+from schemas.rabbitmq import DirectoryChangeInfo, SettingsChangeInfo
 
 router = APIRouter(
     prefix="/dir",
@@ -28,12 +29,17 @@ async def add_directory(user: AuthUser, directory: DirectoryAdd) -> Directory:
 
 
 @router.patch("/{directory_id}")
-async def update_directory(user: AuthUser, directory_id: int, directory: DirectoryUpdate) -> Directory:
+async def update_directory(user: AuthUser, directory_id: int, directory: DirectoryUpdate,
+                           background_tasks: BackgroundTasks) -> Directory:
     updated_directory = await DirectoryQueries.update_directory(directory_id, directory)
     if updated_directory is None:
         raise HTTPNotFoundException(
             f"Directory with id {directory_id} does not exist or directory with path {directory.path} has been already added"
         )
+
+    rabbitmq_publisher = RabbitMQPublisher()
+    background_tasks.add_task(rabbitmq_publisher.publish_directories_changes,
+                              DirectoryChangeInfo(**updated_directory.model_dump()))
 
     return updated_directory
 
@@ -55,23 +61,34 @@ async def get_directory_events(user: AuthUser, directory_id: int, offset: int = 
 
 
 @router.post("/track")
-async def start_tracking_directory(user: AuthUser, settings: SettingsAdd) -> int:
-    settings_id = await SettingsQueries.start_tracking_directory(user.id, settings)
+async def start_tracking_directory(user: AuthUser, settings: SettingsAdd, background_tasks: BackgroundTasks) -> int:
+    settings_id: int = await SettingsQueries.start_tracking_directory(user.id, settings)
     if settings_id is None:
         raise HTTPUnprocessableEntityException(
             f"Directory with id {settings.directory_id} does not exist or you are already tracking it"
         )
 
+    server: Server = await ServerQueries.get_server_by_directory(settings.directory_id)
+    rabbitmq_publisher = RabbitMQPublisher()
+    background_tasks.add_task(rabbitmq_publisher.publish_settings_changes,
+                              SettingsChangeInfo(server_id=server.id))
+
     return settings_id
 
 
 @router.patch("/{directory_id}/track")
-async def update_tracking_directory(user: AuthUser, directory_id: int, settings: SettingsUpdate) -> int:
+async def update_tracking_directory(user: AuthUser, directory_id: int, settings: SettingsUpdate,
+                                    background_tasks: BackgroundTasks) -> int:
     settings_id = await SettingsQueries.update_tracking_settings(user.id, directory_id, settings)
     if settings_id is None:
         raise HTTPUnprocessableEntityException(
             f"Directory with id {directory_id} does not exist or you are not tracking it"
         )
+
+    server: Server = await ServerQueries.get_server_by_directory(directory_id)
+    rabbitmq_publisher = RabbitMQPublisher()
+    background_tasks.add_task(rabbitmq_publisher.publish_settings_changes,
+                              SettingsChangeInfo(server_id=server.id))
 
     return settings_id
 

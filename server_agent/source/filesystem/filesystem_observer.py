@@ -22,8 +22,11 @@ class FileSystemObserver:
         self.lock = threading.Lock()
 
     def change_directories(self, directories: list[Directory]):
-        self.observer.stop()
-        self.observer.join()
+        if self.observer.is_alive():
+            self.observer.stop()
+            self.observer.join()
+
+        self.observer = Observer()
 
         for directory in directories:
             if not os.path.isdir(f"logs/{directory.path}"):
@@ -41,8 +44,12 @@ class FileSystemObserver:
             )
 
             for settings in directory.settings.values():
-                print(settings)
-                event_handler = DirectoryObserver(self.lock, self.send_dump_func, directory, settings)
+                logger.info(
+                    f"Observing directory {directory.path}, "
+                    f"searching in files {settings.file_extensions} for keywords {settings.keywords}"
+                )
+                event_handler = DirectoryObserver(self.lock, asyncio.get_event_loop(),
+                                                  self.send_dump_func, directory, settings)
                 self.observer.schedule(event_handler, f"logs/{directory.path}", recursive=True)
         try:
             self.observer.start()

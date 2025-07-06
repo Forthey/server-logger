@@ -1,6 +1,5 @@
 import asyncio
-from asyncio import Queue
-from threading import Lock
+import threading
 from typing import Callable, Coroutine
 
 from watchdog.events import PatternMatchingEventHandler, EVENT_TYPE_CLOSED_NO_WRITE, EVENT_TYPE_CLOSED
@@ -14,10 +13,13 @@ from schemas.file import File
 
 
 class DirectoryObserver(PatternMatchingEventHandler):
-    def __init__(self, lock: Lock, send_dump_func: Callable[[FileDumpDTO], Coroutine], directory: DirectoryLight, settings: Settings, ignore_patterns=None):
+    def __init__(self, lock: threading.Lock, loop: asyncio.AbstractEventLoop,
+                 send_dump_func: Callable[[FileDumpDTO], Coroutine], directory: DirectoryLight, settings: Settings,
+                 ignore_patterns=None):
         super().__init__(patterns=settings.file_extensions, ignore_patterns=ignore_patterns, ignore_directories=True)
 
         self.lock = lock
+        self.loop = loop
         self.send_dump_func = send_dump_func
         self.directory = directory
         self.settings = settings
@@ -31,7 +33,7 @@ class DirectoryObserver(PatternMatchingEventHandler):
     def on_modified(self, event):
         if event.event_type == EVENT_TYPE_CLOSED_NO_WRITE or event.event_type == EVENT_TYPE_CLOSED:
             return
-        logger.warn(f"Modified: {event.src_path}")
+        logger.info(f"Modified: {event.src_path}")
 
         file = self.__add_if_not_exists(event.src_path)
         begin_line = self.files[event.src_path].last_line + 1
@@ -51,7 +53,7 @@ class DirectoryObserver(PatternMatchingEventHandler):
         with self.lock:
             asyncio.run_coroutine_threadsafe(
                 self.send_dump_func(file_dump),
-                loop=asyncio.get_event_loop()
+                loop=self.loop
             )
 
     def on_created(self, event):
