@@ -118,7 +118,7 @@ function AttributeComponent({ attribute, folder, settings, setLoading, setSettin
 
     return (
         <>
-        <p>Ключевые слова:</p>
+        <p>{ attribute }:</p>
         <div className="additional">
             { settings !== null && 
                 settings[attribute].map(
