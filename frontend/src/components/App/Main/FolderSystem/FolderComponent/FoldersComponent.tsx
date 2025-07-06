@@ -11,10 +11,12 @@ import "./FoldersComponent.css";
 
 interface FolderComponentProp {
     folder: Directory
+
+    setSelectedDir: (dir: Directory) => void
 }
 
 
-function FolderComponent({ folder }: FolderComponentProp) {
+function FolderComponent({ folder, setSelectedDir }: FolderComponentProp) {
     const [settings, setSettings]   = useState<TrackingData | null>(null);
     const [isLoading, setLoading]   = useState<boolean>(false);
 
@@ -44,7 +46,7 @@ function FolderComponent({ folder }: FolderComponentProp) {
                 <div className="loader"></div>
             </div>
             <div className={isLoading ? "blur" : ""}>
-                <div>
+                <div onClick={ () => setSelectedDir(folder) }>
                     <p>{">"} { folder.path }</p>
                     
                     <div>
@@ -79,13 +81,14 @@ interface Prop {
     limit:          number
     folders:        Directory[]
 
-    setGlobalError: (value: string) => void
-    setFolders:     (folders: Directory[]) => void
-    setSelected:    (server: null) => void
+    setGlobalError: (value:     string)         => void
+    setFolders:     (folders:   Directory[])    => void
+    setSelected:    (server:    null)           => void
+    setSelectedDir: (dir:       Directory)      => void
 }
 
 
-export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelected }: Prop) {
+export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelectedDir, setSelected }: Prop) {
     const [addError, setAddError]       = useState<string | null>(null);
     const [isAddLoading, setAddLoading] = useState<boolean>(false);
     const [inputValue, setInputValue]   = useState<string>("");
@@ -169,6 +172,7 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
                 <FolderComponent
                     key={ folder.id }
                     folder={ folder }
+                    setSelectedDir={ setSelectedDir }
                 />) 
             }
         </div>

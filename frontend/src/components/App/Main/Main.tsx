@@ -14,7 +14,7 @@ export default function Main() {
             { selected === null ?
                 <ServerSystem setSelected={setSelected}/>
             :
-                <FolderSystem selectedServer={selected} setSelected={setSelected}/>
+                <FolderSystem selectedServer={selected} setSelectedServer={setSelected}/>
             }
         </div>
     );

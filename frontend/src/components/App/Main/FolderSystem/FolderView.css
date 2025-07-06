@@ -1,0 +1,68 @@
+#folder-view > button {
+    background: 0;
+    outline: 0;
+    border: 0;
+
+    height: 2rem;
+
+    cursor: pointer;
+}
+
+#content {
+    margin-top: 2rem;
+}
+
+#folder-view > button > svg {
+    width: 2rem;
+    height: 2rem;
+    
+    fill: #4239ab;
+}
+
+#folder-view-nothing {
+    color: #4b477d;
+    
+    margin-top: 5rem;
+
+    display: flex;
+    justify-content: center;
+
+    font-size: 20px;
+}
+
+.log > div {
+    display: flex;
+    align-items: center;
+}
+
+.log > div:last-child {
+    word-wrap: break-word;
+
+    margin: .5rem 0;
+}
+
+.log > div > p {
+    width: fit-content;
+    
+    margin: 0;
+
+    color: #4ced5a;
+}
+
+.log > div > p:not(:first-child) {
+    margin-left: .5rem;
+}
+
+.log > div > p:not(:last-child) {
+    margin-right: .5rem;
+}
+
+.log > div > p:nth-child(2) {
+    color: #7d37ff;
+}
+
+.log > div > p:last-child {
+    margin-right: 1rem;
+
+    color: #ff9334;
+}

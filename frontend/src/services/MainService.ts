@@ -1,7 +1,7 @@
 import { AxiosResponse } from "axios";
 
 import getAxiosInstance from "../axios_base/axiosFabric";
-import { Server, PostDirectory, Directory, File, TrackingData, TrackingPatchData } from "../models/response/MainResponse";
+import { Server, PostDirectory, Directory, Event, TrackingData, TrackingPatchData } from "../models/response/MainResponse";
 import ConfigFabric from "../utils/config";
 
 
@@ -27,7 +27,7 @@ export default class MainService {
             return MainService.main.post("/dir", data);
         }
 
-        static async get_directory_events(directory_id: number, offset: number, limit: number): Promise<AxiosResponse<File[]>> {
+        static async get_directory_events(directory_id: number, offset: number, limit: number): Promise<AxiosResponse<Event[]>> {
             return MainService.main.get(`/dir/${directory_id}/events`, { params: { offset: offset, limit: limit } });
         }
 

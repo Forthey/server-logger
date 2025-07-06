@@ -27,16 +27,20 @@ interface DirectoryBase {
 }
 
 
-export interface File extends IdBase, DirectoryBase {
+export interface Event extends IdBase {
     filename:       string
+    keyword:        string
+    line:           string
+
     line_number:    number
-    created_at:     string
+
+    created_at:     Date
 }
 
 
 export interface TrackingPatchData {
-    keywords: string[]
-    file_extensions: string[]
+    keywords:           string[]
+    file_extensions:    string[]
 }
 
 

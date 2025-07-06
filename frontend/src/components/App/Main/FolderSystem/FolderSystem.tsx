@@ -1,9 +1,10 @@
 import { useState } from "react";
 
 import { Directory, Server } from "../../../../models/response/MainResponse";
+import FoldersComponent from "./FolderComponent/FoldersComponent";
 import MainService from "../../../../services/MainService";
 import SadEmoji from "../../../icons/SadEmoji";
-import FoldersComponent from "./FolderComponent/FoldersComponent";
+import FolderView from "./FolderView";
 import Menu from "../Menu/Menu";
 import "./FolderSystem.css";
 
@@ -11,20 +12,18 @@ import "./FolderSystem.css";
 interface Prop {
     selectedServer: Server
 
-    setSelected: (server: null) => void
+    setSelectedServer: (server: null) => void
 }
 
 
-export default function FolderSystem({ selectedServer, setSelected }: Prop) {
+export default function FolderSystem({ selectedServer, setSelectedServer }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders]         = useState<Directory[]>([]);
+    const [selectedDir, setSelectedDir] = useState<Directory | null>(null);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
-            if (response.status === 200) {
-                setFolders(response.data as Directory[]);
-                return;
-            }
+            setFolders(response.data as Directory[]);
         }).catch((error: unknown) => {
             console.log(error);
             setGlobalError("Неизвестная ошибка...");
@@ -42,7 +41,8 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
                     limit={ limit }
                     setGlobalError={ setGlobalError }
                     setFolders={ setFolders }
-                    setSelected={ setSelected }
+                    setSelected={ setSelectedServer }
+                    setSelectedDir={ setSelectedDir }
                 />
             :
                 <div id="folder-system-error">
@@ -54,11 +54,21 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     );
     
     return (
-        <Menu
-            limit={ limit }
-            MainRender={ MainRender }
-            currentPageLength={ folders.length }
-            letEffectFunction={ letEffectFunction }
-        />
+        <>
+        { selectedDir !== null ?
+            <FolderView
+                selectedDir={ selectedDir }
+                setSelectedDir={ setSelectedDir }
+                setGlobalError={ setGlobalError }
+            />
+        :
+            <Menu
+                limit={ limit }
+                MainRender={ MainRender }
+                currentPageLength={ folders.length }
+                letEffectFunction={ letEffectFunction }
+            />
+        }
+        </>
     );
 }
