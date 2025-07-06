@@ -15,7 +15,7 @@ interface Prop {
 
 export default function ServerSystem({ setSelected }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
-    const [servers, setServers]         = useState<Server[]>([]);
+    const [servers, setServers]         = useState<Server[] | null>(null);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Server.server((page - 1) * limit, limit).then((response) => {
@@ -44,7 +44,7 @@ export default function ServerSystem({ setSelected }: Prop) {
         <Menu
             limit={ 10 }
             MainRender={ MainRender }
-            currentPageLength={ servers.length }
+            currentPageLength={ servers === null ? 0 : servers.length }
             letEffectFunction={ letEffectFunction }
         />
     );
