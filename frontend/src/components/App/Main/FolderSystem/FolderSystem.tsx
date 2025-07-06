@@ -17,7 +17,7 @@ interface Prop {
 
 export default function FolderSystem({ selectedServer, setSelected }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
-    const [folders, setFolders] = useState<Directory[]>([]);
+    const [folders, setFolders]         = useState<Directory[]>([]);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {

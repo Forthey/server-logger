@@ -63,7 +63,7 @@ export default function Auth() {
                 </div>
                 <div id="auth-form">
                     { isLoading && 
-                        <div id="loading">
+                        <div className="loading">
                             <div className="loader"></div>
                         </div> 
                     }

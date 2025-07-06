@@ -1,4 +1,8 @@
 header {
+    position: relative;
+}
+
+header > div {
     height: 2rem;
 
     display: flex;
@@ -8,8 +12,12 @@ header {
     flex-wrap: nowrap;
 }
 
-header input,
-header button {
+header > .loading > .loader {
+    scale: .5;
+}
+
+header > div input,
+header > div button {
     border-radius: .25rem;
     
     outline: none;
@@ -17,23 +25,23 @@ header button {
     background-color: #18171d;
     border: 3px solid #737278;
 
-    color: #ffffff;
+    color: #fff;
 
     transition: .5s;
 }
 
-header button:hover {
+header > div button:hover {
     scale: 1.1;
 }
 
-header > #add-folder {
+header > div > #add-folder {
     height: 100%;
     width: 90%;
 
     display: flex;
 }
 
-header > button {
+header > div > button {
     height: 2rem;
 
     border: none;
@@ -42,16 +50,16 @@ header > button {
     cursor: pointer;
 }
 
-header > button > svg {
+header > div > button > svg {
     width: 2rem;
     height: 2rem;
 }
 
-header > button > svg > path {
+header > div > button > svg > path {
     fill: #4239ab;
 }
 
-header > #add-folder > input {
+header > div > #add-folder > input {
     width: 90%;
     margin-right: 2.5%;
 
@@ -63,7 +71,7 @@ header > #add-folder > input {
     box-sizing: border-box;
 }
 
-header > #add-folder > button {
+header > div > #add-folder > button {
     font-size: 16px;
 
     padding: 0 1.5rem;
@@ -104,22 +112,30 @@ header > #add-folder > button {
     display: flex;
     justify-content: space-between;
     flex-direction: column;
-    
+
+    position: relative;
+
+    box-sizing: border-box;
+
     background-color: #18171d;
     
     padding: 1%;
     padding-right: 1% !important;
 }
 
+.folder > div {
+    transition: .5s;
+}
+
 .folder:not(:first-child) {
     margin-top: 1rem;
 }
 
-.folder > p {
+.folder > div > p {
     margin-bottom: 0;
 }
 
-.folder > div:first-child {
+.folder > div:not(:first-child) > div:first-child {
     width: 100%;
 
     display: flex;
@@ -134,25 +150,25 @@ header > #add-folder > button {
     transition: .5s;
 }
 
-.folder > div:first-child:hover {
+.folder > div > div:first-child:hover {
     color: #7f78c7;
 }
 
-.folder > div  p {
+.folder > div > div  p {
     margin: 0;
 
     height: 100%;
 }
 
-.folder > div > p:first-child {
+.folder > div > div > p:first-child {
     overflow-x: clip;
 }
 
-.folder > div > div {
+.folder > div > div:not(:first-child) > div {
     margin-top: 2%;
 }
 
-.folder > div > div > p {
+.folder > div > div > div > p {
     display: flex;
     align-items: center;
 }

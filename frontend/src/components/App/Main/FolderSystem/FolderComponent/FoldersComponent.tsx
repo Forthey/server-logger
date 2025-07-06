@@ -3,9 +3,8 @@ import { ChangeEvent, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 
 import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
-import ExtensionsComponent from "./ExtensionsComponent/ExtensionsComponent";
-import KeywordsComponent from "./KeywordsComponent/KeywordsComponent";
 import MainService from "../../../../../services/MainService";
+import AttributeComponent from "./AttributeComponent";
 import Arrow from "../../../../icons/Arrow";
 import "./FoldersComponent.css";
 
@@ -16,9 +15,12 @@ interface FolderComponentProp {
 
 
 function FolderComponent({ folder }: FolderComponentProp) {
-    const [settings, setSettings]    = useState<TrackingData | null>(null);
+    const [settings, setSettings]   = useState<TrackingData | null>(null);
+    const [isLoading, setLoading]   = useState<boolean>(false);
 
     useEffect(() => {
+        setLoading(true);
+
         MainService.Directory.get_tracking_directory(folder.id)
         .then((response) => {
             setSettings(response.data);    
@@ -29,32 +31,44 @@ function FolderComponent({ folder }: FolderComponentProp) {
                     return;
                 }
             }
+        }).finally(() => {
+            setLoading(false);
         });
     }, [folder.id, ]);
 
     const date = new Date(folder.created_at);
 
     return (
-        <div className="folder">
-            <div>
-                <p>{">"} { folder.path }</p>
-                
-                <div>
-                    <p>создан: { date.toLocaleTimeString() } { date.toLocaleDateString() }</p>
-                </div>
+        <div className="folder"> 
+            <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
+                <div className="loader"></div>
             </div>
-            <KeywordsComponent
-                folder={ folder }
-                settings={ settings }
-                
-                setSettings={ setSettings }
-            />
-            <ExtensionsComponent
-                folder={ folder }
-                settings={ settings }
-                
-                setSettings={ setSettings }
-            />
+            <div className={isLoading ? "blur" : ""}>
+                <div>
+                    <p>{">"} { folder.path }</p>
+                    
+                    <div>
+                        <p>создан: { date.toLocaleTimeString() } { date.toLocaleDateString() }</p>
+                    </div>
+                </div>
+                <AttributeComponent
+                    attribute="keywords"
+                    folder={ folder }
+                    settings={ settings }
+                    
+                    setLoading={ setLoading }
+                    setSettings={ setSettings }
+                />
+
+                <AttributeComponent
+                    attribute="file_extensions"
+                    folder={ folder }
+                    settings={ settings }
+                    
+                    setLoading={ setLoading }
+                    setSettings={ setSettings }
+                />
+            </div>
         </div>
     );
 }
@@ -73,6 +87,7 @@ interface Prop {
 
 export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelected }: Prop) {
     const [addError, setAddError]       = useState<string | null>(null);
+    const [isAddLoading, setAddLoading] = useState<boolean>(false);
     const [inputValue, setInputValue]   = useState<string>("");
 
     function handleInput(event: ChangeEvent<HTMLInputElement>) {
@@ -96,6 +111,8 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
             setAddError(null);
         }
 
+        setAddLoading(true);
+
         MainService.Directory.post_directory(
             { path: inputValue, server_id: serverId }
         ).then((response) => {
@@ -117,20 +134,29 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
 
             console.log(error);
             setGlobalError("Неизвестная ошибка...");
+        }).finally(() => {
+            setAddLoading(false);
         });
     }
-    
+
     return (
         <>
         <header>
-            <button onClick={ () => setSelected(null) }>
-                <Arrow/>
-            </button>
-            <div id="add-folder">
-                <input value={inputValue} onInput={handleInput}/>
-                <button onClick={() => postNewDir()}>
-                    Add
+            { isAddLoading && 
+                <div className="loading">
+                    <div className="loader"></div>
+                </div> 
+            }
+            <div style={isAddLoading ? { filter: "blur(2px)" } : {}}>
+                <button onClick={ () => setSelected(null) }>
+                    <Arrow/>
                 </button>
+                <div id="add-folder">
+                    <input value={inputValue} onInput={handleInput}/>
+                    <button onClick={() => postNewDir()}>
+                        Add
+                    </button>
+                </div>
             </div>
         </header>
         <div id="add-path-error">
