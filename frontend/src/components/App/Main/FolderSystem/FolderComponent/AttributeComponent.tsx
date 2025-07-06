@@ -94,12 +94,12 @@ function AttributeComponent({ attribute, folder, settings, setLoading, setSettin
             return;
         }
 
-        const localSettings = structuredClone(settings);
+        const localSettings = structuredClone(settings) as TrackingPatchData;
         localSettings[attribute].splice(index, 1);
         
         setLoading(true);
 
-        MainService.Directory.patch_tracking_directory(folder.id, settings)
+        MainService.Directory.patch_tracking_directory(folder.id, localSettings)
         .then(() => {
             setSettings({
                 directory_id: folder.id,
@@ -123,6 +123,7 @@ function AttributeComponent({ attribute, folder, settings, setLoading, setSettin
             { settings !== null && 
                 settings[attribute].map(
                     (attrValue: string, index: number) =>
+                    
                     <div key={index}>
                         <p>{ attrValue }</p>
                         <button onClick={() => { removeAttribute(index) }}>x</button>
