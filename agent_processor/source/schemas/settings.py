@@ -20,9 +20,5 @@ class SettingsWithMetadata(Settings):
     directory: Directory
 
 
-class SettingsAuditLog(BaseModel):
-    id: int
-    settings_id: int
-    operation: str
-    change_time: datetime
-
+class SettingsChangeInfo(BaseModel):
+    server_id: int

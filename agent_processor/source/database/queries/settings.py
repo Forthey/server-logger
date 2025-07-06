@@ -4,8 +4,8 @@ from sqlalchemy.orm import selectinload, joinedload
 
 from database.engine import async_session_factory
 from database.queries import BasicQueries
-from database.tables import SettingsORM, DirectoryORM, SettingsAuditLogORM
-from schemas import SettingsWithMetadata, Directory, SettingsAuditLog
+from database.tables import SettingsORM, DirectoryORM
+from schemas import SettingsWithMetadata, Directory
 
 
 class SettingsQueries:
@@ -40,7 +40,6 @@ class SettingsQueries:
             except DatabaseError as e:
                 print(f"Error trying get settings: {e}")
 
-
     @staticmethod
     async def get_directory_tracking_settings(directory_id: int) -> list[SettingsWithMetadata]:
         async with async_session_factory() as session:
@@ -74,7 +73,8 @@ class SettingsQueries:
                 print(f"Error trying get directory tracking settings: {e}")
 
     @staticmethod
-    async def get_tracking_directories(server_id: int | None, offset: int, limit: int) -> list[SettingsWithMetadata]:
+    async def get_tracking_directories(server_id: int | None, offset: int = 0, limit: int | None = None) -> list[
+        SettingsWithMetadata]:
         async with async_session_factory() as session:
             query = (
                 select(SettingsORM)
@@ -85,8 +85,10 @@ class SettingsQueries:
                 )
                 .order_by(SettingsORM.created_at.desc())
                 .offset(offset)
-                .limit(limit)
             )
+
+            if limit:
+                query = query.limit(limit)
 
             if server_id is not None:
                 query = query.join(SettingsORM.directory).where(DirectoryORM.server_id == server_id)
@@ -110,12 +112,3 @@ class SettingsQueries:
                 return settings
             except DatabaseError as e:
                 print(f"Error trying get tracking directories: {e}")
-
-    @staticmethod
-    async def get_audit_log_dump(last_id: int) -> list[SettingsAuditLog]:
-        return await BasicQueries.select(
-            SettingsAuditLogORM, SettingsAuditLog,
-            [SettingsAuditLogORM.id.asc()],
-            None, None, None,
-            SettingsAuditLogORM.id > last_id
-        )

@@ -19,7 +19,7 @@ class SettingsReceiver:
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
         self.async_lock = asyncio.Lock()
-        self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_missing)
+        self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_status)
 
     def __parse_new_settings(self, settings_list: list[SettingsAgent]):
         self.directories = {}
@@ -73,28 +73,20 @@ class SettingsReceiver:
             settings_list = [SettingsAgent.model_validate(_, from_attributes=True) for _ in response.settings]
             self.__parse_new_settings(settings_list)
 
-    async def __rename_directory_subscribe(self):
-        stub = agents_grpc.AgentsStub(self.channel)
-
-        response: pb.Directory
-        async for response in stub.RenameDirectorySubcribe(pb.DirectoriesSubscribeRequest()):
-            directory = DirectoryLight.model_validate(response, from_attributes=True)
-            self.__rename_directory(directory)
-
     async def send_file_dump(self, dump: FileDumpDTO):
         stub = agents_grpc.AgentsStub(self.channel)
 
         await stub.SendFileDump(pb.FileDump(**dump.model_dump()))
 
-    async def notify_directory_missing(self, directory: DirectoryLight):
+    async def notify_directory_status(self, directory_id: int, is_missing: bool):
         stub = agents_grpc.AgentsStub(self.channel)
 
-        await stub.NotifyDirectoryMissing(pb.Directory(**directory.model_dump()))
+        await stub.NotifyDirectoryStatus(pb.DirectoryStatus(
+            id=directory_id,
+            is_missing=is_missing
+        ))
 
     async def run(self):
         async with insecure_channel(self.url) as self.channel:
             await self.__declare_existence()
-            await asyncio.gather(
-                self.__rename_directory_subscribe(),
-                self.__add_settings_subscribe()
-            )
+            await self.__add_settings_subscribe()

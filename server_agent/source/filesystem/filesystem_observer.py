@@ -1,3 +1,4 @@
+import asyncio
 import os
 import threading
 from typing import Callable, Coroutine
@@ -12,9 +13,9 @@ from schemas.agent import FileDumpDTO
 
 class FileSystemObserver:
     def __init__(self, send_dump_func: Callable[[FileDumpDTO], Coroutine],
-                 notify_directory_missing_func: Callable[[DirectoryLight], Coroutine]):
+                 notify_directory_status_func: Callable[[int, bool], Coroutine]):
         self.send_dump_func = send_dump_func
-        self.notify_directory_missing_func = notify_directory_missing_func
+        self.notify_directory_status_func = notify_directory_status_func
 
         self.observer = Observer()
         self.observer.start()
@@ -27,8 +28,18 @@ class FileSystemObserver:
         for directory in directories:
             if not os.path.isdir(f"logs/{directory.path}"):
                 logger.warn(f"Directory {directory.path} not found")
-                self.notify_directory_missing_func(directory)
+
+                asyncio.run_coroutine_threadsafe(
+                    self.notify_directory_status_func(directory.id, True),
+                    asyncio.get_event_loop()
+                )
                 continue
+
+            asyncio.run_coroutine_threadsafe(
+                self.notify_directory_status_func(directory.id, False),
+                asyncio.get_event_loop()
+            )
+
             for settings in directory.settings.values():
                 print(settings)
                 event_handler = DirectoryObserver(self.lock, self.send_dump_func, directory, settings)
@@ -36,4 +47,4 @@ class FileSystemObserver:
         try:
             self.observer.start()
         except FileNotFoundError as e:
-            logger.error("Unexpected behaviour")
+            logger.error(f"Unexpected behaviour: {e}")
