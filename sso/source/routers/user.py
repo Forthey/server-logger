@@ -54,8 +54,15 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
 
 
 @router.post("/register")
-async def register_user(user: UserAddDTO, response: Response) -> Token:
+async def register_user(user: UserAddDTO, current_user: AuthUser, response: Response) -> Token:
+    if not (current_user.is_superuser and current_user.is_active):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User is not superuser or active",
+        )
+
     error = password_validator(user.password)
+
     if error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
