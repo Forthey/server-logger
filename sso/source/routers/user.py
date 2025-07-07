@@ -1,4 +1,3 @@
-import re
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, status, Response, Cookie, Depends
@@ -23,6 +22,17 @@ async def get_user_info(user: AuthUser) -> UserSecureDTO:
     return user
 
 
+@router.get("/all")
+async def get_users_info(user: AuthUser) -> tuple[UserSecureDTO]:
+    if not user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a superuser"
+        )
+
+    return await user_service.get_all()
+
+
 @router.post("/login")
 async def login_user(user: UserLoginDTO, response: Response) -> Token:
     tokens: Token = await user_service.login(user.email, user.password)
@@ -44,8 +54,15 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
 
 
 @router.post("/register")
-async def register_user(user: UserAddDTO, response: Response) -> Token:
+async def register_user(user: UserAddDTO, current_user: AuthUser, response: Response) -> Token:
+    if not (current_user.is_superuser and current_user.is_active):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User is not superuser or active",
+        )
+
     error = password_validator(user.password)
+
     if error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -83,9 +100,29 @@ async def logout_user(refresh_token: Annotated[str, Cookie()], response: Respons
     response.delete_cookie("refresh_token", samesite="none", httponly=True, secure=True)
 
 
+@router.patch("/change_status/{id}")
+async def change_user_status(id: int, user: AuthUser) -> int:
+    if not user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a superuser"
+        )
+    
+    if not (await user_service.change_user_active_status(id)):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User {id} not found",
+        )
+
+    return 0
+
+
 @router.patch("/refresh")
 async def refresh_user_token(refresh_token: Annotated[str, Cookie()], response: Response) -> Token:
+    # TODO добавить проверку на is_active у пользователя и обработать None
+
     tokens = await user_service.refresh(refresh_token)
+
     response.set_cookie("refresh_token", tokens.refresh_token,
                         max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000, httponly=True)
 
