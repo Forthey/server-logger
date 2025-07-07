@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 
 from database.queries import ServerQueries
 from exceptions import HTTPNotFoundException, HTTPUnprocessableEntityException
-from models.check_user_auth import AuthUser, AuthSuperuser
+from models.check_user_auth import AuthUser, AuthSuperUser
 from schemas import Server
 
 router = APIRouter(
@@ -27,7 +27,7 @@ async def get_server(user: AuthUser, server_id: int) -> Server:
 
 
 @router.delete("/{server_id}")
-async def delete_server(user: AuthSuperuser, server_id: int) -> Server:
+async def delete_server(user: AuthSuperUser, server_id: int) -> Server:
     server = await ServerQueries.delete_server(server_id)
     if server is None:
         raise HTTPUnprocessableEntityException(

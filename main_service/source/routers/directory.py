@@ -2,7 +2,7 @@ from fastapi import APIRouter, BackgroundTasks
 
 from database.queries import DirectoryQueries, EventQueries, SettingsQueries, ServerQueries
 from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
-from models.check_user_auth import AuthUser, AuthSuperuser
+from models.check_user_auth import AuthUser, AuthSuperUser
 from rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 from schemas import DirectoryAdd, Directory, Event, SettingsAdd, Settings, SettingsUpdate, Server, DirectoryUpdate, \
     SettingsWithMetadata, SettingsLight
@@ -46,7 +46,7 @@ async def update_directory(user: AuthUser, directory_id: int, directory: Directo
 
 
 @router.delete("/{directory_id}")
-async def delete_directory(user: AuthSuperuser, directory_id: int, background_tasks: BackgroundTasks) -> Directory:
+async def delete_directory(user: AuthSuperUser, directory_id: int, background_tasks: BackgroundTasks) -> Directory:
     directory = await DirectoryQueries.delete_directory(directory_id)
     if directory is None:
         raise HTTPNotFoundException(
