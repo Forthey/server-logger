@@ -16,7 +16,7 @@ body {
 }
 
 body * {
-    font-family: "Gitlab Sans";
+    font-family: "Gitlab Sans", 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
 }
 
 .custom-scrollbar {

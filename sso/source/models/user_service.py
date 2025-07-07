@@ -51,7 +51,7 @@ class UserService:
         
         return user
 
-    async def get_all(self) -> tuple[UserSecureDTO]:
+    async def get_all(self) -> list[UserSecureDTO]:
         return await users_db.get_users()
     
     async def change_user_active_status(self, id: int) -> bool:

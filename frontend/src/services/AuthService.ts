@@ -27,6 +27,14 @@ export default class AuthService {
         return AuthService.auth.get<IUser>("/me");
     }
 
+    static async all(): Promise<AxiosResponse<IUser[]>> {
+        return AuthService.auth.get<IUser[]>("/all");
+    }
+
+    static async change_status(id: number) {
+        return AuthService.auth.patch(`/change_status/${id}`);
+    }
+
     static async refresh(): Promise<AxiosResponse<AuthResponse>> {
         return AuthService.auth.patch<AuthResponse>("/refresh");
     }

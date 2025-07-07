@@ -1,18 +1,13 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import ValidField from "./ValidFiled";
-import { context } from "../../index";
 import { validate_email, validate_password } from "../../utils/validation";
+import ValidField from "../ValidField/ValidFiled";
+import InputData from "../ValidField/InputData";
+import { context } from "../../index";
 import LogoModel from "./LogoModel";
 import "../Animation/Animation.css";
 import "./Auth.css";
-
-
-export interface InputData {
-    content:    string
-    isValid:    boolean
-}
 
 
 export default function Auth() {

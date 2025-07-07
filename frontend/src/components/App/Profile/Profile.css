@@ -17,7 +17,8 @@
     border-top: 10px solid #4239ab;
 }
 
-#profile > h3 {
+#profile > h3,
+#profile > p {
     margin-top: 0;
 }
 

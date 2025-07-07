@@ -23,7 +23,7 @@ async def get_user_info(user: AuthUser) -> UserSecureDTO:
 
 
 @router.get("/all")
-async def get_users_info(user: AuthUser) -> tuple[UserSecureDTO]:
+async def get_users_info(user: AuthUser) -> list[UserSecureDTO]:
     if not user.is_superuser:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -54,7 +54,7 @@ async def login_user(user: UserLoginDTO, response: Response) -> Token:
 
 
 @router.post("/register")
-async def register_user(user: UserAddDTO, current_user: AuthUser, response: Response) -> Token:
+async def register_user(user: UserAddDTO, current_user: AuthUser) -> int:
     if not (current_user.is_superuser and current_user.is_active):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -77,21 +77,14 @@ async def register_user(user: UserAddDTO, current_user: AuthUser, response: Resp
         )
 
     user_id = await user_db.add_user(user)
+
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="User already exists",
         )
 
-    try:
-        tokens = await login_user(user, response)
-    except HTTPException:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="We are experiencing difficulties logging you in. Please try logging in yourself via /login.",
-        )
-
-    return tokens
+    return 0
 
 
 @router.delete("/logout")
