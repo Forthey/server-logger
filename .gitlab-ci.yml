@@ -110,10 +110,6 @@ build_frontend:
 deploy_job:
   stage: deploy
   image: docker:28.3.0
-  variables:
-    DOCKER_HOST: "tcp://localhost:2376"     
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_CERT_PATH: "/certs"
   before_script:
     - cp .env.example .env
     - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
