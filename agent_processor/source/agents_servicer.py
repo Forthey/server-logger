@@ -131,11 +131,11 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                         file_extensions=settings.file_extensions
                     ))
 
-                    yield response
+                yield response
 
-                    await self.queue_manager.subscribe(
-                        f"settings_changes_server_{agent_connection.server.id}"
-                    )
+                await self.queue_manager.subscribe(
+                    f"settings_changes_server_{agent_connection.server.id}"
+                )
         except AioRpcError:
             logger.warning(f"Agent with ip = {context.peer()} aborted connection")
         except Exception as e:

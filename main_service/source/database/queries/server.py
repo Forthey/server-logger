@@ -1,4 +1,5 @@
-from sqlalchemy import select
+from sqlalchemy import select, delete
+from sqlalchemy.exc import DatabaseError
 
 from database.engine import async_session_factory
 from database.queries import BasicQueries
@@ -39,3 +40,29 @@ class ServerQueries:
             result = (await session.execute(query)).scalar_one_or_none()
 
             return result
+
+    @staticmethod
+    async def delete_server(server_id: int) -> Server | None:
+        async with async_session_factory() as session:
+            try:
+                query = (
+                    select(ServerORM)
+                    .where(ServerORM.id == server_id)
+                )
+
+                server_orm = (await session.execute(query)).scalar_one_or_none()
+                if server_orm is None or server_orm.is_active:
+                    return None
+
+                query = (
+                    delete(ServerORM)
+                    .where(ServerORM.id == server_id)
+                )
+                await session.execute(query)
+
+                server = Server.model_validate(server_orm, from_attributes=True)
+
+                await session.commit()
+                return server
+            except DatabaseError as e:
+                print(f"Error trying to delete server {server_id}: {e}")

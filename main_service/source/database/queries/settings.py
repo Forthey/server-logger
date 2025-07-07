@@ -3,9 +3,10 @@ from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import selectinload
 
 from database.engine import async_session_factory, AsyncSession
+from database.queries import BasicQueries
 from database.tables import SettingsORM, KeywordORM, FileExtensionORM, DirectoryORM
 from database.tables.association_tables import KeywordsSettingsORM, ExtensionsSettingsORM
-from schemas import SettingsAdd, Settings, SettingsUpdate, SettingsWithMetadata
+from schemas import SettingsAdd, Settings, SettingsUpdate, SettingsWithMetadata, SettingsLight
 
 
 class SettingsQueries:
@@ -84,7 +85,13 @@ class SettingsQueries:
                     values=settings.file_extensions
                 )
 
-                added_settings = Settings.model_validate(settings_orm, from_attributes=True)
+                added_settings = Settings(
+                    id=settings_orm.id,
+                    directory_id=settings_orm.directory_id,
+                    keywords=settings.keywords,
+                    file_extensions=settings.file_extensions,
+                    created_at=settings_orm.created_at,
+                )
 
                 await session.commit()
 
@@ -136,13 +143,15 @@ class SettingsQueries:
                 print(f"Error trying get tracking directories: {e}")
 
     @staticmethod
-    async def update_tracking_settings(user_id: int, directory_id: int, settings: SettingsUpdate) -> Settings | None:
+    async def update_tracking_settings(user_id: int, directory_id: int, settings: SettingsUpdate) -> SettingsLight | None:
         async with async_session_factory() as session:
 
             query = (
                 select(SettingsORM)
-                .where(SettingsORM.directory_id == directory_id)
-                .where(SettingsORM.user_id == user_id)
+                .where(and_(
+                    SettingsORM.directory_id == directory_id,
+                    SettingsORM.user_id == user_id
+                ))
             )
 
             try:
@@ -184,9 +193,16 @@ class SettingsQueries:
                     ):
                         return None
 
-                updated_settings = Settings.model_validate(settings_orm, from_attributes=True)
+                updated_settings = SettingsLight.model_validate(settings_orm, from_attributes=True)
 
                 await session.commit()
                 return updated_settings
             except DatabaseError as e:
                 print(f"Error trying update tracking directories: {e}")
+
+    @staticmethod
+    async def stop_tracking_directory(user_id: int, directory_id: int) -> SettingsLight | None:
+        return await BasicQueries.delete(SettingsORM, SettingsLight, and_(
+            SettingsORM.directory_id == directory_id,
+            SettingsORM.user_id == user_id
+        ))

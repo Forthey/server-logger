@@ -16,7 +16,6 @@ class DirectoryORM(Base):
     created_at: Mapped[CreateDate]
 
     server: Mapped["ServerORM"] = relationship(back_populates="directories")
-    settings: Mapped[list["SettingsORM"]] = relationship(cascade="all, delete-orphan")
-    events: Mapped[list["EventORM"]] = relationship(cascade="all, delete-orphan")
+    settings: Mapped[list["SettingsORM"]] = relationship(back_populates="directory")
 
     __table_args__ = (UniqueConstraint("server_id", "path", name="unique_directories_by_server"),)

@@ -1,3 +1,6 @@
+from sqlalchemy import delete
+
+from database.engine import async_session_factory
 from database.queries import BasicQueries
 from database.tables import DirectoryORM
 from schemas import Directory, DirectoryAdd, DirectoryUpdate
@@ -36,3 +39,7 @@ class DirectoryQueries:
         )
 
         return result[0] if result else None
+
+    @staticmethod
+    async def delete_directory(directory_id: int) -> Directory | None:
+        return await BasicQueries.delete(DirectoryORM, Directory, DirectoryORM.id == directory_id)

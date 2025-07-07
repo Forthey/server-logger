@@ -31,3 +31,10 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> Use
 
 
 AuthUser = Annotated[UserSecureDTO, Depends(get_current_user)]
+
+
+def check_if_superuser(user: AuthUser) -> bool:
+    return user.is_superuser
+
+
+AuthSuperuser = Annotated[AuthUser, Depends(check_if_superuser)]
