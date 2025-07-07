@@ -123,6 +123,33 @@ header > div > #add-folder > button {
     padding-right: 1% !important;
 }
 
+.folder > button {
+    position: absolute;
+
+    outline: 0;
+    background: 0;
+    border: 2px solid #737278;
+
+    font-weight: bold;
+
+    top: .5rem;
+    right: 1rem;
+
+    color: #ab3939;
+
+    padding: .25rem .5rem;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+.folder > button:hover {
+    border-color: #ab3939;
+
+    background-color: #3f1515;
+}
+
 .folder > div {
     transition: .5s;
 }

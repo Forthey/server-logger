@@ -12,11 +12,12 @@ import "./FoldersComponent.css";
 interface FolderComponentProp {
     folder: Directory
 
-    setSelectedDir: (dir: Directory) => void
+    setSelectedDir: (dir: Directory)    =>  void
+    setAcceptDel:   (dir: Directory)    =>  void
 }
 
 
-function FolderComponent({ folder, setSelectedDir }: FolderComponentProp) {
+function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderComponentProp) {
     const [settings, setSettings]   = useState<TrackingData | null>(null);
     const [isLoading, setLoading]   = useState<boolean>(false);
 
@@ -42,6 +43,7 @@ function FolderComponent({ folder, setSelectedDir }: FolderComponentProp) {
 
     return (
         <div className="folder"> 
+            <button onClick={() => setAcceptDel(folder)}>X</button>
             <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
                 <div className="loader"></div>
             </div>
@@ -81,14 +83,17 @@ interface Prop {
     limit:          number
     folders:        Directory[]
 
-    setGlobalError: (value:     string)         => void
-    setFolders:     (folders:   Directory[])    => void
-    setSelected:    (server:    null)           => void
-    setSelectedDir: (dir:       Directory)      => void
+    setGlobalError: (value:     string)         =>  void
+    setFolders:     (folders:   Directory[])    =>  void
+    setSelected:    (server:    null)           =>  void
+    setSelectedDir: (dir:       Directory)      =>  void
+    setAcceptDel:   (dir:       Directory)      =>  void
 }
 
 
-export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelectedDir, setSelected }: Prop) {
+export default function FoldersComponent(
+    { folders, limit, serverId, setGlobalError, setFolders, setSelectedDir, setSelected, setAcceptDel }: Prop
+) {
     const [addError, setAddError]       = useState<string | null>(null);
     const [isAddLoading, setAddLoading] = useState<boolean>(false);
     const [inputValue, setInputValue]   = useState<string>("");
@@ -173,6 +178,7 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
                     key={ folder.id }
                     folder={ folder }
                     setSelectedDir={ setSelectedDir }
+                    setAcceptDel={ setAcceptDel }
                 />) 
             }
         </div>

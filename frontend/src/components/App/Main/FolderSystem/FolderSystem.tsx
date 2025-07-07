@@ -20,6 +20,7 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders]         = useState<Directory[]>([]);
     const [selectedDir, setSelectedDir] = useState<Directory | null>(null);
+    const [acceptDelete, setAcceptDel]  = useState<Directory | null>(null);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
@@ -30,10 +31,48 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
         });
     }
 
+    function deleteDirectory() {
+        if (acceptDelete === null) {
+            return;
+        }
+
+        MainService.Directory.delete_directory(acceptDelete.id)
+        .then(() => {
+            setFolders(folders.filter((value) => value.id !== acceptDelete.id));
+        })
+        .catch((exception) => {
+            console.log(exception);
+            setGlobalError("Ошибка при удалении директории...");
+        })
+        .finally(() => {
+            setAcceptDel(null);
+        });
+    }
+
     const limit = 5;
 
     const MainRender = (
-        <div id="folder-system">
+        <>
+        { acceptDelete &&
+            <div id="delete-div">
+                <div>
+                    <div>
+                        <h3>Вы точно хотите удалить директорию?</h3>
+                        <p>"{ acceptDelete.path }"</p>
+                        <p>Восстановить её логи в базе данных будет <p
+                            style={ {color: "#cf6262"} }>НЕВОЗМОЖНО!
+                            </p>
+                        </p>
+                    </div>
+                    <div>
+                        <button onClick={deleteDirectory}>УДАЛИТЬ</button>
+                        <button onClick={() => { setAcceptDel(null) }}>Отменить</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div id="folder-system" className={acceptDelete ? "blur" : ""}>
             { globalError === null ?
                 <FoldersComponent
                     serverId={ selectedServer.id }
@@ -43,6 +82,7 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
                     setFolders={ setFolders }
                     setSelected={ setSelectedServer }
                     setSelectedDir={ setSelectedDir }
+                    setAcceptDel={ setAcceptDel }
                 />
             :
                 <div id="folder-system-error">
@@ -51,6 +91,7 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
                 </div>
             }
         </div>
+        </>
     );
     
     return (

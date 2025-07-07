@@ -93,11 +93,3 @@
 .server-disabled > svg {
     cursor: none;
 }
-
-.icon-disabled {
-    cursor: default !important;
-}
-
-.icon-disabled > path {
-    fill: grey !important;
-}
