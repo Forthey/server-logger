@@ -1,7 +1,7 @@
 from typing import TypeVar
 
 from pydantic import BaseModel
-from sqlalchemy import UnaryExpression, ColumnElement, select, insert, update, exists
+from sqlalchemy import UnaryExpression, ColumnElement, select, insert, update, exists, delete
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import QueryableAttribute, selectinload, Mapped
 
@@ -137,6 +137,26 @@ class BasicQueries:
                 return result_schema if len(result) > 0 else None
             except DatabaseError as e:
                 print(f"Error during database 'update': {e.args[1:]}")
+                return None
+
+    @staticmethod
+    async def delete(table: type[Table], schema: type[Schema], *where: ColumnElement[bool]):
+        async with async_session_factory() as session:
+            query = (
+                delete(table)
+                .where(*where)
+                .returning(table)
+            )
+
+            try:
+                result = (await session.execute(query)).scalar_one_or_none()
+
+                result_schema = schema.model_validate(result, from_attributes=True) if result else None
+
+                await session.commit()
+                return result_schema
+            except DatabaseError as e:
+                print(f"Error during database 'delete': {e.args[1:]}")
                 return None
 
     @staticmethod

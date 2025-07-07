@@ -20,17 +20,13 @@ class DeclareExistenceResponse(_message.Message):
     access_granted: bool
     def __init__(self, access_granted: bool = ...) -> None: ...
 
-class DirectoriesSubscribeRequest(_message.Message):
-    __slots__ = ()
-    def __init__(self) -> None: ...
-
-class Directory(_message.Message):
-    __slots__ = ("directory_id", "path")
-    DIRECTORY_ID_FIELD_NUMBER: _ClassVar[int]
-    PATH_FIELD_NUMBER: _ClassVar[int]
-    directory_id: int
-    path: str
-    def __init__(self, directory_id: _Optional[int] = ..., path: _Optional[str] = ...) -> None: ...
+class DirectoryStatus(_message.Message):
+    __slots__ = ("id", "is_missing")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    IS_MISSING_FIELD_NUMBER: _ClassVar[int]
+    id: int
+    is_missing: bool
+    def __init__(self, id: _Optional[int] = ..., is_missing: bool = ...) -> None: ...
 
 class SettingsSubscribeRequest(_message.Message):
     __slots__ = ()
@@ -55,12 +51,6 @@ class Settings(_message.Message):
     keywords: _containers.RepeatedScalarFieldContainer[str]
     file_extensions: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, id: _Optional[int] = ..., directory_id: _Optional[int] = ..., directory_path: _Optional[str] = ..., keywords: _Optional[_Iterable[str]] = ..., file_extensions: _Optional[_Iterable[str]] = ...) -> None: ...
-
-class NotifyDirectoryMissingRequest(_message.Message):
-    __slots__ = ("directory",)
-    DIRECTORY_FIELD_NUMBER: _ClassVar[int]
-    directory: Directory
-    def __init__(self, directory: _Optional[_Union[Directory, _Mapping]] = ...) -> None: ...
 
 class EmptyMessage(_message.Message):
     __slots__ = ()

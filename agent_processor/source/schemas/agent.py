@@ -8,10 +8,10 @@ class InitialRequestDTO(BaseModel):
 
 class SettingsAgentDTO(BaseModel):
     id: int
-    directory_id: int
-    directory_path: str
-    keywords: list[str]
-    file_extensions: list[str]
+    directory_id: int | None
+    directory_path: str | None
+    keywords: list[str] | None
+    file_extensions: list[str] | None
     operation: str
 
 

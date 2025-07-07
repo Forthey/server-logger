@@ -31,3 +31,15 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> Use
 
 
 AuthUser = Annotated[UserSecureDTO, Depends(get_current_user)]
+
+
+def get_current_superuser(user: AuthUser) -> UserSecureDTO:
+    if not user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions",
+        )
+    return user
+
+
+AuthSuperUser = Annotated[UserSecureDTO, Depends(get_current_superuser)]

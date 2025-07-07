@@ -31,3 +31,10 @@ class ServerQueries:
             ServerORM.id == server_id,
             is_active=True
         )
+
+    @staticmethod
+    async def make_all_inactive() -> None:
+        await BasicQueries.update(
+            ServerORM, ServerORM.id,
+            is_active=False
+        )

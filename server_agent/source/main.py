@@ -15,4 +15,4 @@ if __name__ == "__main__":
             break
         except Exception as e:
             logger.error(e)
-            time.sleep(3)
+            time.sleep(5)

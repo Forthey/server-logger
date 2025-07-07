@@ -39,19 +39,14 @@ class AgentsStub(object):
                 request_serializer=agents__pb2.DeclareExistenceRequest.SerializeToString,
                 response_deserializer=agents__pb2.DeclareExistenceResponse.FromString,
                 _registered_method=True)
-        self.RenameDirectorySubcribe = channel.unary_stream(
-                '/logger.Agents/RenameDirectorySubcribe',
-                request_serializer=agents__pb2.DirectoriesSubscribeRequest.SerializeToString,
-                response_deserializer=agents__pb2.Directory.FromString,
-                _registered_method=True)
         self.AddSettingsSubscribe = channel.unary_stream(
                 '/logger.Agents/AddSettingsSubscribe',
                 request_serializer=agents__pb2.SettingsSubscribeRequest.SerializeToString,
                 response_deserializer=agents__pb2.SettingsList.FromString,
                 _registered_method=True)
-        self.NotifyDirectoryMissing = channel.unary_unary(
-                '/logger.Agents/NotifyDirectoryMissing',
-                request_serializer=agents__pb2.Directory.SerializeToString,
+        self.NotifyDirectoryStatus = channel.unary_unary(
+                '/logger.Agents/NotifyDirectoryStatus',
+                request_serializer=agents__pb2.DirectoryStatus.SerializeToString,
                 response_deserializer=agents__pb2.EmptyMessage.FromString,
                 _registered_method=True)
         self.SendFileDump = channel.unary_unary(
@@ -70,19 +65,13 @@ class AgentsServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def RenameDirectorySubcribe(self, request, context):
-        """Missing associated documentation comment in .proto file."""
-        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
-        context.set_details('Method not implemented!')
-        raise NotImplementedError('Method not implemented!')
-
     def AddSettingsSubscribe(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def NotifyDirectoryMissing(self, request, context):
+    def NotifyDirectoryStatus(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -102,19 +91,14 @@ def add_AgentsServicer_to_server(servicer, server):
                     request_deserializer=agents__pb2.DeclareExistenceRequest.FromString,
                     response_serializer=agents__pb2.DeclareExistenceResponse.SerializeToString,
             ),
-            'RenameDirectorySubcribe': grpc.unary_stream_rpc_method_handler(
-                    servicer.RenameDirectorySubcribe,
-                    request_deserializer=agents__pb2.DirectoriesSubscribeRequest.FromString,
-                    response_serializer=agents__pb2.Directory.SerializeToString,
-            ),
             'AddSettingsSubscribe': grpc.unary_stream_rpc_method_handler(
                     servicer.AddSettingsSubscribe,
                     request_deserializer=agents__pb2.SettingsSubscribeRequest.FromString,
                     response_serializer=agents__pb2.SettingsList.SerializeToString,
             ),
-            'NotifyDirectoryMissing': grpc.unary_unary_rpc_method_handler(
-                    servicer.NotifyDirectoryMissing,
-                    request_deserializer=agents__pb2.Directory.FromString,
+            'NotifyDirectoryStatus': grpc.unary_unary_rpc_method_handler(
+                    servicer.NotifyDirectoryStatus,
+                    request_deserializer=agents__pb2.DirectoryStatus.FromString,
                     response_serializer=agents__pb2.EmptyMessage.SerializeToString,
             ),
             'SendFileDump': grpc.unary_unary_rpc_method_handler(
@@ -161,33 +145,6 @@ class Agents(object):
             _registered_method=True)
 
     @staticmethod
-    def RenameDirectorySubcribe(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
-        return grpc.experimental.unary_stream(
-            request,
-            target,
-            '/logger.Agents/RenameDirectorySubcribe',
-            agents__pb2.DirectoriesSubscribeRequest.SerializeToString,
-            agents__pb2.Directory.FromString,
-            options,
-            channel_credentials,
-            insecure,
-            call_credentials,
-            compression,
-            wait_for_ready,
-            timeout,
-            metadata,
-            _registered_method=True)
-
-    @staticmethod
     def AddSettingsSubscribe(request,
             target,
             options=(),
@@ -215,7 +172,7 @@ class Agents(object):
             _registered_method=True)
 
     @staticmethod
-    def NotifyDirectoryMissing(request,
+    def NotifyDirectoryStatus(request,
             target,
             options=(),
             channel_credentials=None,
@@ -228,8 +185,8 @@ class Agents(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/logger.Agents/NotifyDirectoryMissing',
-            agents__pb2.Directory.SerializeToString,
+            '/logger.Agents/NotifyDirectoryStatus',
+            agents__pb2.DirectoryStatus.SerializeToString,
             agents__pb2.EmptyMessage.FromString,
             options,
             channel_credentials,

@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from new_types import DirectoryStatusEnum
+
 
 class DirectoryAdd(BaseModel):
     path: str
@@ -10,6 +12,7 @@ class DirectoryAdd(BaseModel):
 
 class Directory(DirectoryAdd):
     id: int
+    status: DirectoryStatusEnum
     created_at: datetime
 
 

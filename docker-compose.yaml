@@ -135,6 +135,16 @@ services:
   #     sso_db:
   #       condition: service_healthy
 
+  rabbitmq:
+    container_name: ${RABBITMQ_HOST}
+    image: rabbitmq:management-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}       
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}    
+      - RABBITMQ_DEFAULT_VHOST=/  
+    ports:
+      - "${RABBITMQ_WEBUI_PORT}:15672"
+        
   adminer:
     container_name: adminer
     image: adminer

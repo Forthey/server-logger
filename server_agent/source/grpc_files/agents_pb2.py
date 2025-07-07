@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0c\x61gents.proto\x12\x06logger\">\n\x17\x44\x65\x63lareExistenceRequest\x12\x12\n\nsecret_key\x18\x01 \x01(\t\x12\x0f\n\x07\x66\x61ke_ip\x18\x02 \x01(\t\"2\n\x18\x44\x65\x63lareExistenceResponse\x12\x16\n\x0e\x61\x63\x63\x65ss_granted\x18\x01 \x01(\x08\"\x1d\n\x1b\x44irectoriesSubscribeRequest\"/\n\tDirectory\x12\x14\n\x0c\x64irectory_id\x18\x01 \x01(\x03\x12\x0c\n\x04path\x18\x02 \x01(\t\"\x1a\n\x18SettingsSubscribeRequest\"2\n\x0cSettingsList\x12\"\n\x08settings\x18\x01 \x03(\x0b\x32\x10.logger.Settings\"o\n\x08Settings\x12\n\n\x02id\x18\x01 \x01(\x03\x12\x14\n\x0c\x64irectory_id\x18\x02 \x01(\x03\x12\x16\n\x0e\x64irectory_path\x18\x03 \x01(\t\x12\x10\n\x08keywords\x18\x04 \x03(\t\x12\x17\n\x0f\x66ile_extensions\x18\x05 \x03(\t\"E\n\x1dNotifyDirectoryMissingRequest\x12$\n\tdirectory\x18\x01 \x01(\x0b\x32\x11.logger.Directory\"\x0e\n\x0c\x45mptyMessage\"[\n\x08\x46ileDump\x12\x14\n\x0c\x64irectory_id\x18\x01 \x01(\x03\x12\x10\n\x08\x66ilename\x18\x02 \x01(\t\x12\x19\n\x11\x62\x65gin_line_number\x18\x03 \x01(\x03\x12\x0c\n\x04\x64ump\x18\x04 \x03(\t2\x81\x03\n\x06\x41gents\x12U\n\x10\x44\x65\x63lareExistence\x12\x1f.logger.DeclareExistenceRequest\x1a .logger.DeclareExistenceResponse\x12S\n\x17RenameDirectorySubcribe\x12#.logger.DirectoriesSubscribeRequest\x1a\x11.logger.Directory0\x01\x12P\n\x14\x41\x64\x64SettingsSubscribe\x12 .logger.SettingsSubscribeRequest\x1a\x14.logger.SettingsList0\x01\x12\x41\n\x16NotifyDirectoryMissing\x12\x11.logger.Directory\x1a\x14.logger.EmptyMessage\x12\x36\n\x0cSendFileDump\x12\x10.logger.FileDump\x1a\x14.logger.EmptyMessageb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0c\x61gents.proto\x12\x06logger\">\n\x17\x44\x65\x63lareExistenceRequest\x12\x12\n\nsecret_key\x18\x01 \x01(\t\x12\x0f\n\x07\x66\x61ke_ip\x18\x02 \x01(\t\"2\n\x18\x44\x65\x63lareExistenceResponse\x12\x16\n\x0e\x61\x63\x63\x65ss_granted\x18\x01 \x01(\x08\"1\n\x0f\x44irectoryStatus\x12\n\n\x02id\x18\x01 \x01(\x03\x12\x12\n\nis_missing\x18\x02 \x01(\x08\"\x1a\n\x18SettingsSubscribeRequest\"2\n\x0cSettingsList\x12\"\n\x08settings\x18\x01 \x03(\x0b\x32\x10.logger.Settings\"o\n\x08Settings\x12\n\n\x02id\x18\x01 \x01(\x03\x12\x14\n\x0c\x64irectory_id\x18\x02 \x01(\x03\x12\x16\n\x0e\x64irectory_path\x18\x03 \x01(\t\x12\x10\n\x08keywords\x18\x04 \x03(\t\x12\x17\n\x0f\x66ile_extensions\x18\x05 \x03(\t\"\x0e\n\x0c\x45mptyMessage\"[\n\x08\x46ileDump\x12\x14\n\x0c\x64irectory_id\x18\x01 \x01(\x03\x12\x10\n\x08\x66ilename\x18\x02 \x01(\t\x12\x19\n\x11\x62\x65gin_line_number\x18\x03 \x01(\x03\x12\x0c\n\x04\x64ump\x18\x04 \x03(\t2\xb1\x02\n\x06\x41gents\x12U\n\x10\x44\x65\x63lareExistence\x12\x1f.logger.DeclareExistenceRequest\x1a .logger.DeclareExistenceResponse\x12P\n\x14\x41\x64\x64SettingsSubscribe\x12 .logger.SettingsSubscribeRequest\x1a\x14.logger.SettingsList0\x01\x12\x46\n\x15NotifyDirectoryStatus\x12\x17.logger.DirectoryStatus\x1a\x14.logger.EmptyMessage\x12\x36\n\x0cSendFileDump\x12\x10.logger.FileDump\x1a\x14.logger.EmptyMessageb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,22 +35,18 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_DECLAREEXISTENCEREQUEST']._serialized_end=86
   _globals['_DECLAREEXISTENCERESPONSE']._serialized_start=88
   _globals['_DECLAREEXISTENCERESPONSE']._serialized_end=138
-  _globals['_DIRECTORIESSUBSCRIBEREQUEST']._serialized_start=140
-  _globals['_DIRECTORIESSUBSCRIBEREQUEST']._serialized_end=169
-  _globals['_DIRECTORY']._serialized_start=171
-  _globals['_DIRECTORY']._serialized_end=218
-  _globals['_SETTINGSSUBSCRIBEREQUEST']._serialized_start=220
-  _globals['_SETTINGSSUBSCRIBEREQUEST']._serialized_end=246
-  _globals['_SETTINGSLIST']._serialized_start=248
-  _globals['_SETTINGSLIST']._serialized_end=298
-  _globals['_SETTINGS']._serialized_start=300
-  _globals['_SETTINGS']._serialized_end=411
-  _globals['_NOTIFYDIRECTORYMISSINGREQUEST']._serialized_start=413
-  _globals['_NOTIFYDIRECTORYMISSINGREQUEST']._serialized_end=482
-  _globals['_EMPTYMESSAGE']._serialized_start=484
-  _globals['_EMPTYMESSAGE']._serialized_end=498
-  _globals['_FILEDUMP']._serialized_start=500
-  _globals['_FILEDUMP']._serialized_end=591
-  _globals['_AGENTS']._serialized_start=594
-  _globals['_AGENTS']._serialized_end=979
+  _globals['_DIRECTORYSTATUS']._serialized_start=140
+  _globals['_DIRECTORYSTATUS']._serialized_end=189
+  _globals['_SETTINGSSUBSCRIBEREQUEST']._serialized_start=191
+  _globals['_SETTINGSSUBSCRIBEREQUEST']._serialized_end=217
+  _globals['_SETTINGSLIST']._serialized_start=219
+  _globals['_SETTINGSLIST']._serialized_end=269
+  _globals['_SETTINGS']._serialized_start=271
+  _globals['_SETTINGS']._serialized_end=382
+  _globals['_EMPTYMESSAGE']._serialized_start=384
+  _globals['_EMPTYMESSAGE']._serialized_end=398
+  _globals['_FILEDUMP']._serialized_start=400
+  _globals['_FILEDUMP']._serialized_end=491
+  _globals['_AGENTS']._serialized_start=494
+  _globals['_AGENTS']._serialized_end=799
 # @@protoc_insertion_point(module_scope)
