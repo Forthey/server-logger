@@ -18,10 +18,12 @@ class UserService:
     async def login(self, email: str, password: str) -> Token | None:
         user = await users_db.get_user(email, secure=False)
 
-        if not user or not verify_pwd(password, user.password):
+        if user is None:
             return None
-        if not user:
+
+        if not all((user.is_active, verify_pwd(password, user.password))):
             return None
+
         tokens: Token = token_service.generate_tokens(
             payload={
                 "id": user.id,
@@ -46,9 +48,25 @@ class UserService:
             raise credentials_exception
         # TODO хранить залогированных юзеров в token_service (Redis)
         user = await users_db.get_user(username)
-        if not user:
+
+        if user is None :
             raise credentials_exception
+        
+        if not user.is_active:
+            raise credentials_exception
+        
         return user
+
+    async def get_all(self) -> list[UserSecureDTO]:
+        return await users_db.get_users()
+    
+    async def change_user_active_status(self, id: int) -> bool:
+        try:
+            await users_db.change_active_status(id)
+
+            return True
+        except:
+            return False
 
     async def logout(self, token: str) -> bool:
         # TODO удалять refresh токен из из бд в token_service (Redis)

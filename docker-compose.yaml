@@ -65,6 +65,20 @@ services:
     volumes:
       - sso_db_data:/var/lib/postgresql/data
 
+  agent_processor:
+    container_name: agent_processor
+    build:
+      dockerfile: ./dockerfiles/agent_processor/Dockerfile
+      context: .
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${AGENT_PROCESSOR_PORT}:${AGENT_PROCESSOR_PORT}"
+    depends_on:
+      main_db:
+        condition: service_healthy 
+
   migrate_main_db_tables:
     container_name: migrate_${MAIN_POSTGRES_HOST}_tables
     restart: no
@@ -82,6 +96,8 @@ services:
   #   restart: no
   #   env_file:
   #     - .env
+  #   environment:
+  #     - REVISION_NAME=
   #   build:
   #     dockerfile: ./dockerfiles/create_main_db_revision/Dockerfile
   #     context: .
@@ -108,6 +124,8 @@ services:
   #   restart: no
   #   env_file:
   #     - .env
+  #   environment:
+  #     - REVISION_NAME=
   #   build:
   #     dockerfile: ./dockerfiles/create_sso_db_revision/Dockerfile
   #     context: .
@@ -117,6 +135,16 @@ services:
   #     sso_db:
   #       condition: service_healthy
 
+  rabbitmq:
+    container_name: ${RABBITMQ_HOST}
+    image: rabbitmq:management-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}       
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}    
+      - RABBITMQ_DEFAULT_VHOST=/  
+    ports:
+      - "${RABBITMQ_WEBUI_PORT}:15672"
+        
   adminer:
     container_name: adminer
     image: adminer

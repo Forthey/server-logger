@@ -1,0 +1,62 @@
+.user-component {
+    padding: .25rem 1rem;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+
+    transition: .5s;
+}
+
+.user-component:not(:last-child) {
+    margin-bottom: 1rem;
+}
+
+.user-component:hover {
+    color: #958edb;
+    border-color: #4239ab;
+}
+
+.user-component > button {
+    font-size: 16px;
+
+    outline: 0;
+
+    border: 3px solid;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+.user-component > button.disabled {
+    color: #ff3939;
+    background-color: #5f1717;
+}
+
+.user-component > button.disabled:hover {
+    background-color: #862929;
+}
+
+.user-component > button.enable {
+    color: #39ff74;
+    background-color: #285f17;
+}
+
+.user-component > button.enable:hover {
+    background-color: #298631;
+}
+
+.user-component > button:disabled {
+    color: #737278;
+    background-color: #18171d;
+
+    cursor: default;
+}
+
+.user-component > button:disabled:hover {
+    background-color: #18171d;
+}

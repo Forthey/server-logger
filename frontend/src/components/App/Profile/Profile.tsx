@@ -28,6 +28,12 @@ function Profile() {
 
             <p id="user-status">Статус: <span style={ { color: statusColor } }>{ statusTag }</span></p>
 
+            { user.is_superuser &&
+                <button onClick={ () => { navigate("/admin") } }>
+                    Админ-панель
+                </button>
+            }
+
             <button onClick={ () => { user_store.logout().then(() => {
                 navigate("/auth");
             }) } }>Выйти</button>

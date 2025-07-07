@@ -1,4 +1,8 @@
 header {
+    position: relative;
+}
+
+header > div {
     height: 2rem;
 
     display: flex;
@@ -8,8 +12,12 @@ header {
     flex-wrap: nowrap;
 }
 
-header input,
-header button {
+header > .loading > .loader {
+    scale: .5;
+}
+
+header > div input,
+header > div button {
     border-radius: .25rem;
     
     outline: none;
@@ -17,23 +25,23 @@ header button {
     background-color: #18171d;
     border: 3px solid #737278;
 
-    color: #ffffff;
+    color: #fff;
 
     transition: .5s;
 }
 
-header button:hover {
+header > div button:hover {
     scale: 1.1;
 }
 
-header > #add-folder {
+header > div > #add-folder {
     height: 100%;
     width: 90%;
 
     display: flex;
 }
 
-header > button {
+header > div > button {
     height: 2rem;
 
     border: none;
@@ -42,16 +50,16 @@ header > button {
     cursor: pointer;
 }
 
-header > button > svg {
+header > div > button > svg {
     width: 2rem;
     height: 2rem;
 }
 
-header > button > svg > path {
+header > div > button > svg > path {
     fill: #4239ab;
 }
 
-header > #add-folder > input {
+header > div > #add-folder > input {
     width: 90%;
     margin-right: 2.5%;
 
@@ -63,7 +71,7 @@ header > #add-folder > input {
     box-sizing: border-box;
 }
 
-header > #add-folder > button {
+header > div > #add-folder > button {
     font-size: 16px;
 
     padding: 0 1.5rem;
@@ -72,6 +80,14 @@ header > #add-folder > button {
     cursor: pointer;
 
     width: 20%;
+}
+
+#content {
+    width: 100%;
+    max-height: 85%;
+    
+    overflow-y: scroll;
+    overflow-x: hidden;
 }
 
 #h2-title {
@@ -93,39 +109,144 @@ header > #add-folder > button {
 }
 
 .folder {
-    height: 2.5rem;
-
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+
+    position: relative;
+
+    box-sizing: border-box;
 
     background-color: #18171d;
+    
     padding: 1%;
+    padding-right: 1% !important;
+}
+
+.folder > button {
+    position: absolute;
+
+    outline: 0;
+    background: 0;
+    border: 2px solid #737278;
+
+    font-weight: bold;
+
+    top: .5rem;
+    right: 1rem;
+
+    color: #ab3939;
+
+    padding: .25rem .5rem;
+
+    cursor: pointer;
 
     transition: .5s;
 }
 
-.folder:hover {
-    scale: 1.01;
+.folder > button:hover {
+    border-color: #ab3939;
+
+    background-color: #3f1515;
+}
+
+.folder > div {
+    transition: .5s;
 }
 
 .folder:not(:first-child) {
     margin-top: 1rem;
 }
 
-.folder > p {
+.folder > div > p {
+    margin-bottom: 0;
+}
+
+.folder > div:not(:first-child) > div:first-child {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 1%;
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+.folder > div > div:first-child:hover {
+    color: #7f78c7;
+}
+
+.folder > div > div  p {
     margin: 0;
 
     height: 100%;
 }
 
-.folder > p:last-child {
+.folder > div > div > p:first-child {
+    overflow-x: clip;
+}
+
+.folder > div > div:not(:first-child) > div {
+    margin-top: 2%;
+}
+
+.folder > div > div > div > p {
     display: flex;
     align-items: center;
 }
 
-.folder > p:first-child {
-    width: 70%;
+.additional {
+    margin-top: .5rem;
 
-    overflow-x: scroll;
+    display: flex;
+    flex-wrap: wrap;
+
+    row-gap: .5rem;
+}
+
+.additional > div {
+    display: flex;
+    
+    margin-top: 0 !important;
+
+    padding: .3rem;
+
+    background-color: #4239ab;
+
+    border-radius: .5rem;
+}
+
+.additional > div:not(:last-child) {
+    margin-right: .5rem;
+}
+
+.additional > div:last-child {
+    background-color: #50ab39;
+}
+
+.additional > div > button,
+.additional > div > input {
+    border: none;
+    background: none;
+    outline: none;
+    cursor: pointer;
+
+    color: #fff;
+
+    box-sizing: border-box;
+
+    transition: .5s;
+}
+
+.add-btn {
+    cursor: pointer;
+}
+
+.add-btn > input {
+    cursor: text !important;
 }

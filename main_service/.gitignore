@@ -2,3 +2,4 @@
 requirements
 .idea
 __pycache__
+*.log

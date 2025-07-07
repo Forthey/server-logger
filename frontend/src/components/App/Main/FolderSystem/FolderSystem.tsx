@@ -1,65 +1,78 @@
-import { useContext, useState } from "react";
-
-import { AxiosError } from "axios";
+import { useState } from "react";
 
 import { Directory, Server } from "../../../../models/response/MainResponse";
+import FoldersComponent from "./FolderComponent/FoldersComponent";
 import MainService from "../../../../services/MainService";
 import SadEmoji from "../../../icons/SadEmoji";
-import FoldersComponent from "./FolderComponent/FoldersComponent";
+import FolderView from "./FolderView";
 import Menu from "../Menu/Menu";
-import { context } from "../../../..";
 import "./FolderSystem.css";
 
 
 interface Prop {
     selectedServer: Server
 
-    setSelected: (server: null) => void
+    setSelectedServer: (server: null) => void
 }
 
 
-export default function FolderSystem({ selectedServer, setSelected }: Prop) {
-    const { user_store } = useContext(context);
-    
+export default function FolderSystem({ selectedServer, setSelectedServer }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
-    const [folders, setFolders] = useState<Directory[]>([]);
+    const [folders, setFolders]         = useState<Directory[]>([]);
+    const [selectedDir, setSelectedDir] = useState<Directory | null>(null);
+    const [acceptDelete, setAcceptDel]  = useState<Directory | null>(null);
 
-    function letEffectFunction(page: number, limit: number, retry: boolean = false) {
+    function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
-            if (response.status === 200) {
-                setFolders(response.data as Directory[]);
-                return;
-            }
-
-            throw new Error(`${response}`);
+            setFolders(response.data as Directory[]);
         }).catch((error: unknown) => {
-            if (error instanceof AxiosError) {
-                if (error.status === 401) {
-                    if (retry) {
-                        setGlobalError("Неизвестная ошибка с авторизацией...");
-                        return;
-                    }
-
-                    user_store.refresh().then(() => {
-                        letEffectFunction(page, limit, true);
-                    });
-
-                    return;
-                }
-
-                setGlobalError("Основной сервер не отвечает...");
-                return;
-            }
-
             console.log(error);
             setGlobalError("Неизвестная ошибка...");
         });
     }
 
-    const limit = 8;
+    function deleteDirectory() {
+        if (acceptDelete === null) {
+            return;
+        }
+
+        MainService.Directory.delete_directory(acceptDelete.id)
+        .then(() => {
+            setFolders(folders.filter((value) => value.id !== acceptDelete.id));
+        })
+        .catch((exception) => {
+            console.log(exception);
+            setGlobalError("Ошибка при удалении директории...");
+        })
+        .finally(() => {
+            setAcceptDel(null);
+        });
+    }
+
+    const limit = 5;
 
     const MainRender = (
-        <div id="folder-system">
+        <>
+        { acceptDelete &&
+            <div id="delete-div">
+                <div>
+                    <div>
+                        <h3>Вы точно хотите удалить директорию?</h3>
+                        <p>"{ acceptDelete.path }"</p>
+                        <p>Восстановить её логи в базе данных будет <p
+                            style={ {color: "#cf6262"} }>НЕВОЗМОЖНО!
+                            </p>
+                        </p>
+                    </div>
+                    <div>
+                        <button onClick={deleteDirectory}>УДАЛИТЬ</button>
+                        <button onClick={() => { setAcceptDel(null) }}>Отменить</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div id="folder-system" className={acceptDelete ? "blur" : ""}>
             { globalError === null ?
                 <FoldersComponent
                     serverId={ selectedServer.id }
@@ -67,7 +80,9 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
                     limit={ limit }
                     setGlobalError={ setGlobalError }
                     setFolders={ setFolders }
-                    setSelected={ setSelected }
+                    setSelected={ setSelectedServer }
+                    setSelectedDir={ setSelectedDir }
+                    setAcceptDel={ setAcceptDel }
                 />
             :
                 <div id="folder-system-error">
@@ -76,14 +91,25 @@ export default function FolderSystem({ selectedServer, setSelected }: Prop) {
                 </div>
             }
         </div>
+        </>
     );
     
     return (
-        <Menu
-            limit={ limit }
-            MainRender={MainRender}
-            currentPageLength={folders.length}
-            letEffectFunction={letEffectFunction}
-        />
+        <>
+        { selectedDir !== null ?
+            <FolderView
+                selectedDir={ selectedDir }
+                setSelectedDir={ setSelectedDir }
+                setGlobalError={ setGlobalError }
+            />
+        :
+            <Menu
+                limit={ limit }
+                MainRender={ MainRender }
+                currentPageLength={ folders.length }
+                letEffectFunction={ letEffectFunction }
+            />
+        }
+        </>
     );
 }

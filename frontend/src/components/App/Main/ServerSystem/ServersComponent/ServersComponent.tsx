@@ -42,14 +42,14 @@ function ServerComponent({ server, setSelected }: ServerProp) {
 
 
 interface ServersComponentProp {
-    servers: Server[]
+    servers: Server[] | null
     
     setSelected: (server: Server) => void
 } 
 
 
 export default function ServersComponent({ servers, setSelected }: ServersComponentProp) {
-    if (servers === undefined) {
+    if (servers === null) {
         return <></>;
     }
 

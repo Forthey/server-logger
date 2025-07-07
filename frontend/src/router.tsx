@@ -1,8 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
 
-import Error from "./components/Error"
+import Admin from "./components/Admin/Admin";
 import Auth from "./components/Auth/Auth"
 import App from "./components/App/App";
+import Error from "./components/Error";
 
 
 const router = createBrowserRouter([{
@@ -16,7 +17,11 @@ const router = createBrowserRouter([{
         {
             path: "auth",
             element: <Auth/>
-        }
+        },
+        {
+            path: "admin",
+            element: <Admin/>
+        },
     ]
 }]);
 

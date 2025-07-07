@@ -9,9 +9,11 @@ class EventORM(Base):
 
     id: Mapped[IntPrimaryKey]
 
-    directory_id: Mapped[int] = mapped_column(ForeignKey("directories.id"))
+    settings_id: Mapped[int] = mapped_column(ForeignKey("settings.id"))
     filename: Mapped[str]
+    keyword: Mapped[str]
+    line: Mapped[str]
     line_number: Mapped[int]
     created_at: Mapped[CreateDate]
 
-    directory: Mapped["DirectoryORM"] = relationship(back_populates="events")
+    settings: Mapped["SettingsORM"] = relationship()

@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from schemas.event import Event
+from new_types import DirectoryStatusEnum
 
 
 class DirectoryAdd(BaseModel):
@@ -12,8 +12,9 @@ class DirectoryAdd(BaseModel):
 
 class Directory(DirectoryAdd):
     id: int
+    status: DirectoryStatusEnum
     created_at: datetime
 
 
-class DirectoryWithEvents(Directory):
-    events: list[Event]
+class DirectoryUpdate(BaseModel):
+    path: str | None = None

@@ -1,0 +1,69 @@
+#register-form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#register-form > h2,
+#register-form > p {
+    margin-top: 0;
+
+    text-align: center;
+}
+
+#register-form > button:first-child {
+    position: absolute;
+
+    left: 1rem;
+    top: 1rem;
+
+    width: 2.5rem;
+
+    outline: 0;
+    border: 0;
+    background: 0;
+
+    cursor: pointer;
+}
+
+#register-form > button:first-child > svg {
+    fill: #4239ab;
+}
+
+#register-form > div {
+    width: 100%;
+}
+
+#register-form > p {
+    color: #cf6262;
+}
+
+#register-form > button:last-child {
+    width: 100%;
+    height: 2.5rem;
+
+    color: #fff;
+    font-size: 16px;
+
+    outline: 0;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+    
+    border-radius: .25rem;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+#register-form > button:last-child:hover {
+    border: 3px solid #4239ab;
+
+    color: #4239ab;
+}

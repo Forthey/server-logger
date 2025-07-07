@@ -39,6 +39,17 @@ async def get_user(email: str, secure: bool = True) -> UserSecureDTO | UserInsec
             print(f"ValidationError for UserDTO:\n{err}")
 
 
+async def get_users() -> list[UserSecureDTO]:
+    session: AsyncSession
+    async with async_session_factory() as session:
+        users = (await session.scalars(select(UserORM).order_by(UserORM.id))).all()
+        
+        try:
+            return [UserInsecureDTO.model_validate(user, from_attributes=True) for user in users]
+        except ValidationError as err:
+            print(f"ValidationError for UserDTO:\n{err}")
+
+
 async def add_user(user: UserAddDTO) -> int | None:
     user = user.model_copy()
     user.password = hash_pwd(user.password)
@@ -60,3 +71,17 @@ async def add_user(user: UserAddDTO) -> int | None:
     except IntegrityError as err:
         print(f"IntegrityError:\n{err}")
         return None
+
+
+async def change_active_status(id: int):
+    session: AsyncSession
+    async with async_session_factory() as session:
+        user = await session.get(UserORM, id)
+
+        if user is None:
+            raise ValueError(f"User {id} not found")
+        
+        user.is_active = not user.is_active
+
+        session.add(user)
+        await session.commit()

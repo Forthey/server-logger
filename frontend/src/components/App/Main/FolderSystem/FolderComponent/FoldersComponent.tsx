@@ -1,22 +1,78 @@
-import { ChangeEvent, useContext, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 
 import { AxiosError } from "axios";
 
-import { Directory } from "../../../../../models/response/MainResponse";
+import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
+import AttributeComponent from "./AttributeComponent";
 import Arrow from "../../../../icons/Arrow";
 import "./FoldersComponent.css";
-import { context } from "../../../../..";
 
 
+interface FolderComponentProp {
+    folder: Directory
 
-function FolderComponent({ folder }: { folder: Directory }) {
+    setSelectedDir: (dir: Directory)    =>  void
+    setAcceptDel:   (dir: Directory)    =>  void
+}
+
+
+function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderComponentProp) {
+    const [settings, setSettings]   = useState<TrackingData | null>(null);
+    const [isLoading, setLoading]   = useState<boolean>(false);
+
+    useEffect(() => {
+        setLoading(true);
+
+        MainService.Directory.get_tracking_directory(folder.id)
+        .then((response) => {
+            setSettings(response.data);    
+        })
+        .catch((exception) => {
+            if (exception instanceof AxiosError) {
+                if (exception.status === 404) {
+                    return;
+                }
+            }
+        }).finally(() => {
+            setLoading(false);
+        });
+    }, [folder.id, ]);
+
     const date = new Date(folder.created_at);
 
     return (
-        <div className="folder custom-scrollbar">
-            <p>{">"} { folder.path }</p>
-            <p>{ date.toLocaleTimeString() } | { date.toLocaleDateString() }</p>
+        <div className="folder"> 
+            <button onClick={() => setAcceptDel(folder)}>X</button>
+            <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
+                <div className="loader"></div>
+            </div>
+            <div className={isLoading ? "blur" : ""}>
+                <div onClick={ () => setSelectedDir(folder) }>
+                    <p>{">"} { folder.path }</p>
+                    
+                    <div>
+                        <p>создан: { date.toLocaleTimeString() } { date.toLocaleDateString() }</p>
+                    </div>
+                </div>
+                <AttributeComponent
+                    attribute="keywords"
+                    folder={ folder }
+                    settings={ settings }
+                    
+                    setLoading={ setLoading }
+                    setSettings={ setSettings }
+                />
+
+                <AttributeComponent
+                    attribute="file_extensions"
+                    folder={ folder }
+                    settings={ settings }
+                    
+                    setLoading={ setLoading }
+                    setSettings={ setSettings }
+                />
+            </div>
         </div>
     );
 }
@@ -27,16 +83,19 @@ interface Prop {
     limit:          number
     folders:        Directory[]
 
-    setGlobalError: (value: string) => void
-    setFolders:     (folders: Directory[]) => void
-    setSelected:    (server: null) => void
+    setGlobalError: (value:     string)         =>  void
+    setFolders:     (folders:   Directory[])    =>  void
+    setSelected:    (server:    null)           =>  void
+    setSelectedDir: (dir:       Directory)      =>  void
+    setAcceptDel:   (dir:       Directory)      =>  void
 }
 
 
-export default function FoldersComponent({ folders, limit, serverId, setGlobalError, setFolders, setSelected }: Prop) {
-    const { user_store } = useContext(context);
-    
+export default function FoldersComponent(
+    { folders, limit, serverId, setGlobalError, setFolders, setSelectedDir, setSelected, setAcceptDel }: Prop
+) {
     const [addError, setAddError]       = useState<string | null>(null);
+    const [isAddLoading, setAddLoading] = useState<boolean>(false);
     const [inputValue, setInputValue]   = useState<string>("");
 
     function handleInput(event: ChangeEvent<HTMLInputElement>) {
@@ -53,12 +112,14 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
         setInputValue(value);
     }
 
-    function postNewDir(retry: boolean = false) {
+    function postNewDir() {
         setInputValue("");
 
         if (addError !== null) {
             setAddError(null);
         }
+
+        setAddLoading(true);
 
         MainService.Directory.post_directory(
             { path: inputValue, server_id: serverId }
@@ -70,18 +131,7 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
             setFolders([response.data, ...folders]);
         }).catch((error) => {
             if (error instanceof AxiosError) {
-                if (error.status === 401) {
-                    if (retry) {
-                        setGlobalError("Неизвестная ошибка с авторизацией...");
-                        return;
-                    }
-
-                    user_store.refresh().then(() => {
-                        postNewDir(true);
-                    });
-
-                    return;
-                } else if (error.status === 400) {
+                if (error.status === 422) {
                     setAddError("Директория уже просматривается");
                     return;
                 }
@@ -92,28 +142,45 @@ export default function FoldersComponent({ folders, limit, serverId, setGlobalEr
 
             console.log(error);
             setGlobalError("Неизвестная ошибка...");
+        }).finally(() => {
+            setAddLoading(false);
         });
     }
-    
+
     return (
         <>
         <header>
-            <button onClick={ () => setSelected(null) }>
-                <Arrow/>
-            </button>
-            <div id="add-folder">
-                <input value={inputValue} onInput={handleInput}/>
-                <button onClick={() => postNewDir()}>
-                    Add
+            { isAddLoading && 
+                <div className="loading">
+                    <div className="loader"></div>
+                </div> 
+            }
+            <div style={isAddLoading ? { filter: "blur(2px)" } : {}}>
+                <button onClick={ () => setSelected(null) }>
+                    <Arrow/>
                 </button>
+                <div id="add-folder">
+                    <input value={inputValue} onInput={handleInput}/>
+                    <button onClick={() => postNewDir()}>
+                        Add
+                    </button>
+                </div>
             </div>
         </header>
         <div id="add-path-error">
             { addError || "" }
         </div>
         <h2 id="h2-title">Список обозреваемых директорий:</h2>
-        <div id="content">
-            { folders.map((folder) => <FolderComponent key={folder.id} folder={folder}/>) }
+        <div id="content" className="custom-scrollbar">
+            {
+                folders.map((folder) =>
+                <FolderComponent
+                    key={ folder.id }
+                    folder={ folder }
+                    setSelectedDir={ setSelectedDir }
+                    setAcceptDel={ setAcceptDel }
+                />) 
+            }
         </div>
         </>
     );

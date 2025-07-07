@@ -5,8 +5,10 @@ from pydantic import BaseModel
 from schemas import Settings
 
 
-class Directory(BaseModel):
+class DirectoryLight(BaseModel):
     id: int
     path: str
 
-    settings: list[Settings]
+
+class Directory(DirectoryLight):
+    settings: dict[int, Settings]
