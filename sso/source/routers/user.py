@@ -1,4 +1,3 @@
-import re
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, status, Response, Cookie, Depends
@@ -21,6 +20,17 @@ router = APIRouter(
 @router.get("/me")
 async def get_user_info(user: AuthUser) -> UserSecureDTO:
     return user
+
+
+@router.get("/all")
+async def get_users_info(user: AuthUser) -> tuple[UserSecureDTO]:
+    if not user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a superuser"
+        )
+
+    return await user_service.get_all()
 
 
 @router.post("/login")
@@ -83,9 +93,29 @@ async def logout_user(refresh_token: Annotated[str, Cookie()], response: Respons
     response.delete_cookie("refresh_token", samesite="none", httponly=True, secure=True)
 
 
+@router.patch("/change_status/{id}")
+async def change_user_status(id: int, user: AuthUser) -> int:
+    if not user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not a superuser"
+        )
+    
+    if not (await user_service.change_user_active_status(id)):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User {id} not found",
+        )
+
+    return 0
+
+
 @router.patch("/refresh")
 async def refresh_user_token(refresh_token: Annotated[str, Cookie()], response: Response) -> Token:
+    # TODO добавить проверку на is_active у пользователя и обработать None
+
     tokens = await user_service.refresh(refresh_token)
+
     response.set_cookie("refresh_token", tokens.refresh_token,
                         max_age=settings.jwt_refresh_token_expires_minutes * 60 * 1000, httponly=True)
 
