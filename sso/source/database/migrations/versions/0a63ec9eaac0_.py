@@ -18,7 +18,7 @@ from models.token_service import settings
 
 # revision identifiers, used by Alembic.
 revision: str = '0a63ec9eaac0'
-down_revision: Union[str, Sequence[str], None] = '2304001f0b1c'
+down_revision: Union[str, Sequence[str], None] = '48d4a9b7c551'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
