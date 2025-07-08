@@ -163,7 +163,7 @@ services:
       dockerfile: ./dockerfiles/frontend/Dockerfile
       context: .
       args:
-        - AUTH_URL=http://${SSO_HOST}:${SSO_PORT}
+        - AUTH_URL=https://s1mple-log-auth.duckdns.org
         - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
     restart: always
     ports:

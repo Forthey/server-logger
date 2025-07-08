@@ -12,6 +12,8 @@
 }
 
 #menu-content > #menu-content-container {
+    max-height: 85%;
+    
     position: relative;
     
     height: 100%;
