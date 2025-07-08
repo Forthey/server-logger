@@ -137,6 +137,10 @@ header > div > #add-folder > button {
     border-color: #294933;
 }
 
+.folder > .loading > .loader {
+    width: 3.5rem !important;
+}
+
 .folder > button {
     position: absolute;
 
