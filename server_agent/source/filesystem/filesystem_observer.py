@@ -16,6 +16,10 @@ class FileSystemObserver:
                  notify_directory_status_func: Callable[[int, bool], Coroutine]):
         self.send_dump_func = send_dump_func
         self.notify_directory_status_func = notify_directory_status_func
+        if os.path.exists("logs") and os.path.isdir("logs"):
+            self.root_dir_path = "logs"
+        else:
+            self.root_dir_path = "/"
 
         self.observer = Observer()
         self.observer.start()
@@ -48,9 +52,10 @@ class FileSystemObserver:
                     f"Observing directory {directory.path}, "
                     f"searching in files {settings.file_extensions} for keywords {settings.keywords}"
                 )
+                path = f"logs/{directory.path}"
                 event_handler = DirectoryObserver(self.lock, asyncio.get_event_loop(),
                                                   self.send_dump_func, directory, settings)
-                self.observer.schedule(event_handler, f"logs/{directory.path}", recursive=True)
+                self.observer.schedule(event_handler, path, recursive=True)
         try:
             self.observer.start()
         except FileNotFoundError as e:

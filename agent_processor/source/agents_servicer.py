@@ -172,7 +172,7 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                         filename=file_data.filename,
                         keyword=kw_s_result.keyword,
                         line=kw_s_result.line,
-                        line_number=kw_s_result.line_number,
+                        line_number=kw_s_result.line_number + file_data.begin_line_number,
                     )
                     event = await EventQueries.add_event(event_add)
                     if event is None:
@@ -200,4 +200,4 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             logger.warning(f"Agent with ip = {context.peer()} aborted connection")
         except Exception as e:
             context.set_code(StatusCode.INTERNAL)
-            logger.error(f"Error during RPC NotifyDirectoryStatus: {e}")
+            logger.error(f"Error during RPC SendFileDump: {e}")
