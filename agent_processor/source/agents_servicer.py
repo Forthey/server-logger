@@ -10,9 +10,11 @@ import grpc_files.agents_pb2 as pb
 from database.queries import ServerQueries, SettingsQueries, EventQueries
 from database.queries.directory import DirectoryQueries
 from logger import logger
+from models.get_user_by_id import get_user_by_id
+from models.rabbitmq_publisher import RabbitMQPublisher
 from models.search_keywords import search_keywords, KeywordSearchResult
 from queue_manager import QueueManager
-from schemas import ServerAdd, Server, SettingsWithMetadata, EventAdd, Directory
+from schemas import ServerAdd, Server, SettingsWithMetadata, EventAdd, Directory, MessageDTO
 from schemas.agent import FileDumpDTO
 
 
@@ -178,6 +180,20 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                             StatusCode.INVALID_ARGUMENT,
                             details=f"Directory with id {settings.directory_id} does not exist"
                         )
+
+                    user = await get_user_by_id(settings.user_id)
+                    if user is not None:
+                        rabbitmq_publisher = RabbitMQPublisher()
+                        task = asyncio.create_task(rabbitmq_publisher.publish_message_to_send(
+                            MessageDTO(
+                                email=user.email,
+                                title=f"Found keyword in {settings.directory.path}",
+                                body=f"Keyword {event.keyword} was found in file {settings.directory.path}/{event.filename}at line {event.line_number}:\n"
+                                     f"{event.line}",
+                            )
+                        ))
+                    else:
+                        logger.warning("Cannot get email from sso service, skipping email message send")
 
             return pb.EmptyMessage()
         except AioRpcError:

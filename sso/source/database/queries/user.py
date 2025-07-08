@@ -10,12 +10,12 @@ from models.hashing import hash_pwd
 from schemas import UserAddDTO, UserSecureDTO, UserInsecureDTO
 
 
-async def get_user(email: str, secure: bool = True) -> UserSecureDTO | UserInsecureDTO | None:
+async def get_user(secure: bool = True, **filters) -> UserSecureDTO | UserInsecureDTO | None:
     session: AsyncSession
     async with async_session_factory() as session:
         query = (
             select(UserORM)
-            .where(UserORM.email == email)
+            .filter_by(**filters)
         )
 
         try:

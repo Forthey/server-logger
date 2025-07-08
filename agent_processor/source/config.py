@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     database_host: str = Field(alias="MAIN_POSTGRES_HOST")
     database_port: int = Field(alias="MAIN_POSTGRES_PORT")
 
+    sso_cluster_host: str = Field(alias="SSO_CLUSTER_HOST")
+    sso_port: int = Field(alias="SSO_PORT")
+
     rabbitmq_host: str = Field(alias="RABBITMQ_HOST")
     rabbitmq_port: int = Field(alias="RABBITMQ_PORT")
     rabbitmq_user: str = Field(alias="RABBITMQ_DEFAULT_USER")

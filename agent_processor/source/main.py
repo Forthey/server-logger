@@ -4,6 +4,7 @@ import time
 import threading
 from asyncio import AbstractEventLoop
 
+from models.rabbitmq_publisher import RabbitMQPublisher
 from servers.grpc_agents import GRPCAgentsServer
 from logger import logger
 from servers.rabbit_mq import RabbitMQConsumer
@@ -20,9 +21,12 @@ class AsyncServerThread:
         self.shutdown_event = threading.Event()
 
     async def __serve(self):
+        rabbitmq_publisher = RabbitMQPublisher()
+
         await asyncio.gather(
             self.grpc_agents_server.serve(),
             self.rabbitmq_consumer.consume(),
+            rabbitmq_publisher.run_connect(),
         )
 
         await self.__wait_for_shutdown()

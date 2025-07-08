@@ -1,8 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status, Response, Cookie, Depends
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import APIRouter, HTTPException, status, Response, Cookie, Depends, Request
+from fastapi.security import OAuth2PasswordRequestForm, APIKeyHeader
 
+from database.queries.user import get_user
 from models.token_service import settings, Token
 from models.user_service import AuthUser, user_service
 from models.validators import password_validator
@@ -100,7 +101,7 @@ async def change_user_status(id: int, user: AuthUser) -> int:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not a superuser"
         )
-    
+
     if not (await user_service.change_user_active_status(id)):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -127,3 +128,21 @@ async def login_via_oauth2(login_data: Annotated[OAuth2PasswordRequestForm, Depe
     return await login_user(UserLoginDTO(
         email=login_data.username, password=login_data.password
     ), response)
+
+
+api_key_header = APIKeyHeader(name="X-Internal-Api-Key")
+VALID_API_KEYS = {"svcA-key"}
+
+
+def get_api_key(api_key: str = Depends(api_key_header)):
+    if api_key not in VALID_API_KEYS:
+        raise HTTPException(
+            status_code=403,
+            detail="Доступ только для внутренних сервисов"
+        )
+
+
+@router.get("/internal/{user_id}", dependencies=[Depends(get_api_key)])
+async def get_user_by_id(user_id: int) -> UserSecureDTO:
+    user = await get_user(id=user_id)
+    return user
