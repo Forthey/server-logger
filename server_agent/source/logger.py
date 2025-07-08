@@ -10,7 +10,7 @@ def get_logger() -> Logger:
     logger.propagate = False
     logger.setLevel(logging.INFO)
 
-    fh = logging.FileHandler('server_agent.log')
+    fh = logging.FileHandler('server_agent_logs/server_agent.log')
     fh.setLevel(logging.INFO)
 
     ch = logging.StreamHandler()
