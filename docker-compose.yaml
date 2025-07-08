@@ -79,6 +79,17 @@ services:
       main_db:
         condition: service_healthy 
 
+  message_sender:
+    container_name: message_sender
+    build:
+      dockerfile: ./dockerfiles/message_sender/Dockerfile
+      context: .
+    restart: always
+    volumes:
+      - ./message_sender/fake_sent_messages:/message_sender/fake_sent_messages
+    env_file:
+      - .env
+
   migrate_main_db_tables:
     container_name: migrate_${MAIN_POSTGRES_HOST}_tables
     restart: no

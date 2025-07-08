@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     def processor_url(self):
         return f"{self.agent_processor_host}:{self.agent_processor_port}"
 
-    model_config = SettingsConfigDict(env_file=[".env", "../.env"], extra='allow')
+    model_config = SettingsConfigDict(env_file=[".env"], extra='allow')
 
 
 @lru_cache

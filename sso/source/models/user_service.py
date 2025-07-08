@@ -16,7 +16,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/token")
 
 class UserService:
     async def login(self, email: str, password: str) -> Token | None:
-        user = await users_db.get_user(email, secure=False)
+        user = await users_db.get_user(email=email, secure=False)
 
         if user is None:
             return None
@@ -47,7 +47,7 @@ class UserService:
         except InvalidTokenError:
             raise credentials_exception
         # TODO хранить залогированных юзеров в token_service (Redis)
-        user = await users_db.get_user(username)
+        user = await users_db.get_user(email=username)
 
         if user is None :
             raise credentials_exception

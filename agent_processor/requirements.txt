@@ -11,6 +11,8 @@ black==25.1.0
 
 pillow==11.2.1
 
+aiohttp==3.12.13
+
 pytest==8.4.1
 
 grpcio-tools==1.73.1
