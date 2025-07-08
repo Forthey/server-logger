@@ -121,6 +121,20 @@ header > div > #add-folder > button {
     
     padding: 1%;
     padding-right: 1% !important;
+
+    border: 3px solid black;
+}
+
+.folder.unknown {
+    border-color: #737278;
+}
+
+.folder.missing {
+    border-color: #492933;
+}
+
+.folder.available {
+    border-color: #294933;
 }
 
 .folder > button {

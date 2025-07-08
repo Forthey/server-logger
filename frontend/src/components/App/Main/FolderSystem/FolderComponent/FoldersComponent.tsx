@@ -41,8 +41,23 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
 
     const date = new Date(folder.created_at);
 
+    let status: string = "";
+
+    switch (folder.status) {
+        default:
+        case 0:
+            status = "unknown";
+            break;
+        case 1:
+            status = "missing";
+            break
+        case 2:
+            status = "available";
+            break
+    }
+
     return (
-        <div className="folder"> 
+        <div className={`folder ${status}`}> 
             <button onClick={() => setAcceptDel(folder)}>X</button>
             <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
                 <div className="loader"></div>

@@ -18,6 +18,7 @@ interface IdBase {
 
 
 export interface Directory extends IdBase, PostDirectory {
+    status:     number
     created_at: Date
 }
 
