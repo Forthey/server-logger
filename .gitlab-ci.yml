@@ -17,7 +17,7 @@ test_sso_job:
   stage: test
   image: python:3.13
   tags:
-    - docker
+    - runner_group_a
   before_script:
     - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
     - pip install -r $REQUIREMENTS_FILE
@@ -42,7 +42,7 @@ test_main_service_job:
   stage: test
   image: python:3.13
   tags:
-    - docker
+    - runner_group_a
   before_script:
     - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
     - pip install -r $REQUIREMENTS_FILE
@@ -74,7 +74,7 @@ test_main_service_job:
     - docker build -t "$IMAGE_NAME" -f dockerfiles/${SERVICE_NAME}/Dockerfile .
     - docker push "$IMAGE_NAME"
   tags:
-    - docker
+    - runner_group_a
 
 build_sso_job:
   extends: .build_template
@@ -110,10 +110,13 @@ build_frontend:
 deploy_job:
   stage: deploy
   image: docker:28.3.0
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
   before_script:
     - cp .env.example .env
     - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+    - docker compose -f "$DOCKER_COMPOSE_FILE" down || true
   script:
     - docker compose -f "$DOCKER_COMPOSE_FILE" --env-file .env up -d
   tags:
-    - docker
+    - runner_group_a
