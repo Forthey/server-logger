@@ -11,14 +11,15 @@ from schemas.agent import SettingsAgent, FileDumpDTO
 
 
 class SettingsReceiver:
-    def __init__(self, url: str, secret_key: str, fake_ip: str):
+    def __init__(self, url: str, secret_key: str, alias: str):
         self.channel: Channel | None = None
         self.url = url
         self.secret_key = secret_key
-        self.fake_ip = fake_ip
+        self.alias = alias
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
         self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_status)
+        self.default_metadata: list[tuple[str, str]] = []
 
     def __parse_new_settings(self, settings_list: list[SettingsAgent]):
         logger.info(f"\tRECEIVED NEW SETTINGS\n")
@@ -50,33 +51,40 @@ class SettingsReceiver:
 
         response: pb.DeclareExistenceResponse = await stub.DeclareExistence(pb.DeclareExistenceRequest(
             secret_key=self.secret_key,
-            fake_ip=self.fake_ip
-        ))
+            alias=self.alias),
+        )
 
         if not response.access_granted:
             logger.error(f"Cannot connect to {self.url}: access denied")
             raise KeyboardInterrupt
+        self.default_metadata = [("authorization", f"Bearer {response.token}")]
 
     async def __add_settings_subscribe(self):
         stub = agents_grpc.AgentsStub(self.channel)
 
         response: pb.SettingsList
-        async for response in stub.AddSettingsSubscribe(pb.SettingsSubscribeRequest()):
+        async for response in stub.AddSettingsSubscribe(
+                pb.SettingsSubscribeRequest(),
+                metadata=self.default_metadata):
             settings_list = [SettingsAgent.model_validate(_, from_attributes=True) for _ in response.settings]
             self.__parse_new_settings(settings_list)
 
     async def send_file_dump(self, dump: FileDumpDTO):
         stub = agents_grpc.AgentsStub(self.channel)
 
-        await stub.SendFileDump(pb.FileDump(**dump.model_dump()))
+        await stub.SendFileDump(
+            pb.FileDump(**dump.model_dump()),
+            metadata=self.default_metadata
+        )
 
     async def notify_directory_status(self, directory_id: int, is_missing: bool):
         stub = agents_grpc.AgentsStub(self.channel)
 
         await stub.NotifyDirectoryStatus(pb.DirectoryStatus(
             id=directory_id,
-            is_missing=is_missing
-        ))
+            is_missing=is_missing),
+            metadata=self.default_metadata
+        )
 
     async def run(self):
         async with insecure_channel(self.url) as self.channel:

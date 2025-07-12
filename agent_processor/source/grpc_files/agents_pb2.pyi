@@ -7,18 +7,20 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class DeclareExistenceRequest(_message.Message):
-    __slots__ = ("secret_key", "fake_ip")
+    __slots__ = ("secret_key", "alias")
     SECRET_KEY_FIELD_NUMBER: _ClassVar[int]
-    FAKE_IP_FIELD_NUMBER: _ClassVar[int]
+    ALIAS_FIELD_NUMBER: _ClassVar[int]
     secret_key: str
-    fake_ip: str
-    def __init__(self, secret_key: _Optional[str] = ..., fake_ip: _Optional[str] = ...) -> None: ...
+    alias: str
+    def __init__(self, secret_key: _Optional[str] = ..., alias: _Optional[str] = ...) -> None: ...
 
 class DeclareExistenceResponse(_message.Message):
-    __slots__ = ("access_granted",)
+    __slots__ = ("access_granted", "token")
     ACCESS_GRANTED_FIELD_NUMBER: _ClassVar[int]
+    TOKEN_FIELD_NUMBER: _ClassVar[int]
     access_granted: bool
-    def __init__(self, access_granted: bool = ...) -> None: ...
+    token: str
+    def __init__(self, access_granted: bool = ..., token: _Optional[str] = ...) -> None: ...
 
 class DirectoryStatus(_message.Message):
     __slots__ = ("id", "is_missing")

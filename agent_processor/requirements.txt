@@ -20,3 +20,4 @@ protobuf~=6.31.1
 grpcio~=1.73.1
 
 aio_pika==9.5.5
+aiormq==6.8.1

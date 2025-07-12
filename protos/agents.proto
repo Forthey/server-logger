@@ -11,11 +11,12 @@ service Agents {
 
 message DeclareExistenceRequest {
   string secret_key = 1;
-  string fake_ip = 2;
+  string alias = 2;
 }
 
 message DeclareExistenceResponse {
   bool access_granted = 1;
+  string token = 2;
 }
 
 message DirectoryStatus {

@@ -1,8 +1,9 @@
 import asyncio
 import logging
+import os
 import time
 import threading
-from asyncio import AbstractEventLoop
+import traceback
 
 from models.rabbitmq_publisher import RabbitMQPublisher
 from servers.grpc_agents import GRPCAgentsServer
@@ -45,10 +46,11 @@ class AsyncServerThread:
 
         self.rabbitmq_consumer = RabbitMQConsumer(self.loop)
 
-        try:
-            self.loop.run_until_complete(self.__serve())
-        except Exception as e:
-            logger.error(f"Server error: {e}")
+        while True:
+            try:
+                self.loop.run_until_complete(self.__serve())
+            except Exception as e:
+                logger.error(f"Server error: {traceback.format_exc()}")
 
     def start(self):
         self.server_thread = threading.Thread(target=self.__run_server, daemon=False)
