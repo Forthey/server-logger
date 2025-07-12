@@ -63,7 +63,7 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
                 <div>
                     <div>
                         <h3>Вы точно хотите удалить директорию?</h3>
-                        <p>"{ acceptDelete.path }"</p>
+                        <p>"{ acceptDelete.directory.path }"</p>
                         <p>Восстановить её логи в базе данных будет <p
                             style={ {color: "#cf6262"} }>НЕВОЗМОЖНО!
                             </p>
