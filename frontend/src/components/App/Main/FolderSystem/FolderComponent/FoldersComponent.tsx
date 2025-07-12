@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useState, useContext } from "react";
 
 import { AxiosError } from "axios";
 
@@ -7,6 +7,7 @@ import MainService from "../../../../../services/MainService";
 import AttributeComponent from "./AttributeComponent";
 import { DeleteData } from "../FolderSystem";
 import Arrow from "../../../../icons/Arrow";
+import { context } from "../../../../..";
 import "./FoldersComponent.css";
 
 
@@ -22,6 +23,8 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
     const [settings, setSettings]   = useState<TrackingData | null>(null);
     const [isLoading, setLoading]   = useState<boolean>(true);
 
+    const { user_store } = useContext(context);
+
     useEffect(() => {
         if (!isLoading) {
             return;
@@ -34,6 +37,7 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
         .catch((exception) => {
             if (exception instanceof AxiosError) {
                 if (exception.status === 404) {
+                    setSettings(null);
                     return;
                 }
             }
@@ -61,10 +65,18 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
 
     return (
         <div className={`folder ${status}`}> 
-            { settings !== null &&
+            { (user_store.get_user().is_superuser || settings !== null) &&
                 <button onClick={
                     () => {
-                        setAcceptDel( { directory: folder, afterDelete: () => setLoading(true) } as DeleteData );
+                        let deleteData: DeleteData;
+
+                        if (settings !== null) {
+                            deleteData = { directory: folder, afterDelete: () => setLoading(true), isFullDelete: false };
+                        } else {
+                            deleteData = { directory: folder, afterDelete: () => { }, isFullDelete: true };
+                        }
+
+                        setAcceptDel(deleteData);
                     }
                 }>X</button>
             }

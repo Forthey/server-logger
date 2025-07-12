@@ -27,8 +27,12 @@ export default class MainService {
             return MainService.main.post("/dir", data);
         }
 
-        static async delete_directory(directory_id: number) {
+        static async untrack_directory(directory_id: number) {
             return MainService.main.delete(`/dir/${directory_id}/track`)
+        }
+
+        static async delete_directory(directory_id: number) {
+            return MainService.main.delete(`/dir/${directory_id}`)
         }
 
         static async get_directory_events(directory_id: number, offset: number, limit: number): Promise<AxiosResponse<Event[]>> {

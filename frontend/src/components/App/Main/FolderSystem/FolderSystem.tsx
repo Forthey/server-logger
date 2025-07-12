@@ -17,9 +17,10 @@ interface Prop {
 
 
 export interface DeleteData {
-    directory: Directory
+    directory:      Directory
+    isFullDelete:   boolean
 
-    afterDelete: () => void
+    afterDelete:    () => void
 }
 
 
@@ -43,7 +44,20 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
             return;
         }
 
-        MainService.Directory.delete_directory(acceptDelete.directory.id)
+        console.log(acceptDelete);
+
+        let promise = acceptDelete.isFullDelete ?
+            MainService.Directory.delete_directory(acceptDelete.directory.id) :
+            MainService.Directory.untrack_directory(acceptDelete.directory.id)
+
+        promise
+        .then(() => {
+            if (!acceptDelete.isFullDelete) {
+                return;
+            }
+
+            setFolders(folders.filter((folder) => folder.id !== acceptDelete.directory.id));
+        })
         .catch((exception) => {
             console.log(exception);
             setGlobalError("Ошибка при удалении директории...");
