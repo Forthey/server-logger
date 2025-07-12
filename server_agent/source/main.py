@@ -7,7 +7,7 @@ from logger import logger
 
 if __name__ == "__main__":
     while True:
-        settings_receiver = SettingsReceiver(settings.processor_url, settings.secret_key, settings.fake_ip)
+        settings_receiver = SettingsReceiver(settings.processor_url, settings.secret_key, settings.alias)
         try:
             asyncio.run(settings_receiver.run())
         except KeyboardInterrupt:

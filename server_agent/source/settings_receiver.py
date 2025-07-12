@@ -11,11 +11,11 @@ from schemas.agent import SettingsAgent, FileDumpDTO
 
 
 class SettingsReceiver:
-    def __init__(self, url: str, secret_key: str, fake_ip: str):
+    def __init__(self, url: str, secret_key: str, alias: str):
         self.channel: Channel | None = None
         self.url = url
         self.secret_key = secret_key
-        self.fake_ip = fake_ip
+        self.alias = alias
         self.directories: dict[int, Directory] = {}
         self.server_id = 0
         self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_status)
@@ -50,7 +50,7 @@ class SettingsReceiver:
 
         response: pb.DeclareExistenceResponse = await stub.DeclareExistence(pb.DeclareExistenceRequest(
             secret_key=self.secret_key,
-            fake_ip=self.fake_ip
+            alias=self.alias
         ))
 
         if not response.access_granted:

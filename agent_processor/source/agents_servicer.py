@@ -1,9 +1,8 @@
 import asyncio
+import traceback
 
-import grpc
-
-from grpc import ServicerContext, StatusCode
-from grpc.aio import AioRpcError
+from grpc import StatusCode
+from grpc.aio import AioRpcError, ServicerContext, AbortError
 
 import grpc_files.agents_pb2_grpc as agents_grpc
 import grpc_files.agents_pb2 as pb
@@ -32,91 +31,108 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
 
         self.queue_manager = QueueManager()
 
-        self.lock = asyncio.Lock()
+    @staticmethod
+    def __extract_ip_from_peer_string(peer: str) -> str | None:
+        if not (peer.startswith('ipv4:') or peer.startswith('ipv6:')):
+            return None
 
-    def __validate_auth(self, context: grpc.ServicerContext, action: str) -> bool:
+        ip_port = peer.split(':', 1)[1]
+        ip = ip_port.rsplit(':', 1)[0]
+        return ip
+
+    def __validate_auth(self, ip_address: str | None, action: str) -> bool:
+        if ip_address is None:
+            return False
+
         logger.info(
-            f"Agent with ip = {context.peer()} "
+            f"Agent with ip = {ip_address} "
             f"{action}"
         )
 
-        if context.peer() not in self.__ip_to_id:
-            logger.warning(
-                f"Agent with ip = {context.peer()} "
-                f"Don't have granted access, aborting {action}"
-            )
-            context.set_code(StatusCode.UNAUTHENTICATED)
+        if ip_address not in self.__ip_to_id:
             return False
         return True
 
-    def __handle_connection_closed(self, server_ip_address: str):
-        if server_ip_address not in self.__ip_to_id:
+    def __handle_connection_closed(self, ip_address: str):
+        if ip_address not in self.__ip_to_id:
             return
 
-        server_id = self.__ip_to_id[server_ip_address]
+        server_id = self.__ip_to_id[ip_address]
+
+        if server_id not in self.__active_agent_connections:
+            logger.warning(f"Could not find server id {server_id} in active agent connections, though it should be presented there")
+            return
 
         del self.__active_agent_connections[server_id]
-        del self.__ip_to_id[server_ip_address]
+        del self.__ip_to_id[ip_address]
 
         asyncio.run_coroutine_threadsafe(
             ServerQueries.make_inactive(server_id),
             loop=asyncio.get_event_loop()
         )
-        logger.info(f"Connection with {server_ip_address} closed")
+        logger.info(f"Connection with {ip_address} closed")
 
     async def DeclareExistence(self, request: pb.DeclareExistenceRequest,
                                context: ServicerContext) -> pb.DeclareExistenceResponse:
+        ip_address = self.__extract_ip_from_peer_string(context.peer())
+        if ip_address is None:
+            logger.warning(f"gRPC forgot to add valid ip address to peer {context.peer()}, access denied")
+            return pb.DeclareExistenceResponse(access_granted=False)
+
         try:
             logger.info(
-                f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                f"Agent with ip = {ip_address} (Alias: {request.alias}) "
                 f"declaring its existence"
             )
             if request.secret_key != self.access_secret_key:
                 logger.warning(
-                    f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                    f"Agent with ip = {ip_address} (Alias: {request.alias}) "
                     f"has invalid key, access denied"
                 )
                 context.set_code(StatusCode.PERMISSION_DENIED)
                 return pb.DeclareExistenceResponse(access_granted=False)
 
-            server: Server = await ServerQueries.get_server_by_ip(request.fake_ip)
+            server: Server = await ServerQueries.get_server_by_ip(ip_address)
             if server is not None:
                 await ServerQueries.make_active(server.id)
             else:
                 new_server = ServerAdd(
-                    ip_address=request.fake_ip,
+                    ip_address=ip_address,
                     is_active=True,
                 )
                 server = await ServerQueries.add_server(new_server)
                 if server is None:
                     logger.error(
-                        f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                        f"Agent with ip = {ip_address} (Alias: {request.alias}) "
                         f"triggered undefined behaviour, access denied"
                     )
                     context.set_code(StatusCode.INTERNAL)
                     return pb.DeclareExistenceResponse(access_granted=False)
 
-            async with self.lock:
-                self.__active_agent_connections[server.id] = AgentConnection(server)
-                self.__ip_to_id[context.peer()] = server.id
+            self.__active_agent_connections[server.id] = AgentConnection(server)
+            self.__ip_to_id[ip_address] = server.id
 
             logger.info(
-                f"Agent with ip = {context.peer()} (Fake: {request.fake_ip}) "
+                f"Agent with ip = {ip_address} (Alias: {request.alias}) "
                 f"has valid key, access granted"
             )
             return pb.DeclareExistenceResponse(access_granted=True)
         except AioRpcError:
             logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+            self.__handle_connection_closed(ip_address)
         except Exception as e:
             context.set_code(StatusCode.INTERNAL)
-            logger.error(f"Error during RPC DeclareExistence: {e}")
+            logger.error(f"Error during RPC DeclareExistence:\n{traceback.format_exc()}")
+            self.__handle_connection_closed(ip_address)
+
 
     async def AddSettingsSubscribe(self, request, context: ServicerContext) -> pb.SettingsList:
+        ip_address = self.__extract_ip_from_peer_string(context.peer())
         try:
-            if not self.__validate_auth(context, "subscribing to settings"):
-                return
+            if not self.__validate_auth(ip_address, "subscribing to settings"):
+                await context.abort(StatusCode.UNAUTHENTICATED)
 
-            server_id = self.__ip_to_id[context.peer()]
+            server_id = self.__ip_to_id[ip_address]
             agent_connection: AgentConnection = self.__active_agent_connections[server_id]
             while True:
                 settings_list: list[SettingsWithMetadata] = await SettingsQueries.get_tracking_directories(
@@ -139,26 +155,48 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                     f"settings_changes_server_{agent_connection.server.id}"
                 )
         except AioRpcError:
-            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+            logger.warning(f"Agent with ip = {ip_address} aborted connection")
+        except AbortError as e:
+            logger.warning(
+                f"Agent with ip = {ip_address} "
+                f"Don't have granted access, aborting RPC AddSettingsSubscribe"
+            )
+            raise e
         except Exception as e:
             context.set_code(StatusCode.INTERNAL)
-            logger.error(f"Error during RPC AddSettingsSubscribe: {e}")
+            logger.error(f"Error during RPC AddSettingsSubscribe:\n{traceback.format_exc()}")
         finally:
-            self.__handle_connection_closed(context.peer())
+            self.__handle_connection_closed(ip_address)
 
     async def NotifyDirectoryStatus(self, request: pb.DirectoryStatus, context: ServicerContext) -> pb.EmptyMessage:
+        ip_address = self.__extract_ip_from_peer_string(context.peer())
         try:
+            if not self.__validate_auth(ip_address, "notifying directory status"):
+                await context.abort(StatusCode.UNAUTHENTICATED)
+
             await DirectoryQueries.change_directory_status(request.id, request.is_missing)
 
             return pb.EmptyMessage()
         except AioRpcError:
-            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+            logger.warning(f"Agent with ip = {ip_address} aborted connection")
+        except AbortError as e:
+            logger.warning(
+                f"Agent with ip = {ip_address} "
+                f"Don't have granted access, aborting RPC NotifyDirectoryStatus"
+            )
+            self.__handle_connection_closed(ip_address)
+            raise e
         except Exception as e:
             context.set_code(StatusCode.INTERNAL)
-            logger.error(f"Error during RPC NotifyDirectoryStatus: {e}")
+            logger.error(f"Error during RPC NotifyDirectoryStatus:\n{traceback.format_exc()}")
+            self.__handle_connection_closed(ip_address)
 
     async def SendFileDump(self, request: pb.FileDump, context: ServicerContext) -> pb.EmptyMessage:
+        ip_address = self.__extract_ip_from_peer_string(context.peer())
         try:
+            if not self.__validate_auth(ip_address, "sending file dump"):
+                await context.abort(StatusCode.UNAUTHENTICATED)
+
             file_data = FileDumpDTO.model_validate(request, from_attributes=True)
 
             settings_list: list[SettingsWithMetadata] = \
@@ -184,20 +222,28 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                     user = await get_user_by_id(settings.user_id)
                     if user is not None:
                         rabbitmq_publisher = RabbitMQPublisher()
-                        task = asyncio.create_task(rabbitmq_publisher.publish_message_to_send(
+                        await rabbitmq_publisher.publish_message_to_send(
                             MessageDTO(
                                 email=user.email,
                                 title=f"Found keyword in {settings.directory.path}",
                                 body=f"Keyword {event.keyword} was found in file {settings.directory.path}/{event.filename}at line {event.line_number}:\n"
                                      f"{event.line}",
                             )
-                        ))
+                        )
                     else:
                         logger.warning("Cannot get email from sso service, skipping email message send")
 
             return pb.EmptyMessage()
         except AioRpcError:
-            logger.warning(f"Agent with ip = {context.peer()} aborted connection")
+            logger.warning(f"Agent with ip = {ip_address} aborted connection")
+        except AbortError as e:
+            logger.warning(
+                f"Agent with ip = {ip_address} "
+                f"Don't have granted access, aborting RPC NotifyDirectoryStatus"
+            )
+            self.__handle_connection_closed(ip_address)
+            raise e
         except Exception as e:
             context.set_code(StatusCode.INTERNAL)
-            logger.error(f"Error during RPC SendFileDump: {e}")
+            logger.error(f"Error during RPC SendFileDump:\n{traceback.format_exc()}")
+            self.__handle_connection_closed(ip_address)

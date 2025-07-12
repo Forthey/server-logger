@@ -82,6 +82,6 @@ class RabbitMQConsumer:
                     self.__consume_directories_changes(args),
                     self.__consume_settings_changes(args),
                 )
-            except AMQPException:
+            except TimeoutError or AMQPException:
                 logger.warning("Could not connect to RabbitMQ, retrying in 5 seconds...")
                 await asyncio.sleep(5)

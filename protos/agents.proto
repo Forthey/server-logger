@@ -11,7 +11,7 @@ service Agents {
 
 message DeclareExistenceRequest {
   string secret_key = 1;
-  string fake_ip = 2;
+  string alias = 2;
 }
 
 message DeclareExistenceResponse {

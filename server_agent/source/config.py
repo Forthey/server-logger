@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     secret_key: str = Field(alias="SECRET_KEY")
-    fake_ip: str = Field(alias="FAKE_IP")
+    alias: str = Field(alias="ALIAS")
 
     agent_processor_host: str = Field(alias="AGENT_PROCESSOR_HOST")
     agent_processor_port: int = Field(alias="AGENT_PROCESSOR_PORT")
