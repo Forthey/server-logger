@@ -1,4 +1,5 @@
 import asyncio
+import secrets
 import traceback
 
 from grpc import StatusCode
@@ -13,7 +14,7 @@ from models.get_user_by_id import get_user_by_id
 from models.rabbitmq_publisher import RabbitMQPublisher
 from models.search_keywords import search_keywords, KeywordSearchResult
 from queue_manager import QueueManager
-from schemas import ServerAdd, Server, SettingsWithMetadata, EventAdd, Directory, MessageDTO
+from schemas import ServerAdd, Server, SettingsWithMetadata, EventAdd, MessageDTO
 from schemas.agent import FileDumpDTO
 
 
@@ -26,13 +27,14 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
     def __init__(self, access_secret_key: str):
         self.access_secret_key = access_secret_key
 
-        self.__active_agent_connections: dict[int, AgentConnection] = {}
-        self.__ip_to_id: dict[str, int] = {}
+        self.__active_agent_connections: dict[str, AgentConnection] = {}
+        self.__ip_to_token: dict[str, str] = {}
 
         self.queue_manager = QueueManager()
 
     @staticmethod
-    def __extract_ip_from_peer_string(peer: str) -> str | None:
+    def __extract_ip(context: ServicerContext) -> str | None:
+        peer = context.peer()
         if not (peer.startswith('ipv4:') or peer.startswith('ipv6:')):
             return None
 
@@ -40,7 +42,19 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
         ip = ip_port.rsplit(':', 1)[0]
         return ip
 
-    def __validate_auth(self, ip_address: str | None, action: str) -> bool:
+    @staticmethod
+    def __extract_access_token(context: ServicerContext) -> str | None:
+        metadata = dict(context.invocation_metadata())
+        token = metadata.get("authorization", None)
+        if not token:
+            context.abort(StatusCode.UNAUTHENTICATED, "Missing token")
+
+        if not token.startswith('Bearer '):
+            context.abort(StatusCode.UNAUTHENTICATED, "Invalid token format")
+
+        return token.split(' ')[1]
+
+    def __validate_auth(self, token: str, ip_address: str | None, action: str) -> bool:
         if ip_address is None:
             return False
 
@@ -49,35 +63,45 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             f"{action}"
         )
 
-        if ip_address not in self.__ip_to_id:
+        token = self.__ip_to_token.get(ip_address)
+        if token is None or not secrets.compare_digest(self.__ip_to_token[ip_address], token):
             return False
+
         return True
 
     def __handle_connection_closed(self, ip_address: str):
-        if ip_address not in self.__ip_to_id:
+        token = self.__ip_to_token.pop(ip_address, None)
+        if token is None:
             return
 
-        server_id = self.__ip_to_id[ip_address]
-
-        if server_id not in self.__active_agent_connections:
-            logger.warning(f"Could not find server id {server_id} in active agent connections, though it should be presented there")
+        agent_conn = self.__active_agent_connections.pop(token, None)
+        if agent_conn is None:
+            logger.warning(
+                f"Could not find token ip {ip_address} (token {token}) in active agent connections, though it should be presented there")
             return
-
-        del self.__active_agent_connections[server_id]
-        del self.__ip_to_id[ip_address]
 
         asyncio.run_coroutine_threadsafe(
-            ServerQueries.make_inactive(server_id),
+            ServerQueries.make_inactive(agent_conn.server.id),
             loop=asyncio.get_event_loop()
         )
         logger.info(f"Connection with {ip_address} closed")
 
     async def DeclareExistence(self, request: pb.DeclareExistenceRequest,
                                context: ServicerContext) -> pb.DeclareExistenceResponse:
-        ip_address = self.__extract_ip_from_peer_string(context.peer())
+        ip_address = self.__extract_ip(context)
         if ip_address is None:
             logger.warning(f"gRPC forgot to add valid ip address to peer {context.peer()}, access denied")
-            return pb.DeclareExistenceResponse(access_granted=False)
+            return pb.DeclareExistenceResponse(
+                access_granted=False, token=None
+            )
+
+        if ip_address in self.__ip_to_token:
+            logger.warning(
+                f"Receive new agent connection from the {ip_address}, the connection to which is already established, access denied"
+            )
+            return pb.DeclareExistenceResponse(
+                access_granted=False, token=None
+            )
 
         try:
             logger.info(
@@ -90,7 +114,9 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                     f"has invalid key, access denied"
                 )
                 context.set_code(StatusCode.PERMISSION_DENIED)
-                return pb.DeclareExistenceResponse(access_granted=False)
+                return pb.DeclareExistenceResponse(
+                    access_granted=False, token=None
+                )
 
             server: Server = await ServerQueries.get_server_by_ip(ip_address)
             if server is not None:
@@ -107,16 +133,24 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
                         f"triggered undefined behaviour, access denied"
                     )
                     context.set_code(StatusCode.INTERNAL)
-                    return pb.DeclareExistenceResponse(access_granted=False)
+                    return pb.DeclareExistenceResponse(
+                        access_granted=False,
+                        token=None
+                    )
 
-            self.__active_agent_connections[server.id] = AgentConnection(server)
-            self.__ip_to_id[ip_address] = server.id
+            token = secrets.token_hex(nbytes=16)
+
+            self.__active_agent_connections[token] = AgentConnection(server)
+            self.__ip_to_token[ip_address] = token
 
             logger.info(
                 f"Agent with ip = {ip_address} (Alias: {request.alias}) "
                 f"has valid key, access granted"
             )
-            return pb.DeclareExistenceResponse(access_granted=True)
+            return pb.DeclareExistenceResponse(
+                access_granted=True,
+                token=token
+            )
         except AioRpcError:
             logger.warning(f"Agent with ip = {context.peer()} aborted connection")
             self.__handle_connection_closed(ip_address)
@@ -125,15 +159,14 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             logger.error(f"Error during RPC DeclareExistence:\n{traceback.format_exc()}")
             self.__handle_connection_closed(ip_address)
 
-
     async def AddSettingsSubscribe(self, request, context: ServicerContext) -> pb.SettingsList:
-        ip_address = self.__extract_ip_from_peer_string(context.peer())
+        ip_address = self.__extract_ip(context)
         try:
-            if not self.__validate_auth(ip_address, "subscribing to settings"):
+            token = self.__extract_access_token(context)
+            if not self.__validate_auth(token, ip_address, "subscribing to settings"):
                 await context.abort(StatusCode.UNAUTHENTICATED)
 
-            server_id = self.__ip_to_id[ip_address]
-            agent_connection: AgentConnection = self.__active_agent_connections[server_id]
+            agent_connection: AgentConnection = self.__active_agent_connections[token]
             while True:
                 settings_list: list[SettingsWithMetadata] = await SettingsQueries.get_tracking_directories(
                     agent_connection.server.id
@@ -169,9 +202,10 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             self.__handle_connection_closed(ip_address)
 
     async def NotifyDirectoryStatus(self, request: pb.DirectoryStatus, context: ServicerContext) -> pb.EmptyMessage:
-        ip_address = self.__extract_ip_from_peer_string(context.peer())
+        ip_address = self.__extract_ip(context)
         try:
-            if not self.__validate_auth(ip_address, "notifying directory status"):
+            token = self.__extract_access_token(context)
+            if not self.__validate_auth(token, ip_address, "notifying directory status"):
                 await context.abort(StatusCode.UNAUTHENTICATED)
 
             await DirectoryQueries.change_directory_status(request.id, request.is_missing)
@@ -192,9 +226,10 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             self.__handle_connection_closed(ip_address)
 
     async def SendFileDump(self, request: pb.FileDump, context: ServicerContext) -> pb.EmptyMessage:
-        ip_address = self.__extract_ip_from_peer_string(context.peer())
+        ip_address = self.__extract_ip(context)
         try:
-            if not self.__validate_auth(ip_address, "sending file dump"):
+            token = self.__extract_access_token(context)
+            if not self.__validate_auth(token, ip_address, "sending file dump"):
                 await context.abort(StatusCode.UNAUTHENTICATED)
 
             file_data = FileDumpDTO.model_validate(request, from_attributes=True)

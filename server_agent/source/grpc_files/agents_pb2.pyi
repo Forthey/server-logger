@@ -15,10 +15,12 @@ class DeclareExistenceRequest(_message.Message):
     def __init__(self, secret_key: _Optional[str] = ..., alias: _Optional[str] = ...) -> None: ...
 
 class DeclareExistenceResponse(_message.Message):
-    __slots__ = ("access_granted",)
+    __slots__ = ("access_granted", "token")
     ACCESS_GRANTED_FIELD_NUMBER: _ClassVar[int]
+    TOKEN_FIELD_NUMBER: _ClassVar[int]
     access_granted: bool
-    def __init__(self, access_granted: bool = ...) -> None: ...
+    token: str
+    def __init__(self, access_granted: bool = ..., token: _Optional[str] = ...) -> None: ...
 
 class DirectoryStatus(_message.Message):
     __slots__ = ("id", "is_missing")

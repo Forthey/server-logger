@@ -16,6 +16,7 @@ message DeclareExistenceRequest {
 
 message DeclareExistenceResponse {
   bool access_granted = 1;
+  string token = 2;
 }
 
 message DirectoryStatus {
