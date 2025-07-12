@@ -63,8 +63,8 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
             f"{action}"
         )
 
-        token = self.__ip_to_token.get(ip_address)
-        if token is None or not secrets.compare_digest(self.__ip_to_token[ip_address], token):
+        real_token = self.__ip_to_token.get(ip_address)
+        if real_token is None or not secrets.compare_digest(real_token, token):
             return False
 
         return True
@@ -74,14 +74,16 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
         if token is None:
             return
 
-        agent_conn = self.__active_agent_connections.pop(token, None)
-        if agent_conn is None:
+        agent_connection = self.__active_agent_connections.pop(token, None)
+        if agent_connection is None:
             logger.warning(
                 f"Could not find token ip {ip_address} (token {token}) in active agent connections, though it should be presented there")
             return
 
+        self.queue_manager.delete(f"settings_changes_server_{agent_connection.server.id}")
+
         asyncio.run_coroutine_threadsafe(
-            ServerQueries.make_inactive(agent_conn.server.id),
+            ServerQueries.make_inactive(agent_connection.server.id),
             loop=asyncio.get_event_loop()
         )
         logger.info(f"Connection with {ip_address} closed")
@@ -184,9 +186,9 @@ class AgentsProcessor(agents_grpc.AgentsServicer):
 
                 yield response
 
-                await self.queue_manager.subscribe(
-                    f"settings_changes_server_{agent_connection.server.id}"
-                )
+                queue_name = f"settings_changes_server_{agent_connection.server.id}"
+                self.queue_manager.create_queue(queue_name)
+                await self.queue_manager.subscribe(queue_name)
         except AioRpcError:
             logger.warning(f"Agent with ip = {ip_address} aborted connection")
         except AbortError as e:
