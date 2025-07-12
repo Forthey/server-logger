@@ -16,11 +16,18 @@ interface Prop {
 }
 
 
+export interface DeleteData {
+    directory: Directory
+
+    afterDelete: () => void
+}
+
+
 export default function FolderSystem({ selectedServer, setSelectedServer }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders]         = useState<Directory[]>([]);
     const [selectedDir, setSelectedDir] = useState<Directory | null>(null);
-    const [acceptDelete, setAcceptDel]  = useState<Directory | null>(null);
+    const [acceptDelete, setAcceptDel]  = useState<DeleteData | null>(null);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
@@ -36,12 +43,13 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
             return;
         }
 
-        MainService.Directory.delete_directory(acceptDelete.id)
+        MainService.Directory.delete_directory(acceptDelete.directory.id)
         .catch((exception) => {
             console.log(exception);
             setGlobalError("Ошибка при удалении директории...");
         })
         .finally(() => {
+            acceptDelete.afterDelete();
             setAcceptDel(null);
         });
     }
@@ -62,7 +70,7 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
                         </p>
                     </div>
                     <div>
-                        <button onClick={deleteDirectory}>УДАЛИТЬ</button>
+                        <button onClick={ deleteDirectory }>УДАЛИТЬ</button>
                         <button onClick={() => { setAcceptDel(null) }}>Отменить</button>
                     </div>
                 </div>

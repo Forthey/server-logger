@@ -5,6 +5,7 @@ import { AxiosError } from "axios";
 import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
 import AttributeComponent from "./AttributeComponent";
+import { DeleteData } from "../FolderSystem";
 import Arrow from "../../../../icons/Arrow";
 import "./FoldersComponent.css";
 
@@ -13,7 +14,7 @@ interface FolderComponentProp {
     folder: Directory
 
     setSelectedDir: (dir: Directory)    =>  void
-    setAcceptDel:   (dir: Directory)    =>  void
+    setAcceptDel:   (dir: DeleteData)    =>  void
 }
 
 
@@ -60,12 +61,13 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
 
     return (
         <div className={`folder ${status}`}> 
-            <button onClick={
-                () => {
-                    setAcceptDel(folder);
-                    setLoading(true); 
-                }
-            }>X</button>
+            { settings !== null &&
+                <button onClick={
+                    () => {
+                        setAcceptDel( { directory: folder, afterDelete: () => setLoading(true) } as DeleteData );
+                    }
+                }>X</button>
+            }
             <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
                 <div className="loader"></div>
             </div>
@@ -109,7 +111,7 @@ interface Prop {
     setFolders:     (folders:   Directory[])    =>  void
     setSelected:    (server:    null)           =>  void
     setSelectedDir: (dir:       Directory)      =>  void
-    setAcceptDel:   (dir:       Directory)      =>  void
+    setAcceptDel:   (dir:       DeleteData)      =>  void
 }
 
 
