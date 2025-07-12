@@ -37,9 +37,6 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
         }
 
         MainService.Directory.delete_directory(acceptDelete.id)
-        .then(() => {
-            setFolders(folders.filter((value) => value.id !== acceptDelete.id));
-        })
         .catch((exception) => {
             console.log(exception);
             setGlobalError("Ошибка при удалении директории...");

@@ -19,10 +19,12 @@ interface FolderComponentProp {
 
 function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderComponentProp) {
     const [settings, setSettings]   = useState<TrackingData | null>(null);
-    const [isLoading, setLoading]   = useState<boolean>(false);
+    const [isLoading, setLoading]   = useState<boolean>(true);
 
     useEffect(() => {
-        setLoading(true);
+        if (!isLoading) {
+            return;
+        }
 
         MainService.Directory.get_tracking_directory(folder.id)
         .then((response) => {
@@ -37,7 +39,7 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
         }).finally(() => {
             setLoading(false);
         });
-    }, [folder.id, ]);
+    }, [folder.id, isLoading, ]);
 
     const date = new Date(folder.created_at);
 
@@ -58,7 +60,12 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
 
     return (
         <div className={`folder ${status}`}> 
-            <button onClick={() => setAcceptDel(folder)}>X</button>
+            <button onClick={
+                () => {
+                    setAcceptDel(folder);
+                    setLoading(true); 
+                }
+            }>X</button>
             <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
                 <div className="loader"></div>
             </div>
