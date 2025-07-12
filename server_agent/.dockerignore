@@ -1,0 +1,7 @@
+.venv
+.idea
+__pycache__
+logs
+.env
+.gitignore
+PROTOBUF.md
