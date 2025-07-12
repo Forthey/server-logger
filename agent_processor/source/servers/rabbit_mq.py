@@ -4,6 +4,7 @@ import sys
 from asyncio import AbstractEventLoop
 
 from aio_pika import connect, AMQPException
+from aiormq import AMQPConnectionError
 from pydantic import ValidationError
 
 from config import settings
@@ -82,6 +83,6 @@ class RabbitMQConsumer:
                     self.__consume_directories_changes(args),
                     self.__consume_settings_changes(args),
                 )
-            except TimeoutError or AMQPException:
+            except (TimeoutError, AMQPException):
                 logger.warning("Could not connect to RabbitMQ, retrying in 5 seconds...")
                 await asyncio.sleep(5)
