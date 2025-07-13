@@ -1,6 +1,5 @@
 import asyncio
 import logging
-from asyncio import AbstractEventLoop
 
 from aio_pika import connect, AMQPException
 from pydantic import ValidationError
@@ -19,7 +18,10 @@ class RabbitMQConsumer:
     def __init__(self):
         self.connection = None
         self.channel = None
-        self.message_sender = MessageSender(settings.api_key)
+        self.message_sender = MessageSender(
+            settings.api_email, settings.api_password, settings.smtp_url,
+            settings.event_message_number, settings.message_timeout_send_time_minutes
+        )
 
     async def __consume_messages(self, args: dict[str, any]):
         queue = await self.channel.declare_queue(
@@ -33,7 +35,7 @@ class RabbitMQConsumer:
                 async with message.process(requeue=False):
                     try:
                         message = MessageDTO.model_validate_json(message.body)
-                        await self.message_sender.send_message(message)
+                        await self.message_sender.store_message_to_send(message)
                     except ValidationError:
                         logger.error(f"Received invalid message while reading email messages: {message.body}")
 
