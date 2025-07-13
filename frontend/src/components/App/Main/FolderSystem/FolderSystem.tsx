@@ -16,11 +16,19 @@ interface Prop {
 }
 
 
+export interface DeleteData {
+    directory:      Directory
+    isFullDelete:   boolean
+
+    afterDelete:    () => void
+}
+
+
 export default function FolderSystem({ selectedServer, setSelectedServer }: Prop) {
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [folders, setFolders]         = useState<Directory[]>([]);
     const [selectedDir, setSelectedDir] = useState<Directory | null>(null);
-    const [acceptDelete, setAcceptDel]  = useState<Directory | null>(null);
+    const [acceptDelete, setAcceptDel]  = useState<DeleteData | null>(null);
 
     function letEffectFunction(page: number, limit: number) {
         MainService.Directory.get_directory(selectedServer.id, (page - 1) * limit, limit).then((response) => {
@@ -36,15 +44,26 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
             return;
         }
 
-        MainService.Directory.delete_directory(acceptDelete.id)
+        console.log(acceptDelete);
+
+        let promise = acceptDelete.isFullDelete ?
+            MainService.Directory.delete_directory(acceptDelete.directory.id) :
+            MainService.Directory.untrack_directory(acceptDelete.directory.id)
+
+        promise
         .then(() => {
-            setFolders(folders.filter((value) => value.id !== acceptDelete.id));
+            if (!acceptDelete.isFullDelete) {
+                return;
+            }
+
+            setFolders(folders.filter((folder) => folder.id !== acceptDelete.directory.id));
         })
         .catch((exception) => {
             console.log(exception);
             setGlobalError("Ошибка при удалении директории...");
         })
         .finally(() => {
+            acceptDelete.afterDelete();
             setAcceptDel(null);
         });
     }
@@ -58,14 +77,14 @@ export default function FolderSystem({ selectedServer, setSelectedServer }: Prop
                 <div>
                     <div>
                         <h3>Вы точно хотите удалить директорию?</h3>
-                        <p>"{ acceptDelete.path }"</p>
+                        <p>"{ acceptDelete.directory.path }"</p>
                         <p>Восстановить её логи в базе данных будет <p
                             style={ {color: "#cf6262"} }>НЕВОЗМОЖНО!
                             </p>
                         </p>
                     </div>
                     <div>
-                        <button onClick={deleteDirectory}>УДАЛИТЬ</button>
+                        <button onClick={ deleteDirectory }>УДАЛИТЬ</button>
                         <button onClick={() => { setAcceptDel(null) }}>Отменить</button>
                     </div>
                 </div>

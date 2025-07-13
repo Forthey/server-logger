@@ -1,11 +1,13 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useState, useContext } from "react";
 
 import { AxiosError } from "axios";
 
 import { Directory, TrackingData } from "../../../../../models/response/MainResponse";
 import MainService from "../../../../../services/MainService";
 import AttributeComponent from "./AttributeComponent";
+import { DeleteData } from "../FolderSystem";
 import Arrow from "../../../../icons/Arrow";
+import { context } from "../../../../..";
 import "./FoldersComponent.css";
 
 
@@ -13,16 +15,20 @@ interface FolderComponentProp {
     folder: Directory
 
     setSelectedDir: (dir: Directory)    =>  void
-    setAcceptDel:   (dir: Directory)    =>  void
+    setAcceptDel:   (dir: DeleteData)    =>  void
 }
 
 
 function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderComponentProp) {
     const [settings, setSettings]   = useState<TrackingData | null>(null);
-    const [isLoading, setLoading]   = useState<boolean>(false);
+    const [isLoading, setLoading]   = useState<boolean>(true);
+
+    const { user_store } = useContext(context);
 
     useEffect(() => {
-        setLoading(true);
+        if (!isLoading) {
+            return;
+        }
 
         MainService.Directory.get_tracking_directory(folder.id)
         .then((response) => {
@@ -31,13 +37,14 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
         .catch((exception) => {
             if (exception instanceof AxiosError) {
                 if (exception.status === 404) {
+                    setSettings(null);
                     return;
                 }
             }
         }).finally(() => {
             setLoading(false);
         });
-    }, [folder.id, ]);
+    }, [folder.id, isLoading, ]);
 
     const date = new Date(folder.created_at);
 
@@ -58,7 +65,21 @@ function FolderComponent({ folder, setSelectedDir, setAcceptDel }: FolderCompone
 
     return (
         <div className={`folder ${status}`}> 
-            <button onClick={() => setAcceptDel(folder)}>X</button>
+            { (user_store.get_user().is_superuser || settings !== null) &&
+                <button onClick={
+                    () => {
+                        let deleteData: DeleteData;
+
+                        if (settings !== null) {
+                            deleteData = { directory: folder, afterDelete: () => setLoading(true), isFullDelete: false };
+                        } else {
+                            deleteData = { directory: folder, afterDelete: () => { }, isFullDelete: true };
+                        }
+
+                        setAcceptDel(deleteData);
+                    }
+                }>X</button>
+            }
             <div className="loading" style={ { visibility: isLoading ? "visible" : "hidden" } }>
                 <div className="loader"></div>
             </div>
@@ -102,7 +123,7 @@ interface Prop {
     setFolders:     (folders:   Directory[])    =>  void
     setSelected:    (server:    null)           =>  void
     setSelectedDir: (dir:       Directory)      =>  void
-    setAcceptDel:   (dir:       Directory)      =>  void
+    setAcceptDel:   (dir:       DeleteData)      =>  void
 }
 
 
