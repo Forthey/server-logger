@@ -11,20 +11,17 @@ from schemas.agent import FileDumpDTO
 from schemas.directory import DirectoryLight
 from schemas.file import File
 
-from pathlib import Path
-
 
 class DirectoryObserver(PatternMatchingEventHandler):
     def __init__(self, lock: threading.Lock, loop: asyncio.AbstractEventLoop,
-                 send_dump_func: Callable[[FileDumpDTO], Coroutine], directory: DirectoryLight, settings: Settings,
+                 send_dump_func: Callable[[FileDumpDTO], Coroutine], directory: DirectoryLight, file_extensions: list[str],
                  ignore_patterns=None):
-        super().__init__(patterns=settings.file_extensions, ignore_patterns=ignore_patterns, ignore_directories=True)
+        super().__init__(patterns=file_extensions, ignore_patterns=ignore_patterns, ignore_directories=True)
 
         self.lock = lock
         self.loop = loop
         self.send_dump_func = send_dump_func
         self.directory = directory
-        self.settings = settings
         self.files = {}
 
     def __count_lines(self, path: str, buf_size=1024 * 1024):
