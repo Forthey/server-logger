@@ -15,11 +15,12 @@ variables:
 
 test_sso_job:
   stage: test
-  image: python:3.13-slim
+  image: python:3.13
   tags:
-    - docker
+    - runner_group_a
   before_script:
-    - pip install -r $REQUIREMENTS_FILE || true
+    - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+    - pip install -r $REQUIREMENTS_FILE
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r sso/requirements.txt
     - echo "Copying .env.example to .env if .env not exists..."
@@ -39,11 +40,12 @@ test_sso_job:
 
 test_main_service_job:
   stage: test
-  image: python:3.13-slim
+  image: python:3.13
   tags:
-    - docker
+    - runner_group_a
   before_script:
-    - pip install -r $REQUIREMENTS_FILE || true
+    - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+    - pip install -r $REQUIREMENTS_FILE
     - find . -name requirements.txt -exec pip install -r {} \; || true
     - pip install -r main_service/requirements.txt
     - echo "Copying .env.example to .env if .env not exists..."
@@ -72,7 +74,7 @@ test_main_service_job:
     - docker build -t "$IMAGE_NAME" -f dockerfiles/${SERVICE_NAME}/Dockerfile .
     - docker push "$IMAGE_NAME"
   tags:
-    - docker
+    - runner_group_a
 
 build_sso_job:
   extends: .build_template
@@ -83,32 +85,38 @@ build_main_service_job:
   extends: .build_template
   variables:
     SERVICE_NAME: main_service
+  
+build_migrate_main_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_main_db_tables
+
+build_migrate_sso_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_sso_db_tables
+  
+build_frontend:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: frontend
+  script:
+    - export IMAGE_NAME="${CI_REGISTRY_IMAGE}/${SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+    - echo "Building $IMAGE_NAME"
+    - docker build -t "$IMAGE_NAME" --build-arg AUTH_URL=https://polyanime-dev.duckdns.org --build-arg MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT} -f dockerfiles/${SERVICE_NAME}/Dockerfile .
+    - docker push "$IMAGE_NAME"
+ 
 
 deploy_job:
   stage: deploy
-  image: ubuntu:22.04
+  image: docker:28.3.0
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
-    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - apt update && apt install -y curl openssh-client
-    - curl -fsSL https://get.docker.com | sh
-    - apt install -y docker-compose
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - echo "Testing SSH port:"
-    - timeout 5 bash -c "</dev/tcp/$DEPLOY_SERVER/22" && echo "Port 22 is open" || echo "Port 22 is closed"
-    - ssh-keyscan -H "$DEPLOY_SERVER" >> ~/.ssh/known_hosts
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - cp .env.example .env
+    - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+    - docker compose -f "$DOCKER_COMPOSE_FILE" down || true
   script:
-    - echo "Deploying to production..."
-    - scp -i ~/.ssh/id_rsa -r . ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}
-    - ssh -i ~/.ssh/id_rsa ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} down"
-    - ssh -i ~/.ssh/id_rsa ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} pull"
-    - ssh -i ~/.ssh/id_rsa ${DEPLOY_USER}@${DEPLOY_SERVER} "cd ${DEPLOY_PATH} && docker-compose -f ${DOCKER_COMPOSE_FILE} up -d"
-    - echo "Deployment done"
+    - docker compose -f "$DOCKER_COMPOSE_FILE" --env-file .env up -d
   tags:
-    - docker
-  
+    - runner_group_a

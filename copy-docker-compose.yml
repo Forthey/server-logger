@@ -1,0 +1,135 @@
+version: '3.9'
+
+name: logger
+
+services:
+  main:
+    container_name: ${MAIN_CLUSTER_HOST}
+    image: ${CI_REGISTRY_IMAGE}/main_service:${CI_COMMIT_SHORT_SHA}
+    # build:
+    #   dockerfile: ./dockerfiles/main_service/Dockerfile
+    #   context: .
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${MAIN_PORT}:${MAIN_PORT}"
+    depends_on:
+      main_db:
+        condition: service_healthy
+
+  main_db:
+    container_name: ${MAIN_POSTGRES_HOST}
+    image: postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=${MAIN_POSTGRES_DB}
+      - POSTGRES_USER=${MAIN_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${MAIN_POSTGRES_PASSWORD}
+      - PGPORT=${MAIN_POSTGRES_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${MAIN_POSTGRES_USER} -d ${MAIN_POSTGRES_DB}'"]
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - main_db_data:/var/lib/postgresql/data
+
+  sso:
+    container_name: ${SSO_CLUSTER_HOST}
+    image: ${CI_REGISTRY_IMAGE}/sso:${CI_COMMIT_SHORT_SHA}
+    # build:
+    #   dockerfile: ./dockerfiles/sso/Dockerfile
+    #   context: .
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${SSO_PORT}:${SSO_PORT}"
+    depends_on:
+      sso_db:
+        condition: service_healthy
+
+  sso_db:
+    container_name: ${SSO_POSTGRES_HOST}
+    image: postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=${SSO_POSTGRES_DB}
+      - POSTGRES_USER=${SSO_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${SSO_POSTGRES_PASSWORD}
+      - PGPORT=${SSO_POSTGRES_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${SSO_POSTGRES_USER} -d ${SSO_POSTGRES_DB}'"]
+      interval: 1s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - sso_db_data:/var/lib/postgresql/data
+
+  migrate_main_db_tables:
+    container_name: migrate_${MAIN_POSTGRES_HOST}_tables
+    image: ${CI_REGISTRY_IMAGE}/migrate_main_db_tables:${CI_COMMIT_SHORT_SHA}
+    restart: "no"
+    env_file:
+      - .env
+    # build:
+    #   dockerfile: ./dockerfiles/migrate_main_db_tables/Dockerfile
+    #   context: .
+    depends_on:
+      main_db:
+        condition: service_healthy
+
+  migrate_sso_db_tables:
+    container_name: migrate_${SSO_POSTGRES_HOST}_tables
+    image: ${CI_REGISTRY_IMAGE}/migrate_sso_db_tables:${CI_COMMIT_SHORT_SHA}
+    restart: "no"
+    env_file:
+      - .env
+    # build:
+    #   dockerfile: ./dockerfiles/migrate_sso_db_tables/Dockerfile
+    #   context: .
+    depends_on:
+      sso_db:
+        condition: service_healthy
+
+  adminer:
+    container_name: adminer
+    image: adminer
+    restart: always
+    environment:
+      ADMINER_DEFAULT_SERVER: ${MAIN_POSTGRES_HOST}:${MAIN_POSTGRES_PORT}
+    ports:
+      - "${ADMINER_PORT}:8080"
+    depends_on:
+      main_db:
+        condition: service_healthy
+
+  frontend:
+    container_name: frontend
+    image: ${CI_REGISTRY_IMAGE}/frontend:${CI_COMMIT_SHORT_SHA}
+    # build:
+    #   dockerfile: ./dockerfiles/frontend/Dockerfile
+    #   context: .
+    #   args:
+    #     - AUTH_URL=https://polyanime-dev.duckdns.org
+    #     - MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT}
+    restart: always
+    ports:
+      - "3000:3000"
+    stdin_open: true
+
+  nginxproxymanager:
+    image: 'jc21/nginx-proxy-manager:latest'
+    restart: always
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+
+volumes:
+  main_db_data:
+  sso_db_data:
