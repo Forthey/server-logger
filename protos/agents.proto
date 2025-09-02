@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package logger;
+
+service Agents {
+  rpc DeclareExistence (DeclareExistenceRequest) returns (DeclareExistenceResponse);
+  rpc AddSettingsSubscribe (SettingsSubscribeRequest) returns (stream SettingsList);
+  rpc NotifyDirectoryStatus (DirectoryStatus) returns (EmptyMessage);
+  rpc SendFileDump (FileDump) returns (EmptyMessage);
+}
+
+message DeclareExistenceRequest {
+  string secret_key = 1;
+  string alias = 2;
+}
+
+message DeclareExistenceResponse {
+  bool access_granted = 1;
+  string token = 2;
+}
+
+message DirectoryStatus {
+  int64 id = 1;
+  bool is_missing = 2;
+}
+
+message SettingsSubscribeRequest {
+}
+
+message SettingsList {
+  repeated Settings settings = 1;
+}
+
+message Settings {
+  int64 id = 1;
+  int64 directory_id = 2;
+  string directory_path = 3;
+  repeated string keywords = 4;
+  repeated string file_extensions = 5;
+}
+
+message EmptyMessage {
+}
+
+message FileDump {
+  int64 directory_id = 1;
+  string filename = 2;
+  int64 begin_line_number = 3;
+  repeated string dump = 4;
+}

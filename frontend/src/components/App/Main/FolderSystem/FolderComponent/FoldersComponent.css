@@ -1,0 +1,270 @@
+header {
+    position: relative;
+}
+
+header > div {
+    height: 2rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
+header > .loading > .loader {
+    scale: .5;
+}
+
+header > div input,
+header > div button {
+    border-radius: .25rem;
+    
+    outline: none;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+
+    color: #fff;
+
+    transition: .5s;
+}
+
+header > div button:hover {
+    scale: 1.1;
+}
+
+header > div > #add-folder {
+    height: 100%;
+    width: 90%;
+
+    display: flex;
+}
+
+header > div > button {
+    height: 2rem;
+
+    border: none;
+    background: none;
+
+    cursor: pointer;
+}
+
+header > div > button > svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+header > div > button > svg > path {
+    fill: #4239ab;
+}
+
+header > div > #add-folder > input {
+    width: 90%;
+    margin-right: 2.5%;
+
+    font-size: 16px;
+    
+    border-radius: .25rem;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+}
+
+header > div > #add-folder > button {
+    font-size: 16px;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+    
+    cursor: pointer;
+
+    width: 20%;
+}
+
+#content {
+    width: 100%;
+    max-height: 85%;
+    
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+#h2-title {
+    margin-top: 0;
+
+    text-align: center;
+}
+
+#add-path-error {
+    height: 2rem !important;
+
+    text-align: center;
+
+    margin-top: 2.5%;
+
+    font-size: 18px;
+
+    color: #cf6262;
+}
+
+.folder {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+
+    position: relative;
+
+    box-sizing: border-box;
+
+    background-color: #18171d;
+    
+    padding: 1%;
+    padding-right: 1% !important;
+
+    border: 3px solid black;
+}
+
+.folder.unknown {
+    border-color: #737278;
+}
+
+.folder.missing {
+    border-color: #492933;
+}
+
+.folder.available {
+    border-color: #294933;
+}
+
+.folder > .loading > .loader {
+    width: 3.5rem !important;
+}
+
+.folder > button {
+    position: absolute;
+
+    outline: 0;
+    background: 0;
+    border: 2px solid #737278;
+
+    font-weight: bold;
+
+    top: .5rem;
+    right: 1rem;
+
+    color: #ab3939;
+
+    padding: .25rem .5rem;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+.folder > button:hover {
+    border-color: #ab3939;
+
+    background-color: #3f1515;
+}
+
+.folder > div {
+    transition: .5s;
+}
+
+.folder:not(:first-child) {
+    margin-top: 1rem;
+}
+
+.folder > div > p {
+    margin-bottom: 0;
+}
+
+.folder > div:not(:first-child) > div:first-child {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 1%;
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+.folder > div > div:first-child:hover {
+    color: #7f78c7;
+}
+
+.folder > div > div  p {
+    margin: 0;
+
+    height: 100%;
+}
+
+.folder > div > div > p:first-child {
+    overflow-x: clip;
+}
+
+.folder > div > div:not(:first-child) > div {
+    margin-top: 2%;
+}
+
+.folder > div > div > div > p {
+    display: flex;
+    align-items: center;
+}
+
+.additional {
+    margin-top: .5rem;
+
+    display: flex;
+    flex-wrap: wrap;
+
+    row-gap: .5rem;
+}
+
+.additional > div {
+    display: flex;
+    
+    margin-top: 0 !important;
+
+    padding: .3rem;
+
+    background-color: #4239ab;
+
+    border-radius: .5rem;
+}
+
+.additional > div:not(:last-child) {
+    margin-right: .5rem;
+}
+
+.additional > div:last-child {
+    background-color: #50ab39;
+}
+
+.additional > div > button,
+.additional > div > input {
+    border: none;
+    background: none;
+    outline: none;
+    cursor: pointer;
+
+    color: #fff;
+
+    box-sizing: border-box;
+
+    transition: .5s;
+}
+
+.add-btn {
+    cursor: pointer;
+}
+
+.add-btn > input {
+    cursor: text !important;
+}

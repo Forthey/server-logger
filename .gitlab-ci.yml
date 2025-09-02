@@ -1,5 +1,122 @@
-test_docker_runner:
-  script:
-    - echo "Hello from Docker Runner!"
+stages:
+  - test
+  - build
+  - deploy
+
+
+variables:
+
+  REQUIREMENTS_FILE: "sso/requirements.txt"
+  DEPLOY_SERVER: "$DEPLOY_SERVER"
+  DEPLOY_USER: "$DEPLOY_USER"
+  DEPLOY_PATH: "$DEPLOY_PATH"
+  DOCKER_COMPOSE_FILE: "$DOCKER_COMPOSE_FILE"
+  #DOCKER_CONFIG: "/builds/.docker"
+
+test_sso_job:
+  stage: test
+  image: python:3.13
   tags:
-    - docker 
+    - runner_group_a
+  before_script:
+    - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+    - pip install -r $REQUIREMENTS_FILE
+    - find . -name requirements.txt -exec pip install -r {} \; || true
+    - pip install -r sso/requirements.txt
+    - echo "Copying .env.example to .env if .env not exists..."
+    - test -f .env || cp .env.example .env
+    - test -f sso/.env || cp sso/.env.example sso/.env
+  script:
+    - cd sso
+    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-sso.xml -s
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/test-report-sso.xml
+    reports:
+      junit: ${CI_PROJECT_DIR}/test-report-sso.xml
+    expire_in: 1 week
+  allow_failure: true
+
+test_main_service_job:
+  stage: test
+  image: python:3.13
+  tags:
+    - runner_group_a
+  before_script:
+    - echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
+    - pip install -r $REQUIREMENTS_FILE
+    - find . -name requirements.txt -exec pip install -r {} \; || true
+    - pip install -r main_service/requirements.txt
+    - echo "Copying .env.example to .env if .env not exists..."
+    - test -f .env || cp .env.example .env
+    - test -f main_service/.env || cp main_service/.env.example main_service/.env
+  script:
+    - cd main_service
+    - python -m pytest tests --junitxml=${CI_PROJECT_DIR}/test-report-main.xml -s
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/test-report-main.xml
+    reports:
+      junit: ${CI_PROJECT_DIR}/test-report-main.xml
+    expire_in: 1 week
+  allow_failure: true
+
+.build_template:
+  stage: build
+  image: docker:28.3.0
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - export IMAGE_NAME="${CI_REGISTRY_IMAGE}/${SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+    - echo "Building $IMAGE_NAME"
+    - docker build -t "$IMAGE_NAME" -f dockerfiles/${SERVICE_NAME}/Dockerfile .
+    - docker push "$IMAGE_NAME"
+  tags:
+    - runner_group_a
+
+build_sso_job:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: sso
+
+build_main_service_job:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: main_service
+  
+build_migrate_main_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_main_db_tables
+
+build_migrate_sso_db_tables:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: migrate_sso_db_tables
+  
+build_frontend:
+  extends: .build_template
+  variables:
+    SERVICE_NAME: frontend
+  script:
+    - export IMAGE_NAME="${CI_REGISTRY_IMAGE}/${SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+    - echo "Building $IMAGE_NAME"
+    - docker build -t "$IMAGE_NAME" --build-arg AUTH_URL=https://polyanime-dev.duckdns.org --build-arg MAIN_URL=http://${MAIN_HOST}:${MAIN_PORT} -f dockerfiles/${SERVICE_NAME}/Dockerfile .
+    - docker push "$IMAGE_NAME"
+ 
+
+deploy_job:
+  stage: deploy
+  image: docker:28.3.0
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+  before_script:
+    - cp .env.example .env
+    - docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+    - docker compose -f "$DOCKER_COMPOSE_FILE" down || true
+  script:
+    - docker compose -f "$DOCKER_COMPOSE_FILE" --env-file .env up -d
+  tags:
+    - runner_group_a

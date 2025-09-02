@@ -1,0 +1,13 @@
+**/.env
+
+# Dev docker launch
+dev.frontend.bat
+
+# VsCode folders
+.vscode
+.idea
+
+# NPM
+
+data
+letsencrypt

@@ -1,0 +1,51 @@
+#profile {
+    height: 20vh;
+
+    background-color: #28272d;
+
+    padding: 2%;
+
+    width: fit-content;
+
+    border-radius: .25rem;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-evenly;
+
+    border-top: 10px solid #4239ab;
+}
+
+#profile > h3,
+#profile > p {
+    margin-top: 0;
+}
+
+#profile > button {
+    margin-top: .5rem;
+
+    width: 100%;
+    height: 2.5rem;
+
+    color: #ffffff;
+    font-size: 16px;
+
+    outline: 0;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+    
+    border-radius: .25rem;
+
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition: .5s;
+}
+
+#profile > button:hover {
+    scale: 1.1;
+}

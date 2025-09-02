@@ -1,0 +1,67 @@
+#menu-content {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.blur {
+    filter: blur(5px);
+}
+
+#menu-content > #menu-content-container {
+    max-height: 85%;
+    
+    position: relative;
+    
+    height: 100%;
+}
+
+#menu-content > footer {
+    width: 100%;
+    height: 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+
+    box-sizing: border-box;
+}
+
+#menu-content > footer > p {
+    margin: 0;
+    font-size: 20px;
+    color: #4239ab;
+    width: 2rem;
+    text-align: center;
+}
+
+#menu-content > footer > button {
+    background: none;
+    outline: none;
+    border: none;
+
+    cursor: pointer;
+}
+
+#menu-content > footer > button:disabled {
+    cursor: default;
+}
+
+#menu-content > footer > button > svg {
+    width: 2rem;
+}
+
+#menu-content > footer > button:first-child svg {
+    rotate: 180deg;
+}
+
+#menu-content > footer > button:disabled > svg > path {
+    fill: grey;
+}
+
+#menu-content > footer > button > svg > path {
+    fill: #4239ab;
+}

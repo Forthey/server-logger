@@ -1,0 +1,7 @@
+.idea
+.venv
+__pycache__
+logs/*
+!logs/.gitkeep
+*.log
+fake_sent_messages/*.md

@@ -1,0 +1,92 @@
+import asyncio
+
+from grpc.aio import insecure_channel, Channel
+
+import grpc_files.agents_pb2_grpc as agents_grpc
+import grpc_files.agents_pb2 as pb
+from filesystem.filesystem_observer import FileSystemObserver
+from logger import logger
+from schemas import Directory, Settings, DirectoryLight
+from schemas.agent import SettingsAgent, FileDumpDTO
+
+
+class SettingsReceiver:
+    def __init__(self, url: str, secret_key: str, alias: str):
+        self.channel: Channel | None = None
+        self.url = url
+        self.secret_key = secret_key
+        self.alias = alias
+        self.directories: dict[int, Directory] = {}
+        self.server_id = 0
+        self.files_observer = FileSystemObserver(self.send_file_dump, self.notify_directory_status)
+        self.default_metadata: list[tuple[str, str]] = []
+
+    def __parse_new_settings(self, settings_list: list[SettingsAgent]):
+        logger.info(f"\tRECEIVED NEW SETTINGS\n")
+        self.directories = {}
+
+        for settings in settings_list:
+            if settings.directory_id not in self.directories:
+                self.directories[settings.directory_id] = Directory(
+                    id=settings.directory_id,
+                    path=settings.directory_path,
+                    settings={settings.id: Settings(
+                        id=settings.id,
+                        keywords=settings.keywords,
+                        file_extensions=settings.file_extensions,
+                    )}
+                )
+            else:
+                if self.directories[settings.directory_id].path != settings.directory_path:
+                    self.directories[settings.directory_id].path = settings.directory_path
+                self.directories[settings.directory_id].settings[settings.id] = Settings(
+                    id=settings.id,
+                    keywords=settings.keywords,
+                    file_extensions=settings.file_extensions
+                )
+        self.files_observer.change_directories(list(self.directories.values()))
+
+    async def __declare_existence(self):
+        stub = agents_grpc.AgentsStub(self.channel)
+
+        response: pb.DeclareExistenceResponse = await stub.DeclareExistence(pb.DeclareExistenceRequest(
+            secret_key=self.secret_key,
+            alias=self.alias),
+        )
+
+        if not response.access_granted:
+            logger.error(f"Cannot connect to {self.url}: access denied")
+            raise KeyboardInterrupt
+        self.default_metadata = [("authorization", f"Bearer {response.token}")]
+
+    async def __add_settings_subscribe(self):
+        stub = agents_grpc.AgentsStub(self.channel)
+
+        response: pb.SettingsList
+        async for response in stub.AddSettingsSubscribe(
+                pb.SettingsSubscribeRequest(),
+                metadata=self.default_metadata):
+            settings_list = [SettingsAgent.model_validate(_, from_attributes=True) for _ in response.settings]
+            self.__parse_new_settings(settings_list)
+
+    async def send_file_dump(self, dump: FileDumpDTO):
+        stub = agents_grpc.AgentsStub(self.channel)
+
+        await stub.SendFileDump(
+            pb.FileDump(**dump.model_dump()),
+            metadata=self.default_metadata
+        )
+
+    async def notify_directory_status(self, directory_id: int, is_missing: bool):
+        stub = agents_grpc.AgentsStub(self.channel)
+
+        await stub.NotifyDirectoryStatus(pb.DirectoryStatus(
+            id=directory_id,
+            is_missing=is_missing),
+            metadata=self.default_metadata
+        )
+
+    async def run(self):
+        async with insecure_channel(self.url) as self.channel:
+            await self.__declare_existence()
+            await self.__add_settings_subscribe()

@@ -1,0 +1,139 @@
+#delete-div {
+    width: 100%;
+    height: 100%;
+
+    z-index: 10;
+
+    position: absolute;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#delete-div > div {
+    width: 50%;
+    height: 30%;
+
+    background-color: #18171d;
+    border: 3px solid #7a7a7a;
+    border-radius: .25rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+
+    padding: 1.5rem 0;
+
+    box-sizing: border-box;
+}
+
+#delete-div > div > div:first-child > h3,
+#delete-div > div > div:first-child > p {
+    text-align: center;
+
+    word-wrap: break-word;
+
+    padding: .5rem;
+}
+
+#delete-div > div > div:first-child > h3 {
+    margin-top: 0;
+    margin-bottom: .25rem;
+}
+
+#delete-div > div > div:first-child > p {
+    margin: 0;
+    padding: 0;
+}
+
+#delete-div > div > div:first-child > p > p {
+    margin: 0;
+}
+
+#delete-div > div > div:last-child {
+    margin-top: .5rem;
+
+    display: flex;
+    justify-content: space-evenly;
+    flex-direction: row;
+}
+
+#delete-div > div > div:last-child > button {
+    border-radius: .25rem;
+    
+    outline: none;
+
+    background-color: #18171d;
+    border: 3px solid #737278;
+
+    color: #fff;
+
+    transition: .5s;
+
+    cursor: pointer;
+
+    padding: .5rem;
+}
+
+#delete-div > div > div:last-child > button:hover {
+    color: #756ec5;
+
+    border-color: #4239ab;
+}
+
+#delete-div > div > div:last-child > button:first-child:hover {
+    color: #c56e6e;
+
+    border-color: #ab3939;
+}
+
+#folder-system {
+    height: 100%;
+}
+
+#folder-system > footer {
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#folder-system-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#folder-system-error > #p-error {
+    margin: 0;
+    font-size: 25px;
+    color: #7a7a7a;
+    height: 2rem !important;
+    text-align: center;
+}
+
+#folder-system-error > svg {
+    width: 10rem;
+}
+
+#folder-system-error > svg > path {
+    fill: #7a7a7a;
+}
+
+#selected-dir {
+    width: 100%;
+    height: 100%;
+
+    padding: 3% 3% 2% 3%;
+    box-sizing: border-box;
+
+    border: 5px solid #28272d;
+    border-top: 0;
+
+    position: absolute;
+    inset: 0;
+    
+    z-index: 2;
+
+    background-color: #18171d;
+}

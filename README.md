@@ -1,93 +1,107 @@
 # project_group_d
 
+## Log simple is a project about convenient monitoring of your services' logs.
 
+A solution for small and medium-sized companies. It works by implementing a docker container agent on your server.
 
-## Getting started
+The agent sends data to a centralized server, requests to which come from the client part (website)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## How to launch it?
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+1. clone this project using git  
 
 ```
-cd existing_repo
-git remote add origin https://practicesaturn.gitlab.yandexcloud.net/group-d/project_group_d.git
-git branch -M main
-git push -uf origin main
+git clone git@practicesaturn.gitlab.yandexcloud.net:group-d/project_group_d.git
 ```
 
-## Integrate with your tools
+2. Find the ```.env.example``` files. For each of them, create a ```.env``` file **in the same directory**. Copy the contents of the .env.example file to the ```.env``` file and add the missing lines.
 
-- [ ] [Set up project integrations](https://practicesaturn.gitlab.yandexcloud.net/group-d/project_group_d/-/settings/integrations)
+#### **Example**
 
-## Collaborate with your team
+```.env.example``` (root directory):  
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+SSO_HOST=localhost
+SSO_PORT=8080
 
-## Test and Deploy
+SSO_POSTGRES_USER=
+SSO_POSTGRES_PASSWORD=
+SSO_POSTGRES_DB=sso
+SSO_POSTGRES_PORT=5432
+SSO_POSTGRES_HOST=sso-db
 
-Use the built-in continuous integration in GitLab.
+ADMINER_PORT=1984
+SSO_HOST=localhost
+SSO_PORT=8080
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+From it you need to create ```.env``` (in the same directory):
 
-***
+```
+SSO_HOST=localhost
+SSO_PORT=8080
 
-# Editing this README
+SSO_POSTGRES_USER=test_postgres_user
+SSO_POSTGRES_PASSWORD=test_postgres_user_password
+SSO_POSTGRES_DB=sso
+SSO_POSTGRES_PORT=5432
+SSO_POSTGRES_HOST=sso-db
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+ADMINER_PORT=1984
+SSO_HOST=localhost
+SSO_PORT=8080
+```
 
-## Suggestions for a good README
+#### Please note that this must be done **FOR EVERY (!)** ```.env.example``` in the project
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+3. Run the project using docker
 
-## Name
-Choose a self-explaining name for your project.
+**Example:**
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+docker compose up
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Don't forget to rebuild the project if changes have been made:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```
+docker compose up --build
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+# Common problems
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### 1. Value is not set
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+![alt text](./documentation/variable_problem.png)
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+If you get one or more "The <...> variable is not set." errors when trying to run ```docker-compose.yaml```, it means that you forgot to specify the <...> variable in the ```.env``` file.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+#### SOLUTION:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Specify the <...> variable in the ```.env``` file.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 2. Database role problem
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+![alt text](./documentation/database_user_problem.png)
 
-## License
-For open source projects, say how it is licensed.
+**PostgreSQL** container works in an interesting way:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+When first launched, it initializes data from the user (you specified ```..._USER``` and ```..._PASSWORD``` in the **global** ```.env``` file)
+
+If the user data in the .env file is changed, then the container attached to its volume will **not initialize the new user**, but will try to log in under the new data, which obviously will not work.
+
+#### SOLUTION:
+
+1. Delete the docker volume of the corresponding database container and run it again **(CAUTION, ALL DATA IN THE DB WILL BE DELETED)**
+
+2. Specify old data in ```.env``` file
+
+3. Try changing the data in the container via the terminal
+
+### 3. Prod is not working at all
+
+The project is written so that it works on the ```https``` protocol.
+
+#### SOLUTION:
+
+Make sure that you have correctly configured ```reverse proxying``` and ```ssl certificates``` on port ```81``` (**nginx proxy manage**)

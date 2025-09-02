@@ -1,0 +1,31 @@
+from fastapi import APIRouter, HTTPException, status
+
+from database.queries import ServerQueries, EventQueries
+from exceptions import HTTPUnprocessableEntityException, HTTPNotFoundException
+from models.check_user_auth import AuthUser
+from schemas import ServerAdd, EventAdd, Server, Event
+
+router = APIRouter(
+    prefix="/tmp",
+    tags=["temporary"]
+)
+
+
+@router.post("/add_server")
+async def add_server(user: AuthUser, server: ServerAdd) -> Server:
+    added_server = await ServerQueries.add_server(server)
+    if added_server is None:
+        raise HTTPUnprocessableEntityException(
+            f"Server with ip {server.ip_address} already exists"
+        )
+    return added_server
+
+
+@router.post("/add_event")
+async def add_event(user: AuthUser, event: EventAdd) -> Event:
+    added_event = await EventQueries.add_event(event)
+    if added_event is None:
+        raise HTTPNotFoundException(
+            f"Settings with id {event.settings_id} does not exist"
+        )
+    return added_event

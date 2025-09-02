@@ -1,0 +1,10 @@
+#servers-component > h2 {
+    margin-top: 0;
+
+    text-align: center;
+}
+
+#servers-component > p {
+    color: grey;
+    text-align: center;
+}
